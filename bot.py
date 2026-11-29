@@ -211,8 +211,11 @@ def auf_kalender(d: pd.DataFrame, kal: pd.DatetimeIndex) -> pd.DataFrame:
     return out[out.index.isin(d.index[genau])]
 
 
-def rohdaten() -> dict:
-    """Liest alles einmal ein. Nichts hiervon haengt vom Stichtag ab; Markt(roh, bis=...) schneidet ab."""
+def rohdaten(kalender_ab: str = KALENDER_AB, breite_ab: str = "2004-06-01", bis: str | None = None, zusatz: dict | None = None) -> dict:
+    """Liest alles einmal ein. Nichts hiervon haengt vom Stichtag ab; Markt(roh, bis=...) schneidet ab.
+    Fuer die Forschungsrunde (bot_forschung.py): kalender_ab/breite_ab = frueherer Beginn, zusatz = weitere Werte
+    {Kuerzel: {name, branche, art, etf}}, bis = ALLES schon beim Einlesen abschneiden (Lernzeit: spaetere Daten kommen gar
+    nicht in den Speicher). Ohne Angaben bleibt alles wie in Schritt 1."""
     uni = pd.read_csv(DATEN / "universum.csv").fillna("")
     n100 = json.loads((DATEN / "nasdaq100.json").read_text())["mitglieder"]
     f = ZUSATZ / "nasdaq100_historie.csv"
@@ -232,9 +235,14 @@ def rohdaten() -> dict:
         for s, name in zip(hist["kurs"], hist["name"]):
             if s and s not in info:
                 info[s] = {"name": name, "branche": sic.get(s) or f"ohne Angabe ({s})", "art": "aktie", "etf": None}
+    info.update(zusatz or {})
     vorlauf = [x for e in etfs for x in (e.get("index"), e.get("index_tr"), e.get("vorlauf_etf")) if x]
     kurse = _kurse(list(dict.fromkeys(list(info) + vorlauf + ["SPY", "QQQ", "HYG", "TLT"])))
-    kal = kurse["SPY"].index[kurse["SPY"].index >= KALENDER_AB]
+    grenze = pd.Timestamp(bis) if bis else None
+    if grenze is not None:
+        kurse = {s: d[d.index <= grenze] for s, d in kurse.items()}
+        kurse = {s: d for s, d in kurse.items() if len(d)}
+    kal = kurse["SPY"].index[kurse["SPY"].index >= kalender_ab]
     btc_voll = None
     if btc in kurse:
         import btc_alt
@@ -243,13 +251,17 @@ def rohdaten() -> dict:
         btc_voll = btc_voll[btc_voll["Close"] > 0]
     # Marktbreite: Schlusskurse aller Nasdaq-Aktien der Kursdatei
     nasdaq = set(uni.loc[uni["gruppe"] == "Nasdaq", "symbol"])
-    t = pq.read_table(DATEN / "kurse.parquet", columns=["s", "datum", "Close"], filters=[("datum", ">=", pd.Timestamp("2004-06-01"))]).to_pandas()
+    t = pq.read_table(DATEN / "kurse.parquet", columns=["s", "datum", "Close"], filters=[("datum", ">=", pd.Timestamp(breite_ab))]).to_pandas()
     t = t[t["s"].isin(nasdaq)]
+    if grenze is not None:
+        t = t[t["datum"] <= grenze]
+        btc_voll = None if btc_voll is None else btc_voll[btc_voll.index <= grenze]
     breit = t.pivot(index="datum", columns="s", values="Close")
     breit.index = pd.DatetimeIndex(breit.index).as_unit("ns")
     return {"kurse": kurse, "info": info, "etf_liste": etf_liste, "btc": btc, "btc_voll": btc_voll, "n100": [m["symbol"] for m in n100],
             "hist": hist, "kal": kal, "breit": breit,
-            "fred": {r: fred(r) for r in ("TB3MS", "UNRATE", "ICSA", "DGS10", "BAMLH0A0HYM2")}}
+            "fred": {r: (s if s is None or grenze is None else s[s.index <= grenze])
+                     for r, s in ((r, fred(r)) for r in ("TB3MS", "UNRATE", "ICSA", "DGS10", "BAMLH0A0HYM2", "DFF"))}}
 
 
 # ================================================================= Markt: alle Kennzahlen, nur mit Wissen bis zum Tag
