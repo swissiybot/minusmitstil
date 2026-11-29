@@ -1,0 +1,500 @@
+{
+ "erstellt": "2026-11-29 22:03:49",
+ "daten_bis": "2016-12-30",
+ "versuche": 190,
+ "festgelegt": {
+  "A-ETF": {
+   "familie": "A",
+   "einstellung": {
+    "regime": "keins",
+    "takt": "monat",
+    "mass": "vol",
+    "n": 20
+   },
+   "lernzeit_von": "2008-01-31",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "36 von 36 zulaessig, beste Rendite 6.98 %",
+   "lernzeit": {
+    "rendite_pa": 6.98,
+    "max_rueckgang": -37.1,
+    "sharpe": 0.49,
+    "sortino": 0.69,
+    "auftraege": 363,
+    "umschlag_pa": 0.75,
+    "aktienquote_mittel": 99.4,
+    "kosten_prozent_start": 1.8
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 12.44,
+    "max_rueckgang": -49.4,
+    "sharpe": 0.63,
+    "sortino": 0.91,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 7.84,
+    "max_rueckgang": -51.5,
+    "sharpe": 0.45,
+    "sortino": 0.64,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "A-N100": {
+   "familie": "A",
+   "einstellung": {
+    "regime": "fuenf",
+    "takt": "woche",
+    "mass": "roh",
+    "n": 5
+   },
+   "lernzeit_von": "2008-01-31",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "30 von 36 zulaessig, beste Rendite 18.43 %",
+   "lernzeit": {
+    "rendite_pa": 18.43,
+    "max_rueckgang": -18.2,
+    "sharpe": 1.21,
+    "sortino": 1.84,
+    "auftraege": 802,
+    "umschlag_pa": 2.64,
+    "aktienquote_mittel": 53.0,
+    "kosten_prozent_start": 10.3
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 12.44,
+    "max_rueckgang": -49.4,
+    "sharpe": 0.63,
+    "sortino": 0.91,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 7.84,
+    "max_rueckgang": -51.5,
+    "sharpe": 0.45,
+    "sortino": 0.64,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "A-beides": {
+   "familie": "A",
+   "einstellung": {
+    "regime": "keins",
+    "takt": "woche",
+    "mass": "vol",
+    "n": 5
+   },
+   "lernzeit_von": "2008-01-31",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "34 von 36 zulaessig, beste Rendite 18.08 %",
+   "lernzeit": {
+    "rendite_pa": 18.08,
+    "max_rueckgang": -23.6,
+    "sharpe": 1.1,
+    "sortino": 1.6,
+    "auftraege": 632,
+    "umschlag_pa": 3.16,
+    "aktienquote_mittel": 77.2,
+    "kosten_prozent_start": 11.3
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 12.44,
+    "max_rueckgang": -49.4,
+    "sharpe": 0.63,
+    "sortino": 0.91,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 7.84,
+    "max_rueckgang": -51.5,
+    "sharpe": 0.45,
+    "sortino": 0.64,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "B-QQQ": {
+   "familie": "B",
+   "einstellung": {
+    "regime": "trend",
+    "takt": "monat"
+   },
+   "lernzeit_von": "2000-06-30",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "10 von 10 zulaessig, beste Rendite 7.50 %",
+   "lernzeit": {
+    "rendite_pa": 7.5,
+    "max_rueckgang": -24.6,
+    "sharpe": 0.48,
+    "sortino": 0.67,
+    "auftraege": 29,
+    "umschlag_pa": 0.86,
+    "aktienquote_mittel": 62.2,
+    "kosten_prozent_start": 4.8
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 2.11,
+    "max_rueckgang": -80.5,
+    "sharpe": 0.16,
+    "sortino": 0.22,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 4.61,
+    "max_rueckgang": -55.2,
+    "sharpe": 0.25,
+    "sortino": 0.35,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "B-SPY": {
+   "familie": "B",
+   "einstellung": {
+    "regime": "trend",
+    "takt": "monat"
+   },
+   "lernzeit_von": "2000-06-30",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "10 von 10 zulaessig, beste Rendite 7.25 %",
+   "lernzeit": {
+    "rendite_pa": 7.25,
+    "max_rueckgang": -17.3,
+    "sharpe": 0.56,
+    "sortino": 0.78,
+    "auftraege": 29,
+    "umschlag_pa": 0.85,
+    "aktienquote_mittel": 62.2,
+    "kosten_prozent_start": 5.0
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 2.11,
+    "max_rueckgang": -80.5,
+    "sharpe": 0.16,
+    "sortino": 0.22,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 4.61,
+    "max_rueckgang": -55.2,
+    "sharpe": 0.25,
+    "sortino": 0.35,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "C-N100-voll": {
+   "familie": "C",
+   "einstellung": {
+    "regime": "trend",
+    "takt": "monat"
+   },
+   "lernzeit_von": "2000-06-30",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "6 von 10 zulaessig, beste Rendite 11.09 %",
+   "lernzeit": {
+    "rendite_pa": 11.09,
+    "max_rueckgang": -45.8,
+    "sharpe": 0.47,
+    "sortino": 0.65,
+    "auftraege": 29,
+    "umschlag_pa": 0.85,
+    "aktienquote_mittel": 62.2,
+    "kosten_prozent_start": 6.0
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 2.11,
+    "max_rueckgang": -80.5,
+    "sharpe": 0.16,
+    "sortino": 0.22,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 4.61,
+    "max_rueckgang": -55.2,
+    "sharpe": 0.25,
+    "sortino": 0.35,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "C-N100-halb": {
+   "familie": "C",
+   "einstellung": {
+    "regime": "trend",
+    "takt": "monat"
+   },
+   "lernzeit_von": "2000-06-30",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "8 von 10 zulaessig, beste Rendite 9.45 %",
+   "lernzeit": {
+    "rendite_pa": 9.45,
+    "max_rueckgang": -35.6,
+    "sharpe": 0.47,
+    "sortino": 0.65,
+    "auftraege": 128,
+    "umschlag_pa": 0.89,
+    "aktienquote_mittel": 62.2,
+    "kosten_prozent_start": 5.6
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 2.11,
+    "max_rueckgang": -80.5,
+    "sharpe": 0.16,
+    "sortino": 0.22,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 4.61,
+    "max_rueckgang": -55.2,
+    "sharpe": 0.25,
+    "sortino": 0.35,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "C-SP-voll": {
+   "familie": "C",
+   "einstellung": {
+    "regime": "trend",
+    "takt": "monat"
+   },
+   "lernzeit_von": "2000-06-30",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "10 von 10 zulaessig, beste Rendite 11.28 %",
+   "lernzeit": {
+    "rendite_pa": 11.28,
+    "max_rueckgang": -33.3,
+    "sharpe": 0.53,
+    "sortino": 0.74,
+    "auftraege": 29,
+    "umschlag_pa": 0.82,
+    "aktienquote_mittel": 62.2,
+    "kosten_prozent_start": 6.7
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 2.11,
+    "max_rueckgang": -80.5,
+    "sharpe": 0.16,
+    "sortino": 0.22,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 4.61,
+    "max_rueckgang": -55.2,
+    "sharpe": 0.25,
+    "sortino": 0.35,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "C-SP-halb": {
+   "familie": "C",
+   "einstellung": {
+    "regime": "trend",
+    "takt": "monat"
+   },
+   "lernzeit_von": "2000-06-30",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "10 von 10 zulaessig, beste Rendite 9.35 %",
+   "lernzeit": {
+    "rendite_pa": 9.35,
+    "max_rueckgang": -25.4,
+    "sharpe": 0.54,
+    "sortino": 0.75,
+    "auftraege": 108,
+    "umschlag_pa": 0.86,
+    "aktienquote_mittel": 62.2,
+    "kosten_prozent_start": 6.0
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 2.11,
+    "max_rueckgang": -80.5,
+    "sharpe": 0.16,
+    "sortino": 0.22,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 4.61,
+    "max_rueckgang": -55.2,
+    "sharpe": 0.25,
+    "sortino": 0.35,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "D": {
+   "familie": "D",
+   "einstellung": {
+    "l": 63,
+    "k": 1
+   },
+   "lernzeit_von": "2000-06-30",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "9 von 9 zulaessig, beste Rendite 11.12 %",
+   "lernzeit": {
+    "rendite_pa": 11.12,
+    "max_rueckgang": -32.4,
+    "sharpe": 0.6,
+    "sortino": 0.84,
+    "auftraege": 155,
+    "umschlag_pa": 4.34,
+    "aktienquote_mittel": 83.8,
+    "kosten_prozent_start": 34.1
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 2.11,
+    "max_rueckgang": -80.5,
+    "sharpe": 0.16,
+    "sortino": 0.22,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 4.61,
+    "max_rueckgang": -55.2,
+    "sharpe": 0.25,
+    "sortino": 0.35,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "E": {
+   "familie": "E",
+   "einstellung": {
+    "a": {
+     "universum": "n100pit",
+     "regime": "fuenf",
+     "takt": "woche",
+     "mass": "roh",
+     "n": 5
+    },
+    "aus": "A-N100"
+   },
+   "lernzeit_von": "2008-01-31",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "1 von 1 zulaessig, beste Rendite 16.97 %",
+   "lernzeit": {
+    "rendite_pa": 16.97,
+    "max_rueckgang": -23.0,
+    "sharpe": 1.06,
+    "sortino": 1.56,
+    "auftraege": 901,
+    "umschlag_pa": 3.44,
+    "aktienquote_mittel": 56.3,
+    "kosten_prozent_start": 13.1
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 12.44,
+    "max_rueckgang": -49.4,
+    "sharpe": 0.63,
+    "sortino": 0.91,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 7.84,
+    "max_rueckgang": -51.5,
+    "sharpe": 0.45,
+    "sortino": 0.64,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  },
+  "F": {
+   "familie": "F",
+   "einstellung": {
+    "filter": false,
+    "w": 60,
+    "ziel": 0.25
+   },
+   "lernzeit_von": "2000-06-30",
+   "lernzeit_bis": "2016-12-30",
+   "auswahl": "12 von 12 zulaessig, beste Rendite 7.84 %",
+   "lernzeit": {
+    "rendite_pa": 7.84,
+    "max_rueckgang": -55.7,
+    "sharpe": 0.36,
+    "sortino": 0.51,
+    "auftraege": 1095,
+    "umschlag_pa": 2.3,
+    "aktienquote_mittel": 89.9,
+    "kosten_prozent_start": 10.4
+   },
+   "qqq_lernzeit": {
+    "rendite_pa": 2.11,
+    "max_rueckgang": -80.5,
+    "sharpe": 0.16,
+    "sortino": 0.22,
+    "auftraege": 1,
+    "umschlag_pa": 0.05,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   },
+   "spy_lernzeit": {
+    "rendite_pa": 4.61,
+    "max_rueckgang": -55.2,
+    "sharpe": 0.25,
+    "sortino": 0.35,
+    "auftraege": 1,
+    "umschlag_pa": 0.03,
+    "aktienquote_mittel": 100.0,
+    "kosten_prozent_start": 0.0
+   }
+  }
+ }
+}
