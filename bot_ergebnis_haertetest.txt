@@ -1,0 +1,138 @@
+HAERTETESTS – Pruefzeit 2016-12-30 bis 2026-11-20; QQQ: 18.69 % p.a., -35.1 %, Sharpe 0.76
+
+########## A-beides – HAUPTZIEL erreicht – {"regime": "keins", "takt": "woche", "mass": "vol", "n": 5}
+                                                % p.a.   maxRü  Sharpe Sortino  Auftr.  Umschl  Quote%   Kost%
+QQQ kaufen und halten                            18.69   -35.1    0.76    1.06       1    0.02   100.0     0.0
+A-beides (Prueflauf)                             24.35   -33.1    0.89    1.28     924    3.37    78.6    24.4
+(a) Nachbar-Einstellungen in der Pruefzeit (ganzes Raster):
+   {regime:keins,takt:monat,mass:roh,n:5}        28.36   -36.6    1.01    1.47     413    1.53    69.3    15.8  Nebenziel erreicht
+   {regime:keins,takt:monat,mass:roh,n:10}       18.64   -41.5    0.64    0.89     680    2.21    91.2    14.9  verfehlt
+   {regime:keins,takt:monat,mass:roh,n:20}       15.08   -42.5    0.55    0.75     885    1.83    99.0    10.9  verfehlt
+   {regime:keins,takt:monat,mass:vol,n:5}        24.29   -33.9    0.91    1.32     433    2.12    77.5    14.6  HAUPTZIEL erreicht
+   {regime:keins,takt:monat,mass:vol,n:10}       22.85   -35.4    0.83    1.17     720    2.57    96.8    20.5  Nebenziel erreicht
+   {regime:keins,takt:monat,mass:vol,n:20}       15.01   -38.6    0.61    0.84     930    2.03    99.3    11.0  verfehlt
+   {regime:keins,takt:woche,mass:roh,n:5}        24.03   -40.1    0.85    1.21     833    2.37    70.0    17.4  Nebenziel erreicht
+   {regime:keins,takt:woche,mass:roh,n:10}       17.31   -42.1    0.59    0.81    1187    2.95    92.7    19.0  verfehlt
+   {regime:keins,takt:woche,mass:roh,n:20}       16.17   -39.4    0.58    0.80    1347    2.39    98.9    14.1  verfehlt
+-> {regime:keins,takt:woche,mass:vol,n:5}        24.35   -33.1    0.89    1.28     924    3.37    78.6    24.4  HAUPTZIEL erreicht
+   {regime:keins,takt:woche,mass:vol,n:10}       21.43   -42.2    0.77    1.08    1248    3.58    97.3    27.3  Nebenziel erreicht
+   {regime:keins,takt:woche,mass:vol,n:20}       15.11   -35.7    0.61    0.85    1267    2.49    98.9    12.4  verfehlt
+   {regime:trend,takt:monat,mass:roh,n:5}        21.32   -32.5    0.87    1.26     354    1.49    55.2    11.5  HAUPTZIEL erreicht
+   {regime:trend,takt:monat,mass:roh,n:10}       13.52   -32.4    0.53    0.73     586    2.15    72.5    12.2  verfehlt
+   {regime:trend,takt:monat,mass:roh,n:20}       10.86   -42.9    0.45    0.61     874    2.01    79.9    10.4  verfehlt
+   {regime:trend,takt:monat,mass:vol,n:5}        19.58   -33.9    0.80    1.16     366    2.07    61.3    12.9  HAUPTZIEL erreicht
+   {regime:trend,takt:monat,mass:vol,n:10}       17.04   -35.4    0.69    0.97     651    2.53    77.8    16.2  verfehlt
+   {regime:trend,takt:monat,mass:vol,n:20}       11.25   -38.7    0.51    0.70     950    2.23    80.2    10.9  verfehlt
+   {regime:trend,takt:woche,mass:roh,n:5}        20.35   -32.0    0.82    1.17     720    2.30    55.7    14.6  HAUPTZIEL erreicht
+   {regime:trend,takt:woche,mass:roh,n:10}       12.58   -41.3    0.49    0.66    1015    2.83    74.0    15.2  verfehlt
+   {regime:trend,takt:woche,mass:roh,n:20}       15.31   -34.1    0.63    0.86    1307    2.68    79.6    14.9  verfehlt
+   {regime:trend,takt:woche,mass:vol,n:5}        19.12   -36.4    0.78    1.12     784    3.31    61.9    18.4  Nebenziel erreicht
+   {regime:trend,takt:woche,mass:vol,n:10}       18.18   -35.4    0.73    1.02    1115    3.59    78.2    22.6  verfehlt
+   {regime:trend,takt:woche,mass:vol,n:20}       13.45   -31.9    0.62    0.85    1343    2.87    79.6    13.1  verfehlt
+   {regime:fuenf,takt:monat,mass:roh,n:5}        25.93   -26.7    1.09    1.61     477    1.56    54.6    13.9  HAUPTZIEL erreicht
+   {regime:fuenf,takt:monat,mass:roh,n:10}       16.77   -31.7    0.71    0.99     911    2.22    63.3    13.6  verfehlt
+   {regime:fuenf,takt:monat,mass:roh,n:20}       12.48   -35.5    0.57    0.77    1452    2.17    68.3    10.8  verfehlt
+   {regime:fuenf,takt:monat,mass:vol,n:5}        22.35   -32.3    0.97    1.42     514    2.11    58.4    13.6  HAUPTZIEL erreicht
+   {regime:fuenf,takt:monat,mass:vol,n:10}       18.19   -34.1    0.80    1.14     969    2.56    67.0    15.9  Nebenziel erreicht
+   {regime:fuenf,takt:monat,mass:vol,n:20}       12.20   -33.5    0.62    0.85    1601    2.30    68.1    10.5  verfehlt
+   {regime:fuenf,takt:woche,mass:roh,n:5}        19.31   -31.4    0.82    1.18    1069    3.20    56.1    19.9  HAUPTZIEL erreicht
+   {regime:fuenf,takt:woche,mass:roh,n:10}       11.09   -39.2    0.47    0.63    2009    4.44    66.6    22.8  verfehlt
+   {regime:fuenf,takt:woche,mass:roh,n:20}       11.25   -29.0    0.53    0.71    3269    4.32    69.5    19.3  verfehlt
+   {regime:fuenf,takt:woche,mass:vol,n:5}        17.13   -28.7    0.76    1.09    1170    4.12    60.4    20.6  verfehlt
+   {regime:fuenf,takt:woche,mass:vol,n:10}       15.67   -31.6    0.72    0.99    2097    4.76    69.0    26.9  verfehlt
+   {regime:fuenf,takt:woche,mass:vol,n:20}       10.23   -29.6    0.53    0.72    3437    4.10    69.6    16.5  verfehlt
+    8 von 36 erreichen das Hauptziel, 6 das Nebenziel; Rendite ueber QQQ: 13; Rendite kleinste/mittlere/groesste: 10.23 / 17.09 / 28.36; gewaehlte Einstellung auf Rang 3
+(b) 500 Zufalls-Depots (gleiche Tage, 5 Werte, gleiche Grenzen, gleich viele Wechsel): Regel auf Rang 1 von 501; Zufall Rendite 5 %/Mitte/95 %/hoechste: [4.4, 10.27, 16.56, 22.13]; 1.2 % der Zufalls-Depots ueber QQQ, 0.8 % erreichen das Hauptziel; mittlerer Rueckgang Zufall -34.9 %
+(c) Kosten 0,30 % je Kauf/Verkauf                22.45   -33.4    0.83    1.19     915    3.39    78.7    66.4  HAUPTZIEL erreicht
+(d) Ausfuehrung einen Handelstag spaeter         24.49   -33.1    0.90    1.30     903    3.36    78.7    24.9  HAUPTZIEL erreicht
+(e) Teilzeitraeume, Gesamtrendite % (groesster Rueckgang %): 2017–2019: Regel 101.7 (-23.1), QQQ 82.9 (-22.8) | 2020–2021: Regel 65.3 (-31.0), QQQ 89.1 (-28.6) | 2022: Regel 4.7 (-16.4), QQQ -32.6 (-34.8) | 2023–2026: Regel 147.2 (-33.1), QQQ 133.4 (-22.8)
+    Jahre Regel: {"2017": 89.7, "2018": -12.2, "2019": 21.1, "2020": 74.3, "2021": -5.2, "2022": 4.7, "2023": 5.1, "2024": 23.2, "2025": 41.0, "2026": 35.4}   QQQ: {"2017": 31.8, "2018": -0.1, "2019": 39.0, "2020": 48.4, "2021": 27.4, "2022": -32.6, "2023": 54.9, "2024": 25.6, "2025": 20.8, "2026": -0.6}
+(f) ohne Bitcoin                                 21.57   -33.1    0.82    1.17     867    3.29    78.0    19.1  HAUPTZIEL erreicht
+(g) mit HEUTIGEN Mitgliedern (verzerrt)          25.55   -36.8    0.92    1.33     877    3.03    75.6    20.6
+    Kontrolle: heutige Mitglieder halten         23.01   -39.8    0.84    1.19      83    0.01   100.0     0.1  Abstand zu QQQ +4.32 Punkte
+    Kontrolle: Mitglieder damals, gleichgew.     14.06   -32.6    0.61    0.85   11190    0.53   100.0     2.4  Abstand zu QQQ -4.63 Punkte
+    Beitrag je Wert (Anteil am Gesamtgewinn %, Wochen im Depot): beste 10 [['EWY', np.float64(25.4), 29], ['NVDA', np.float64(12.3), 144], ['TSLA', np.float64(9.8), 59], ['PLTR', np.float64(9.3), 49], ['APP', np.float64(8.2), 45], ['GDX', np.float64(6.3), 22], ['STX', np.float64(5.4), 37], ['SLV', np.float64(5.2), 15], ['GLD', np.float64(3.7), 33], ['META', np.float64(3.0), 30]]
+    schlechteste 5 [['CRWD', np.float64(-1.4), 30], ['AXON', np.float64(-1.6), 9], ['DBC', np.float64(-1.8), 56], ['SNDK', np.float64(-4.8), 3], ['PDD', np.float64(-4.9), 18]]; 104 Werte gehandelt, 34 mit Verlust; beste 3 = 47.5 %, beste 10 = 88.6 % des Gewinns
+
+########## C-N100-voll – Nebenziel erreicht – {"regime": "trend", "takt": "monat"}
+                                                % p.a.   maxRü  Sharpe Sortino  Auftr.  Umschl  Quote%   Kost%
+QQQ kaufen und halten                            18.69   -35.1    0.76    1.06       1    0.02   100.0     0.0
+C-N100-voll (Prueflauf)                          26.08   -37.0    0.79    1.08      15    0.66    80.7     8.5
+(a) Nachbar-Einstellungen in der Pruefzeit (ganzes Raster):
+   {regime:trend,takt:woche}                     30.13   -30.2    0.90    1.24      18    0.86    80.4    10.4  HAUPTZIEL erreicht
+-> {regime:trend,takt:monat}                     26.08   -37.0    0.79    1.08      15    0.66    80.7     8.5  Nebenziel erreicht
+   {regime:trend_breite,takt:woche}              17.83   -30.6    0.66    0.89     135    7.90    80.4    55.2  verfehlt
+   {regime:trend_breite,takt:monat}              18.45   -27.7    0.66    0.90      65    3.84    80.7    27.8  verfehlt
+   {regime:trend_breite_kredit,takt:woche}       10.38   -41.3    0.43    0.58     160    8.47    68.5    38.6  verfehlt
+   {regime:trend_breite_kredit,takt:monat}       15.70   -29.5    0.61    0.84      71    3.88    69.6    22.0  verfehlt
+   {regime:fuenf_ohne,takt:woche}                 8.84   -38.5    0.39    0.52     152    8.15    65.0    32.9  verfehlt
+   {regime:fuenf_ohne,takt:monat}                13.02   -25.9    0.54    0.74      71    3.86    66.3    18.7  verfehlt
+   {regime:fuenf,takt:woche}                     12.19   -40.8    0.50    0.67     183    9.50    73.4    52.9  verfehlt
+   {regime:fuenf,takt:monat}                     16.51   -25.9    0.65    0.89      76    3.98    69.8    24.5  verfehlt
+    1 von 10 erreichen das Hauptziel, 1 das Nebenziel; Rendite ueber QQQ: 2; Rendite kleinste/mittlere/groesste: 8.84 / 16.11 / 30.13; gewaehlte Einstellung auf Rang 2
+(b) Zufalls-Vergleich entfaellt (nur ein Wert). Stattdessen: gleicher Hebel OHNE Schalter (dauerhaft gehalten, monatlich nachgestellt):
+    dauerhaft 100 % QLD                          28.36   -63.7    0.72    1.02       1    0.01   100.0     0.1
+(c) Kosten 0,30 % je Kauf/Verkauf                25.75   -37.0    0.78    1.07      13    0.66    80.7    25.0  Nebenziel erreicht
+(d) Ausfuehrung einen Handelstag spaeter         26.00   -39.3    0.79    1.08      13    0.66    80.7     8.9  Nebenziel erreicht
+(e) Teilzeitraeume, Gesamtrendite % (groesster Rueckgang %): 2017–2019: Regel 175.8 (-24.2), QQQ 82.9 (-22.8) | 2020–2021: Regel 158.8 (-25.2), QQQ 89.1 (-28.6) | 2022: Regel -15.4 (-28.4), QQQ -32.6 (-34.8) | 2023–2026: Regel 63.8 (-37.0), QQQ 133.4 (-22.8)
+    Jahre Regel: {"2017": 67.9, "2018": 13.8, "2019": 44.3, "2020": 67.3, "2021": 54.7, "2022": -15.4, "2023": 50.0, "2024": 42.8, "2025": 11.2, "2026": -31.3}   QQQ: {"2017": 31.8, "2018": -0.1, "2019": 39.0, "2020": 48.4, "2021": 27.4, "2022": -32.6, "2023": 54.9, "2024": 25.6, "2025": 20.8, "2026": -0.6}
+(f) Bitcoin und (g) Mitglieder: entfallen (nur Index-Produkte).
+(h) Hebel: schlechtester Monat ['2026-11', -23.1] (QQQ ['2022-04', -13.6]); laengste Zeit unter dem Hoechststand 541 Tage (2021-11-22 bis 2023-05-17; QQQ 715 Tage)
+    2000 (ab 30.06.), 2001, 2002 mit NACHBAU; 2008 mit echten Kursen (das 2x-Produkt gibt es seit 21.06.2006): Regel {'2000': -31.2, '2001': 3.8, '2002': 1.7, '2008': 1.7}, QQQ {'2000': -37.5, '2001': -33.3, '2002': -37.4, '2008': -41.7}
+    06/2000–2002 gesamt {'rendite': -27.4, 'max_rueckgang': -45.0}, 2008 {'rendite': 1.7, 'max_rueckgang': 0.0}; 2020 (echt) {'rendite': 67.3, 'max_rueckgang': -25.2} gegen QQQ {'rendite': 48.4, 'max_rueckgang': -28.6}; 2022 (echt) {'rendite': -15.4, 'max_rueckgang': -28.4} gegen QQQ {'rendite': -32.6, 'max_rueckgang': -34.8}
+
+########## C-N100-halb – HAUPTZIEL erreicht – {"regime": "trend", "takt": "monat"}
+                                                % p.a.   maxRü  Sharpe Sortino  Auftr.  Umschl  Quote%   Kost%
+QQQ kaufen und halten                            18.69   -35.1    0.76    1.06       1    0.02   100.0     0.0
+C-N100-halb (Prueflauf)                          21.20   -28.7    0.80    1.09     110    0.73    80.7     6.3
+(a) Nachbar-Einstellungen in der Pruefzeit (ganzes Raster):
+   {regime:trend,takt:woche}                     24.08   -22.7    0.91    1.26     186    1.00    80.4     8.1  HAUPTZIEL erreicht
+-> {regime:trend,takt:monat}                     21.20   -28.7    0.80    1.09     110    0.73    80.7     6.3  HAUPTZIEL erreicht
+   {regime:trend_breite,takt:woche}              17.91   -20.9    0.77    1.05     198    4.49    80.4    27.7  Nebenziel erreicht
+   {regime:trend_breite,takt:monat}              17.30   -22.0    0.72    0.99     105    2.28    80.7    14.7  verfehlt
+   {regime:trend_breite_kredit,takt:woche}       10.63   -31.4    0.50    0.67     207    5.62    68.5    23.0  verfehlt
+   {regime:trend_breite_kredit,takt:monat}       13.76   -26.1    0.62    0.86     106    2.43    69.6    11.6  verfehlt
+   {regime:fuenf_ohne,takt:woche}                 8.85   -31.2    0.43    0.58     185    5.69    65.0    21.0  verfehlt
+   {regime:fuenf_ohne,takt:monat}                12.41   -21.7    0.59    0.81     101    2.52    66.3    11.3  verfehlt
+   {regime:fuenf,takt:woche}                     11.99   -31.4    0.55    0.74     230    6.64    73.4    32.0  verfehlt
+   {regime:fuenf,takt:monat}                     15.27   -21.7    0.70    0.95     110    2.61    69.8    14.2  verfehlt
+    2 von 10 erreichen das Hauptziel, 1 das Nebenziel; Rendite ueber QQQ: 2; Rendite kleinste/mittlere/groesste: 8.85 / 14.52 / 24.08; gewaehlte Einstellung auf Rang 2
+(b) Zufalls-Vergleich entfaellt (nur ein Wert). Stattdessen: gleicher Hebel OHNE Schalter (dauerhaft gehalten, monatlich nachgestellt):
+    dauerhaft 50% QLD + 50% QQQ                  24.06   -50.9    0.73    1.03     130    0.12   100.0     1.1
+(c) Kosten 0,30 % je Kauf/Verkauf                20.84   -28.7    0.79    1.08     112    0.73    80.7    18.5  HAUPTZIEL erreicht
+(d) Ausfuehrung einen Handelstag spaeter         21.19   -29.1    0.80    1.09     116    0.75    80.7     6.6  HAUPTZIEL erreicht
+(e) Teilzeitraeume, Gesamtrendite % (groesster Rueckgang %): 2017–2019: Regel 123.9 (-18.3), QQQ 82.9 (-22.8) | 2020–2021: Regel 110.7 (-19.5), QQQ 89.1 (-28.6) | 2022: Regel -11.2 (-21.8), QQQ -32.6 (-34.8) | 2023–2026: Regel 59.8 (-28.7), QQQ 133.4 (-22.8)
+    Jahre Regel: {"2017": 48.9, "2018": 12.4, "2019": 33.8, "2020": 49.9, "2021": 40.6, "2022": -11.2, "2023": 38.7, "2024": 34.1, "2025": 10.8, "2026": -22.5}   QQQ: {"2017": 31.8, "2018": -0.1, "2019": 39.0, "2020": 48.4, "2021": 27.4, "2022": -32.6, "2023": 54.9, "2024": 25.6, "2025": 20.8, "2026": -0.6}
+(f) Bitcoin und (g) Mitglieder: entfallen (nur Index-Produkte).
+(h) Hebel: schlechtester Monat ['2026-11', -17.5] (QQQ ['2022-04', -13.6]); laengste Zeit unter dem Hoechststand 535 Tage (2021-11-22 bis 2023-05-11; QQQ 715 Tage)
+    2000 (ab 30.06.), 2001, 2002 mit NACHBAU; 2008 mit echten Kursen (das 2x-Produkt gibt es seit 21.06.2006): Regel {'2000': -23.0, '2001': 3.8, '2002': 1.7, '2008': 1.7}, QQQ {'2000': -37.5, '2001': -33.3, '2002': -37.4, '2008': -41.7}
+    06/2000–2002 gesamt {'rendite': -18.7, 'max_rueckgang': -35.3}, 2008 {'rendite': 1.7, 'max_rueckgang': 0.0}; 2020 (echt) {'rendite': 49.9, 'max_rueckgang': -19.5} gegen QQQ {'rendite': 48.4, 'max_rueckgang': -28.6}; 2022 (echt) {'rendite': -11.2, 'max_rueckgang': -21.8} gegen QQQ {'rendite': -32.6, 'max_rueckgang': -34.8}
+
+########## C-SP-voll – HAUPTZIEL erreicht – {"regime": "trend", "takt": "monat"}
+                                                % p.a.   maxRü  Sharpe Sortino  Auftr.  Umschl  Quote%   Kost%
+QQQ kaufen und halten                            18.69   -35.1    0.76    1.06       1    0.02   100.0     0.0
+C-SP-voll (Prueflauf)                            18.72   -24.9    0.74    1.00      13    0.66    80.7     4.4
+(a) Nachbar-Einstellungen in der Pruefzeit (ganzes Raster):
+   {regime:trend,takt:woche}                     21.53   -26.3    0.85    1.15      19    0.88    80.4     5.6  HAUPTZIEL erreicht
+-> {regime:trend,takt:monat}                     18.72   -24.9    0.74    1.00      13    0.66    80.7     4.4  HAUPTZIEL erreicht
+   {regime:trend_breite,takt:woche}              12.41   -23.8    0.59    0.78     134    7.64    80.4    33.4  verfehlt
+   {regime:trend_breite,takt:monat}              13.21   -24.2    0.60    0.80      65    3.71    80.7    16.8  verfehlt
+   {regime:trend_breite_kredit,takt:woche}        6.73   -32.3    0.33    0.44     160    8.39    68.5    26.3  verfehlt
+   {regime:trend_breite_kredit,takt:monat}       11.49   -29.6    0.57    0.78      71    3.82    69.6    14.6  verfehlt
+   {regime:fuenf_ohne,takt:woche}                 5.00   -30.5    0.24    0.31     152    8.01    65.0    22.1  verfehlt
+   {regime:fuenf_ohne,takt:monat}                 8.28   -24.4    0.42    0.57      71    3.80    66.3    12.0  verfehlt
+   {regime:fuenf,takt:woche}                      8.01   -33.0    0.39    0.51     182    9.43    73.4    33.8  verfehlt
+   {regime:fuenf,takt:monat}                     10.39   -24.7    0.52    0.70      75    3.93    69.8    14.3  verfehlt
+    2 von 10 erreichen das Hauptziel, 0 das Nebenziel; Rendite ueber QQQ: 2; Rendite kleinste/mittlere/groesste: 5.00 / 10.94 / 21.53; gewaehlte Einstellung auf Rang 2
+(b) Zufalls-Vergleich entfaellt (nur ein Wert). Stattdessen: gleicher Hebel OHNE Schalter (dauerhaft gehalten, monatlich nachgestellt):
+    dauerhaft 100 % SSO                          20.09   -59.3    0.62    0.86       1    0.02   100.0     0.1
+(c) Kosten 0,30 % je Kauf/Verkauf                18.41   -25.2    0.73    0.98      13    0.66    80.7    13.0  verfehlt
+(d) Ausfuehrung einen Handelstag spaeter         19.12   -23.9    0.75    1.02      13    0.66    80.7     4.7  HAUPTZIEL erreicht
+(e) Teilzeitraeume, Gesamtrendite % (groesster Rueckgang %): 2017–2019: Regel 90.3 (-19.8), QQQ 82.9 (-22.8) | 2020–2021: Regel 105.2 (-24.9), QQQ 89.1 (-28.6) | 2022: Regel -8.9 (-18.7), QQQ -32.6 (-34.8) | 2023–2026: Regel 53.3 (-22.6), QQQ 133.4 (-22.8)
+    Jahre Regel: {"2017": 42.4, "2018": 1.6, "2019": 31.6, "2020": 27.8, "2021": 60.6, "2022": -8.9, "2023": 12.6, "2024": 43.5, "2025": 17.8, "2026": -19.4}   QQQ: {"2017": 31.8, "2018": -0.1, "2019": 39.0, "2020": 48.4, "2021": 27.4, "2022": -32.6, "2023": 54.9, "2024": 25.6, "2025": 20.8, "2026": -0.6}
+(f) Bitcoin und (g) Mitglieder: entfallen (nur Index-Produkte).
+(h) Hebel: schlechtester Monat ['2026-11', -17.2] (QQQ ['2022-04', -13.6]); laengste Zeit unter dem Hoechststand 524 Tage (2022-01-04 bis 2023-06-12; QQQ 715 Tage)
+    2000 (ab 30.06.), 2001, 2002 mit NACHBAU; 2008 mit echten Kursen (das 2x-Produkt gibt es seit 21.06.2006): Regel {'2000': -13.2, '2001': 3.8, '2002': 1.7, '2008': 1.9}, QQQ {'2000': -37.5, '2001': -33.3, '2002': -37.4, '2008': -41.7}
+    06/2000–2002 gesamt {'rendite': -8.4, 'max_rueckgang': -22.5}, 2008 {'rendite': 1.9, 'max_rueckgang': 0.0}; 2020 (echt) {'rendite': 27.8, 'max_rueckgang': -24.9} gegen QQQ {'rendite': 48.4, 'max_rueckgang': -28.6}; 2022 (echt) {'rendite': -8.9, 'max_rueckgang': -18.7} gegen QQQ {'rendite': -32.6, 'max_rueckgang': -34.8}
+
+Laufzeit 116 s

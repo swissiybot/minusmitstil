@@ -255,6 +255,7 @@ def fahre(m: bot.Markt, z: dict, start: str, ende: str | None = None, kosten: fl
     bar, q = bot.START_KAPITAL, {}
     eq, inv = np.full(len(kal), np.nan), np.zeros(len(kal))
     st = {"kosten": 0.0, "umsatz": 0.0, "kaeufe": 0, "verkaeufe": 0}
+    fluss: dict[str, float] = {}                                   # je Wert: Verkaufserloese minus Kaufbetraege (nach Kosten)
     offen = {}
     for i in range(i0, i1 + 1):
         if i > i0:
@@ -281,6 +282,7 @@ def fahre(m: bot.Markt, z: dict, start: str, ende: str | None = None, kosten: fl
                     if menge == 0:
                         continue
                     bar -= menge * kurs[s] + abs(menge) * kurs[s] * kosten
+                    fluss[s] = fluss.get(s, 0.0) - menge * kurs[s] - abs(menge) * kurs[s] * kosten
                     st["kosten"] += abs(menge) * kurs[s] * kosten; st["umsatz"] += abs(menge) * kurs[s]
                     st["kaeufe" if kauf else "verkaeufe"] += 1
                     q[s] = q.get(s, 0.0) + menge
@@ -291,8 +293,9 @@ def fahre(m: bot.Markt, z: dict, start: str, ende: str | None = None, kosten: fl
         inv[i] = investiert / eq[i]
         if i in z and i < i1:
             offen[i + 1 + verzug] = z[i]
+    beitrag = {s: f + q.get(s, 0.0) * CF[i1, col[s]] for s, f in fluss.items()}       # Gewinn/Verlust je Wert in Geld
     return {"eq": pd.Series(eq[i0:i1 + 1], index=kal[i0:i1 + 1]), "inv": pd.Series(inv[i0:i1 + 1], index=kal[i0:i1 + 1]),
-            "trades": [], "offen": [], "st": st, "gruende": {}, "log": []}
+            "trades": [], "offen": [], "st": st, "gruende": {}, "log": [], "beitrag": beitrag}
 
 
 def messen(m, name: str, einst: dict, start: str, ende: str | None = None, **kw) -> dict:
