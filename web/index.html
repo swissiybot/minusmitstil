@@ -430,7 +430,7 @@ span[data-e],th[data-e]{text-decoration:underline dotted color-mix(in srgb,var(-
   #liste-bereich,#haupt,#lese-bereich{display:none}
   body[data-ansicht="liste"] #liste-bereich{display:flex}
   body[data-ansicht="haupt"] #haupt{display:block}
-  body[data-ansicht="lesen"] #lese-bereich{display:block}
+  body[data-ansicht="lesen"] #lese-bereich{display:block!important}   /* !important: sonst gewinnt [hidden]{display:none!important} und „Lesen“ bleibt am Handy leer (Fund 29.11.2026) */
   #haupt{padding:12px 12px 24px}
   .wert-kopf{grid-template-columns:1fr;padding:14px}
   .wert-kopf.mit-neu{grid-template-columns:1fr 1fr}
