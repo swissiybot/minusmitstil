@@ -1943,6 +1943,89 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
 .plakette .kj-kurz{display:none}
 .chart-leiste [data-heute]{font-family:var(--f-zahl);font-size:11.5px}
 @media (max-width:1240px){.plakette .kj-kurz{display:inline}}
+/* ==== Aufräumen (29.11.2026, Marcs Auftrag Teil A): schlanke obere Leiste · entzerrte Werteliste · Chart weiter oben · Fazit-Etiketten rechts ==== */
+/* ---- A1 Obere Leiste am PC: vier Hauptreiter; die Hilfe („So liest du das Tool“) ist ein ?-Zeichen rechts neben dem Marktumfeld.
+   Die Liste steht ab 901 px Breite immer links (mindestens 260 px breit), bis 900 px öffnet sie der Knopf „Liste“ der unteren Leiste – deshalb oben kein Reiter „Liste“ mehr.
+   Ein weiterer Reiter passt dazu: Knopf mit data-nav in #kopf-nav, darin <i class="kn-punkt"></i> als Statuspunkt (grau; .an = grün, .warn = gelb). */
+.kn-punkt{flex:none;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.kn-punkt.an{background:var(--guenstig)}
+.kn-punkt.warn{background:var(--gelb)}
+.kopf #k-lesen{padding:0 9px}
+/* ---- A2 Werteliste: Kategorien als Feld aus Knöpfen – alle sichtbar, nichts seitlich zu schieben; bei üblicher Breite zwei Reihen */
+.reiter-huelle{border-bottom:0}
+.reiter-huelle .reiter-liste{height:auto;flex-wrap:wrap;gap:5px;padding:10px 10px 0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.reiter-huelle.laeuft-ueber .reiter-liste{padding-bottom:0}
+.reiter-liste button{flex:1 1 auto;justify-content:center;height:30px;padding:0 9px;border:1px solid var(--line);border-radius:var(--r2);background:var(--glas-leicht);color:var(--text2);font-size:12.5px}
+.reiter-liste button:hover{background:var(--hover);color:var(--text)}
+.reiter-liste button[aria-selected="true"]{background:var(--akzent-weich);border-color:color-mix(in srgb,var(--akzent) 60%,transparent);color:var(--text)}
+.reiter-liste button[aria-selected="true"]::after{content:none}
+.reiter-liste .zahl{padding:0;background:none;font-size:11px;color:var(--muted)}
+.reiter-liste button[aria-selected="true"] .zahl{color:var(--text2)}
+/* Sortier-Menü: eine Zeile, kurzer Name mit Pfeil (nur bei sehr schmaler Liste rutscht es unter das Filterfeld) */
+.listen-werkzeug input[type=search]{flex:1 1 110px;min-width:110px}
+.listen-werkzeug select{flex:0 1 auto;max-width:none;white-space:nowrap}
+/* Zeilen: Name/Kürzel · Ampel-Zahl als farbige Pille · Verlauf · Veränderung in 4 Wochen. Das Wort zur Farbe steht im Hinweis der Pille, für Vorleseprogramme in der Zeile und als Legende im Fuß. */
+.zeile,.liste-kopf{grid-template-columns:minmax(0,1fr) 44px 60px 44px}
+@container (min-width:540px){.zeile,.liste-kopf{grid-template-columns:minmax(0,1fr) 44px 60px 62px 58px 44px}}
+@container (min-width:740px){.zeile,.liste-kopf{grid-template-columns:minmax(0,1fr) 44px 60px 62px 58px 66px 62px 44px}}
+.liste-kopf>.c-w4{text-align:right}
+.zeile .pille,.zeile.aktiv .pille{min-width:38px;height:22px;padding:0 6px;font-size:12.5px;font-weight:700;color:var(--pf,var(--text));
+  background:color-mix(in srgb,var(--pf,var(--muted)) 14%,transparent);border:1px solid color-mix(in srgb,var(--pf,var(--muted)) 55%,transparent);box-shadow:none}
+.zeile .pille.leer{color:var(--muted);background:none;border-color:var(--line)}
+.zeile.aktiv .pille{border-color:color-mix(in srgb,var(--pf,var(--muted)) 85%,transparent);background:color-mix(in srgb,var(--pf,var(--muted)) 22%,transparent)}
+:root[data-theme="light"] .zeile .pille,:root[data-theme="light"] .zeile.aktiv .pille{background:color-mix(in srgb,var(--pf,var(--muted)) 12%,var(--panel));box-shadow:none}
+.zeile .w4{font-size:11.5px}
+.liste-fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px}
+.liste-legende{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;color:var(--muted);white-space:nowrap;cursor:help}
+.liste-legende i{width:13px;height:6px;border-radius:2px;background:var(--zf)}
+.liste-legende i:first-of-type{margin-left:5px}
+.liste-legende i:last-of-type{margin-right:5px}
+/* ---- A4 Rechte Karten: Fazit-Etikett oben, kleine Hinweistexte etwas kräftiger */
+.ot-fazit{display:inline-block;max-width:100%;margin:0 0 var(--s2);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:650;line-height:1.35;--zf:var(--text2);
+  color:var(--zf);background:color-mix(in srgb,var(--zf) 13%,transparent);border:1px solid color-mix(in srgb,var(--zf) 50%,transparent)}
+.ot-fazit[data-art="gut"]{--zf:var(--pos)}
+.ot-fazit[data-art="schlecht"]{--zf:var(--neg)}
+.ot-fazit[data-art="wenig"]{--zf:var(--gelb)}
+.ot-fazit[data-art="weg"]{color:var(--text)}
+.ot-fazit+.ot-k-l{display:block}
+.ot-k-u,.ot-s-vs small{color:color-mix(in srgb,var(--text2) 70%,var(--muted))}
+/* ---- A3 Chart weiter oben (nur PC): Ampel-Kasten niedriger, Erklärzeilen kompakter und kräftiger; am Handy bleibt alles wie es war */
+.ot-mehr .kurz{display:none}
+@media (min-width:901px){
+  .ot-instr{padding-top:10px;padding-bottom:10px}
+  .ot-unter{gap:1px 14px;margin-top:0;font-size:12px;line-height:1.4;color:var(--text2)}
+  .ot-unter .ot-kj{flex:0 1 auto;order:1;font-size:12px}
+  .ot-unter .ot-vor4{order:2}
+  .ot-unter .ot-anker-satz{order:3}
+  .ot-anker-satz,.ot-vor4{font-size:12px;color:var(--text2)}
+  .ot-vor4 b{color:var(--text)}
+  @container haupt (min-width:521px){
+    .ot-gauge{width:min(100%,452px);margin-top:0;margin-bottom:-6px}
+    .ot-b-zahl{font-size:9px}
+    .ot-b-wort{font-size:11.1px}
+    .ot-b-ankertext{font-size:10.6px}
+    .ot-b-ankerunter{font-size:9.6px}
+  }
+  /* Chart-Kopf in einer Zeile, sobald die Mitte breit genug ist: „Im Chart“-Schalter und Kerzen/Linie nebeneinander; der Zeitraum
+     (und in „Profi“ der Knopf „Mehr“ = „Weitere Linien & Werkzeuge“) rückt rechts in die Titelzeile der Karte. Schmaler bleibt die bisherige Anordnung.
+     In „Profi“ braucht der Knopf „Mehr“ rechts 78 px mehr Platz – deshalb dort die größeren Abstände. */
+  @container haupt (min-width:1000px){
+    #chart-karte>.chart-leiste{position:relative;gap:6px 8px;padding:8px 12px}
+    #chart-karte>.chart-leiste>[data-e="zeitraum"]{position:absolute;right:12px;bottom:calc(100% + 16px)}
+    #haupt[data-modus="profi"] #chart-karte>.chart-leiste>[data-e="zeitraum"]{right:90px}
+    #chart-karte>.chart-leiste>[data-e="zeitraum"] button{padding:5px 6px}
+    #chart-karte>.chart-leiste>.ot-mehr{position:absolute;right:12px;bottom:calc(100% + 16px);width:70px;height:31px;margin:0;padding:0;gap:5px;justify-content:center}
+    #chart-karte:has(>.chart-leiste>[data-e="zeitraum"])>.sekt-in{padding-right:238px}
+    #haupt[data-modus="profi"] #chart-karte>.sekt-in{padding-right:78px}
+    #haupt[data-modus="profi"] #chart-karte:has(>.chart-leiste>[data-e="zeitraum"])>.sekt-in{padding-right:316px}
+    #chart-karte>.chart-leiste>.ot-chartart button{padding:5px 8px}
+    #chart-karte>.chart-leiste>.ot-chips-haupt{order:0;flex:0 1 auto;flex-wrap:nowrap;gap:5px}
+    #chart-karte>.chart-leiste>.ot-chips-haupt .chip{padding:0 8px 0 7px;gap:5px}
+    #chart-karte>.chart-leiste>.ot-chartart{order:1;margin-left:auto}
+    .ot-mehr .lang{display:none}
+    .ot-mehr .kurz{display:inline}
+  }
+}
 </style>
 </head>
 <body data-ansicht="haupt">
@@ -1955,10 +2038,9 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
   <nav class="kopf-nav" id="kopf-nav" aria-label="Bereiche">
     <button type="button" data-nav="uebersicht">Übersicht</button>
     <button type="button" id="k-karte" data-nav="karte" aria-label="Heatmap: Nasdaq-100, Index-ETFs, Krypto und Rohstoffe nach Kursveränderung">Heatmap</button>
-    <button type="button" data-nav="liste" title="Zur Werteliste links">Liste</button>
     <button type="button" data-nav="wert" id="k-wert" title="Zuletzt geöffneter Wert">Wert<span class="kn-wert" id="k-wert-n"></span></button>
     <button type="button" id="k-depot" data-nav="depot" aria-label="Mein Depot">Depot</button>
-    <button type="button" id="k-lesen" data-nav="lesen" aria-pressed="false" aria-controls="lese-bereich" aria-label="So liest du das Tool">Lesen</button>
+    <!-- Platz für einen fünften Reiter (z. B. „Bot“): ein weiterer Knopf mit data-nav und darin <i class="kn-punkt"></i> für den Statuspunkt; kopfNavAn() markiert jeden Knopf mit data-nav von selbst -->
   </nav>
   <button class="suchfeld" id="such-knopf" aria-label="Wert suchen (Taste / oder Strg+K)" aria-haspopup="dialog">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1968,6 +2050,8 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
     <span id="stand" class="plakette" data-e="datenstand" tabindex="0"><i></i><span>lädt …</span></span>
     <button class="knopf-ikon" id="k-umfeld" aria-label="Marktumfeld mit Bewertung des US-Markts (CAPE)" title="Marktumfeld (CAPE)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9S14.6 18.3 12 21c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg><span class="txt">Marktumfeld</span></button>
+    <button class="knopf-ikon" id="k-lesen" aria-pressed="false" aria-controls="lese-bereich" aria-label="Hilfe: So liest du das Tool" title="Hilfe: So liest du das Tool">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg></button>
     <button class="knopf-ikon" id="k-thema" aria-label="Hell oder dunkel umschalten" title="Hell/Dunkel">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" id="thema-ikon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>
@@ -1983,11 +2067,11 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
     </div>
     <div class="listen-werkzeug">
       <input type="search" id="listen-filter" placeholder="Liste filtern …" aria-label="Liste filtern">
-      <select id="sortierung" aria-label="Sortierung">
-        <option value="score">Ampel (günstig zuerst)</option><option value="score_auf">Ampel (teuer zuerst)</option>
-        <option value="delta">Änderung 4 Wochen</option><option value="cagr20">Ø Jahresrendite</option>
-        <option value="vorteil">Vorteil (3 J.)</option><option value="p3">3 J. höher</option>
-        <option value="rueck">Rückschlagrisiko (klein zuerst)</option><option value="dd">Abstand zum Hoch</option><option value="name">Name A–Z</option>
+      <select id="sortierung" aria-label="Sortierung" title="Sortierung">
+        <option value="score">Ampel ↓</option><option value="score_auf">Ampel ↑</option>
+        <option value="delta">4 Wochen ↓</option><option value="cagr20">Ø Jahresrendite ↓</option>
+        <option value="vorteil">Vorteil 3 J. ↓</option><option value="p3">3 J. höher ↓</option>
+        <option value="rueck">Rückschlag ↑</option><option value="dd">Abstand zum Hoch ↑</option><option value="name">Name A–Z</option>
       </select>
     </div>
     <div class="filter-aktien" id="filter-aktien" hidden>
@@ -2004,10 +2088,11 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
       <button data-s="name">Wert</button><button data-s="score" data-e="ampel">Ampel</button><button data-s="score" data-e="sparkline">1 Jahr</button>
       <button data-s="cagr20" class="c-cagr" data-e="cagr20">Ø Jahr</button><button data-s="vorteil" class="c-vorteil" data-e="vorteil">Vorteil</button>
       <button data-s="rueck" class="c-rueck" data-e="rueckschlag">Rückschl.</button><button data-s="dd" class="c-dd" data-e="vom_hoch">vom Hoch</button>
-      <span class="lk-status"><button data-s="score" data-e="ampel">Status</button><button data-s="delta" data-e="w4">4 Wo.</button></span>
+      <button data-s="delta" class="c-w4" data-e="w4">4 Wo.</button>
     </div>
     <div id="liste" tabindex="0" role="listbox" aria-label="Werte"><div id="liste-innen"></div></div>
-    <div class="liste-fuss" id="anzahl"></div>
+    <div class="liste-fuss"><span id="anzahl"></span>
+      <span class="liste-legende" id="liste-legende" role="img" aria-label="Farben der Ampel-Zahl: rot = sehr teuer, orange = teuer, gold = neutral, cyan = günstig, grün = sehr günstig">teuer<i style="--zf:var(--a0)" title="bis 15: historisch sehr teuer"></i><i style="--zf:var(--a1)" title="15 bis 40: teuer"></i><i style="--zf:var(--a2)" title="40 bis 60: neutral"></i><i style="--zf:var(--a3)" title="60 bis 80: günstig"></i><i style="--zf:var(--a4)" title="ab 80: historisch sehr günstig"></i>günstig</span></div>
   </aside>
   <div class="trenner senkrecht" data-trenner="liste" role="separator" aria-orientation="vertical" aria-label="Breite der Liste verstellen" tabindex="0" title="Ziehen zum Verstellen · Doppelklick setzt zurück"></div>
   <main id="haupt" tabindex="-1"></main>
@@ -2636,7 +2721,7 @@ $$(".unten-nav button").forEach(b => b.onclick = () => ansicht(b.dataset.ansicht
 let LETZTER_WERT = null;
 function kopfNavAn(){
   const k = AKTIV ? "wert" : SEITE;
-  $$("#kopf-nav [data-nav]").forEach(b => { if (b.dataset.nav !== "lesen") b.setAttribute("aria-current", b.dataset.nav === k ? "page" : "false"); });
+  $$("#kopf-nav [data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === k ? "page" : "false"));
   $("#k-umfeld")?.setAttribute("aria-pressed", String(!AKTIV && SEITE === "umfeld"));
   const id = AKTIV || LETZTER_WERT, w = id && ALLE.find(x => x.id === id), n = $("#k-wert-n");
   if (n) n.textContent = id ? (w?.symbol || id) : "";
@@ -2756,8 +2841,26 @@ function listeNeu(){
       + (LISTE_REITER === "hebel" && hebelEuFilter() ? ` · nur Europa (alle: ${ALLE.filter(istHebel).length.toLocaleString("de-DE")})` : "");
   { const lh = $("#listen-hinweis"), lt = LISTEN_HINWEIS[LISTE_REITER]; if (lh) { lh.hidden = !lt; lh.textContent = lt || ""; } }
   $$("#liste-kopf button").forEach(b => b.classList.toggle("an", b.dataset.s === (k === "score_auf" ? "score" : k)));
+  sortierMenue();
   FOKUS_I = GEFILTERT.findIndex(w => w.id === AKTIV);
   listeZeichnen();
+}
+// Sortier-Menü einzeilig (29.11.2026): kurzer Name mit Pfeil statt langem Text. ↓ = große Zahl oben, ↑ = kleine Zahl oben
+// (beim Abstand zum Hoch: ↑ = kleiner Abstand oben). Was die Reihenfolge in Worten heißt, steht als Hinweis (title) an jedem Eintrag und am Menü.
+// Je Eintrag: [Name, Worte für „große Zahl oben“, Worte für „kleine Zahl oben“, Pfeil umgekehrt?]
+const SORT_TEXT = {score:["Ampel", "günstig zuerst", "teuer zuerst"], delta:["4 Wochen", "am stärksten günstiger geworden zuerst", "am stärksten teurer geworden zuerst"],
+  cagr20:["Ø Jahresrendite", "höchste zuerst", "niedrigste zuerst"], vorteil:["Vorteil 3 J.", "größter Vorteil zuerst", "kleinster Vorteil zuerst"],
+  p3:["3 J. höher", "am häufigsten höher zuerst", "am seltensten höher zuerst"], rueck:["Rückschlag", "großes Rückschlagrisiko zuerst", "kleines Rückschlagrisiko zuerst"],
+  dd:["Abstand zum Hoch", "nah am Hoch zuerst", "weit unter dem Hoch zuerst", true], name:["Name", "Z bis A", "A bis Z"]};
+function sortierMenue(){
+  const sel = $("#sortierung"); if (!sel) return;
+  for (const o of sel.options) {
+    const fest = o.value === "score" ? -1 : o.value === "score_auf" ? 1 : null, t = SORT_TEXT[fest == null ? o.value : "score"]; if (!t) continue;
+    const dir = fest ?? (o.value === SORT.k ? SORT.dir : (o.value === "name" || o.value === "rueck" ? 1 : -1));
+    o.textContent = o.value === "name" ? (dir === 1 ? "Name A–Z" : "Name Z–A") : t[0] + " " + ((dir === -1) !== !!t[3] ? "↓" : "↑");
+    o.title = t[0] + ": " + (dir === -1 ? t[1] : t[2]);
+  }
+  sel.title = "Sortierung – " + (sel.selectedOptions[0]?.title || "");
 }
 function spark(sv, s){
   const v = (sv || []).map(x => x == null ? null : x); if (v.filter(x => x != null).length < 2) return `<svg class="spark" width="60" height="24" aria-hidden="true"></svg>`;
@@ -2779,17 +2882,15 @@ function listeZeichnen(){
     let html = "";
     for (let i = von; i < bis; i++) {
       const w = GEFILTERT[i], p = p3(w), v = p ? p.quote - p.basis : null;
-      const st = stufe(w.score);
       html += `<div class="zeile${w.id === AKTIV ? " aktiv" : ""}${i === FOKUS_I ? " fokus" : ""}" role="option" aria-selected="${w.id === AKTIV}" id="z-${i}" data-i="${i}" style="top:${i * ZEILE_H}px;--zf:${farbe(w.score)}">
         <div class="z-name"><span class="nm">${esc(kurzname(w))}</span><span class="sym">${FAV.has(w.id) ? '<span class="stern-klein">★</span> ' : ""}${w.f?.falle ? '<span class="falle-mark" title="Fallen-Warnung: Ampel günstig, Geschäft schwach">⚠</span> ' : ""}<b title="Kürzel ${esc(w.symbol)}">${esc(w.symbol)}</b>${w.isin ? ` <span title="ISIN">${esc(w.isin)}</span>` : ""}</span></div>
-        <div class="z-score">${pille(w.score)}</div>
-        <div class="z-spark">${spark(w.sv, w.score)}</div>
+        <div class="z-score">${pille(w.score)}<span class="unsichtbar"> ${zonenWort(w.score)}</span></div>
+        <div class="z-spark" title="Verlauf der Ampel über 1 Jahr">${spark(w.sv, w.score)}</div>
         <div class="zahl-r c-cagr ${w.cagr20 > 0 ? "pos" : w.cagr20 < 0 ? "neg" : ""}">${fmt(w.cagr20,1,"%")}</div>
         <div class="zahl-r c-vorteil ${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v == null ? "–" : (v > 0 ? "+" : "") + fmt(v,0)}</div>
         <div class="zahl-r c-rueck">${fmt(w.p?.rueckschlag10,0,"%")}</div>
         <div class="zahl-r c-dd">${fmt(w.dd,0,"%")}</div>
-        <div class="z-status"><div class="z-st"><span class="z-wort" title="${w.score == null ? "noch keine Ampel" : "Ampel " + fmt(w.score,0) + ": " + zonenWort(w.score)}">${st < 0 ? "ohne Ampel" : STATUS_KURZ[st]}</span><span class="w4">${w4Html(wert(w, "delta"))}</span></div>
-          <div class="z-balken" aria-hidden="true"><i style="width:${w.score == null ? 0 : Math.max(2, Math.min(100, w.score)).toFixed(0)}%"></i></div></div></div>`;
+        <div class="w4">${w4Html(wert(w, "delta"))}</div></div>`;
     }
     $("#liste-innen").innerHTML = html;
     if (FOKUS_I >= 0) $("#liste").setAttribute("aria-activedescendant", "z-" + FOKUS_I);
@@ -2815,7 +2916,7 @@ $("#hebel-eu").addEventListener("change", ev => { HEBEL_EU = ev.target.checked; 
 $("#sortierung").addEventListener("change", ev => { const k = ev.target.value; SORT = {k, dir: (k === "name" || k === "rueck") ? 1 : -1}; listeNeu(); });
 $$("#liste-kopf button").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.s; SORT = {k, dir: SORT.k === k ? -SORT.dir : (k === "name" || k === "rueck" ? 1 : -1)};
-  $("#sortierung").value = [...$("#sortierung").options].some(o => o.value === k) ? k : "score"; listeNeu();
+  $("#sortierung").value = k === "score" && SORT.dir === 1 ? "score_auf" : [...$("#sortierung").options].some(o => o.value === k) ? k : "score"; listeNeu();
 }));
 function listeMarkieren(){ FOKUS_I = GEFILTERT.findIndex(w => w.id === AKTIV); listeZeichnen(); }
 
@@ -2938,9 +3039,7 @@ $("#k-depot").onclick = () => { zeigeDepot(); ansicht("haupt"); };
 $("#k-karte").onclick = () => { zeigeKarte(); ansicht("haupt"); };
 $("#k-umfeld").onclick = () => { zeigeUmfeld(); ansicht("haupt"); };
 $('#kopf-nav [data-nav="uebersicht"]').onclick = () => { zeigeUebersicht(); ansicht("haupt"); };
-$('#kopf-nav [data-nav="liste"]').onclick = () => {   // die Liste steht am PC immer links: Filterfeld ansteuern und die Spalte kurz aufleuchten lassen
-  if (istHandy()) { ansicht("liste"); return; }
-  const l = $("#liste-bereich"); l.classList.remove("blitz"); void l.offsetWidth; l.classList.add("blitz"); $("#listen-filter").focus(); };
+// Der obere Reiter „Liste“ ist entfallen (29.11.2026): Am PC steht die Liste immer links, bis 900 px Breite öffnet sie der Knopf „Liste“ der unteren Leiste.
 $("#k-wert").onclick = () => { const id = AKTIV || LETZTER_WERT || GEFILTERT[0]?.id || ALLE[0]?.id; if (id) zeige(id); };
 
 // ------------------------------------------------------------ Start
@@ -4024,9 +4123,11 @@ function otSpark(reihe, ein, farbe){   // kleiner Verlauf: Depotwert des besten 
 // Kurzfassung der Kaufweg-Karte; wird von lohntSichCheck() mit demselben Ergebnis gefüllt, das unten in der vollen Karte steht
 function otCheck(e){
   const el = $("#ot-check-inhalt"); if (!el) return;
-  if (e.leer) { el.innerHTML = `<p class="ot-k-leer">${e.leer}</p><button type="button" class="linkknopf" data-ot="check">Zur Karte mit den vier Kaufwegen →</button>`; return; }
-  el.innerHTML = `<div class="ot-k-l">Vier Arten zu kaufen, mit demselben Geld nachgerechnet${e.von ? ` seit ${e.von.slice(0,4)}` : ""}. Am meisten brachte:</div>
-    <div class="ot-c-name"><b>${e.name}</b><span class="weg-best" style="--wf:${e.farbe || "var(--guenstig)"}">${e.knapp ? "knapp vorn" : "am besten"}</span></div>
+  // Fazit-Etikett oben (29.11.2026): nur das, was die Karte ohnehin ausrechnet – welcher Weg vorn lag und ob knapp (unter 3 % Vorsprung) oder klar.
+  if (e.leer) { el.innerHTML = `<div class="ot-fazit" data-art="offen">kein Vergleich möglich</div><p class="ot-k-leer">${e.leer}</p><button type="button" class="linkknopf" data-ot="check">Zur Karte mit den vier Kaufwegen →</button>`; return; }
+  el.innerHTML = `<div class="ot-fazit" data-art="weg" style="--zf:${e.farbe || "var(--guenstig)"}" title="Rückblick mit den echten Kursen, keine Vorhersage">${e.knapp ? "Früher knapp vorn" : "Früher vorn"}: ${e.name}</div>
+    <div class="ot-k-l">Vier Arten zu kaufen, mit demselben Geld nachgerechnet${e.von ? ` seit ${e.von.slice(0,4)}` : ""}. Am meisten brachte:</div>
+    <div class="ot-c-name"><b>${e.name}</b></div>
     <div class="ot-c-haupt"><div><div class="ot-c-zahl${e.knapp ? "" : " pos"}">+${fmt(e.vor, e.knapp ? 1 : 0)}<small> %</small></div><div class="ot-k-u">mehr als der zweitbeste Weg („${e.zweiter}“)</div></div>${otSpark(e.reihe, e.ein, e.knapp ? "var(--neutral)" : "var(--pos)")}</div>
     <div class="ot-k-u ot-c-fuss">Ein Rückblick, keine Vorhersage.</div>
     ${md("otcheck", e.geldText || e.reihe ? `<div class="ot-k-u">${e.geldText ? "Gerechnet mit " + esc(e.geldText) + (e.jahre ? `, über ${fmt(e.jahre,0)} Jahre` : "") + ". " : ""}${e.reihe ? "Kurve: Wert des Depots beim besten Weg, gestrichelt das eingezahlte Geld." : ""}</div>` : "")}
@@ -4039,11 +4140,17 @@ function railKarten(w){
     [1, "15 bis 40", "teuer", ber(kz?.["40"], kz?.["15"])], [0, "bis 15", "sehr teuer", ber(kz?.["15"], null)]];
   const balken = (wert, kl) => `<div class="ot-s-b"><i class="${kl}" style="width:${Math.max(2, Math.min(100, wert)).toFixed(0)}%"></i></div>`;
   const strat = p || w.dd != null || w.p?.rueckschlag10 != null;
+  // Fazit-Etikett oben (29.11.2026): dieselbe gerundete Differenz und dieselbe Grenze „unter 3 Phasen“, nach der die Karte ihren Satz und ihren Hinweis schon bildet – keine neue Rechnung.
+  const vr = p ? Math.round(v) : 0, wenig = !!p && p.episoden != null && p.episoden < 3, pkt = n => `${Math.abs(n)} ${Math.abs(n) === 1 ? "Punkt" : "Punkte"}`;
+  const fazit = !p ? "" : wenig ? `<div class="ot-fazit" data-art="wenig" title="Nur ${p.episoden} ${p.episoden === 1 ? "Phase" : "Phasen"} mit einer Ampel wie heute – der Unterschied ist meist Zufall">zu wenige Fälle</div>`
+    : vr > 0 ? `<div class="ot-fazit" data-art="gut" title="${fmt(p.quote,0)} statt ${fmt(p.basis,0)} von 100 – Rückblick, keine Vorhersage">Vorteil früher: +${pkt(vr)}</div>`
+    : vr < 0 ? `<div class="ot-fazit" data-art="schlecht" title="${fmt(p.quote,0)} statt ${fmt(p.basis,0)} von 100 – Rückblick, keine Vorhersage">Nachteil früher: −${pkt(vr)}</div>`
+    : `<div class="ot-fazit" data-art="offen" title="Beide Male ${fmt(p.quote,0)} von 100 – Rückblick, keine Vorhersage">kein Vorteil erkennbar</div>`;
   return `<aside class="ot-rail" id="ot-rail" aria-label="Kennzahlen auf einen Blick">
     <section class="karte ot-k" id="ot-check-karte"><header class="ot-k-kopf"><span class="ot-k-titel" role="heading" aria-level="3">Lohnt-sich-Check</span><button type="button" class="kk-i" data-e="check" aria-label="Erklärung zum Lohnt-sich-Check">i</button></header>
       <div id="ot-check-inhalt"><div class="lade" style="height:14px;width:60%"></div><div class="lade" style="height:40px;margin-top:10px"></div></div></section>
     ${strat ? `<section class="karte ot-k" id="ot-strat"><header class="ot-k-kopf"><span class="ot-k-titel" role="heading" aria-level="3">Früher in ähnlicher Lage</span>${p ? `<button type="button" class="kk-i" data-e="vorteil" aria-label="Erklärung: Vorteil ähnlicher Lagen">i</button>` : ""}</header>
-      ${p ? `<div class="ot-k-l">Nur dieser Wert: Wie oft stand der Kurs 3 Jahre später höher?</div>
+      ${fazit}${p ? `<div class="ot-k-l">Nur dieser Wert: Wie oft stand der Kurs 3 Jahre später höher?</div>
       <div class="ot-s-vs"><div><b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${fmt(p.quote,0)}</b><small>von 100 Wochen mit einer Ampel wie heute</small>${balken(p.quote, v > 0 ? "gut" : v < 0 ? "schlecht" : "")}</div>
         <div><b>${fmt(p.basis,0)}</b><small>von 100 in allen Wochen</small>${balken(p.basis, "")}</div></div>
       <p class="ot-s-satz">${Math.round(v) > 0 ? `Eine Ampel wie heute war früher ein <b class="pos">Vorteil</b>: Danach stand der Kurs öfter höher als sonst (${fmt(p.quote,0)} statt ${fmt(p.basis,0)} von 100).` : Math.round(v) < 0 ? `Eine Ampel wie heute war früher <b class="neg">kein Vorteil</b>: Danach stand der Kurs seltener höher als sonst (${fmt(p.quote,0)} statt ${fmt(p.basis,0)} von 100).` : `Eine Ampel wie heute machte früher keinen Unterschied (beide Male ${fmt(p.quote,0)} von 100).`}</p>
@@ -4916,7 +5023,7 @@ async function zeige(id, opt={}){
       <div class="chart-leiste">
         ${eigen ? `<div class="segment" role="group" aria-label="Zeitraum" data-e="zeitraum">${heuteDa(id) ? `<button data-heute aria-pressed="${INTERVALL === "H"}" data-e="heute_ansicht">Heute</button>` : ""}${[["1","1J"],["3","3J"],["5","5J"],["10","10J"],["alle","Alles"]].map(([k,t]) => `<button data-z="${k}" aria-pressed="${INTERVALL !== "H" && ZEITRAUM === k}">${t}</button>`).join("")}</div>
         <div class="segment ot-chartart" role="group" aria-label="Darstellung" data-e="chartart"><button data-ca="kerzen" aria-pressed="${CHARTART === "kerzen"}">Kerzen</button><button data-ca="linie" aria-pressed="${CHARTART === "linie"}">Linie</button></div>` : ""}
-        <button type="button" class="werkzeug nur-profi ot-mehr" id="chart-mehr" aria-expanded="${CHART_MEHR}" aria-controls="chart-werkzeug" data-e="chart_mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Weitere Linien &amp; Werkzeuge</span></button>
+        <button type="button" class="werkzeug nur-profi ot-mehr" id="chart-mehr" aria-expanded="${CHART_MEHR}" aria-controls="chart-werkzeug" data-e="chart_mehr" aria-label="Weitere Linien &amp; Werkzeuge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="lang">Weitere Linien &amp; Werkzeuge</span><span class="kurz">Mehr</span></button>
         <div class="ot-chips-haupt" role="group" aria-label="Die wichtigsten Linien"><span class="chip-titel">Im Chart</span>${chips.filter(x => CHIPS_EINFACH.includes(x[0])).map(chipKnopf).join("")}</div>
       </div>
       <div class="ot-werkzeug nur-profi" id="chart-werkzeug"${CHART_MEHR ? "" : " hidden"}>
