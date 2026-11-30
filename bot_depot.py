@@ -140,7 +140,8 @@ class Kurse:
         ganz = pos < len(we_tage)
         wc = Cdf[["QQQ", "SPY"]][ganz].groupby(pos[ganz]).last()
         wc.index = we_tage[wc.index]
-        self.S40 = wc.rolling(40).mean().reindex(kal).ffill().values       # 40-Wochen-Linie (letzte abgeschlossene Woche)
+        self.wochen_schluss, self.wochen_linie = wc, wc.rolling(40).mean()  # Wochenschlusskurse und 40-Wochen-Linie (QQQ, SPY) – auch fuer die Grafik
+        self.S40 = self.wochen_linie.reindex(kal).ffill().values           # 40-Wochen-Linie (letzte abgeschlossene Woche)
         zm = bot.fred("TB3MS")
         if zm is not None:
             zm = zm.copy()

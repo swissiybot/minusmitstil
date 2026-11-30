@@ -51,10 +51,18 @@ regeln.<regel>
                       Entscheidungstags übernommen (der Starttag selbst ist KEIN Entscheidungstag)
     uebernahme_vom    Datum dieses Entscheidungstags, sonst null
     uebernahme_vorlaeufig  true, solange noch kein späterer Handelstag vorliegt (dann kann sich der Tag noch ändern)
+    ausfuehrung_am    Tag, an dem die geplanten Aufträge zur Eröffnung umgesetzt werden (nächster Werktag nach Kalender);
+                      null, wenn nichts geplant ist
+    ausfuehrung_geschaetzt  true (ein Börsenfeiertag kann den Tag verschieben); null ohne Plan
   marktlage
     schalter_an       true/false; bei „staerkste5“ null (kein Schalter)
     abstand_qqq_prozent, abstand_spy_prozent   nur bei „hebel“ und „schutz“
     text              Klartext
+    letzter_entscheidungstag  nur „hebel“/„schutz“: letzter regulärer Monatsschluss bis zum Stichtag
+    wirksam_an        nur „hebel“/„schutz“: Stand des Schalters an diesem Monatsschluss – danach richtet sich das Depot
+                      bis zum nächsten Monatsschluss (kann von `schalter_an` = Stand von heute abweichen)
+    wirksam_seit      nur „hebel“/„schutz“: erster Monatsschluss, seit dem der Schalter an den Monatsschlüssen so steht
+                      („Schalter an/aus seit …“)
   geplante_auftraege  Liste; gefüllt, wenn `heute` oder `start_uebernahme` gilt, sonst leer; je Eintrag:
     art               "Kauf" / "Verkauf"
     kuerzel, name
@@ -70,6 +78,7 @@ radar                 Liste aller Werte der Regel „Stärkste 5“, sortiert na
   ampel               Ampel der Seite 0–100 (aus rangliste.json, unverändert) oder null
   momentum            das Maß der Regel (y-Achse): 12-1-Rendite geteilt durch Schwankung; null ohne Kursgeschichte
   rang                1 = stärkster; null wenn nicht gerankt
+  kurs, kurs_datum    letzter Schlusskurs bis zum Stichtag (bereinigt, wie ihn der Bot benutzt) und sein Datum; null ohne Kursreihe
   status              "im Depot" / "Kandidat" (Platz 1–5, nicht gehalten) / "beobachten" / "gesperrt"
   grund               bei "gesperrt" der Grund, sonst null (Ausnahme: gehalten, aber "nicht mehr im Universum")
   warum               ein Satz Klartext
@@ -80,7 +89,15 @@ fluss                 Zähler für den Entscheidungs-Fluss:
   rang_berechnet      davon mit Kurs am Stichtag (bekommen einen Rang)
   top5                5
   im_depot            Zahl der Positionen
+wochenreihen          für eine kleine Linien-Grafik des Schalters:
+  erklaerung          Text
+  qqq, spy            je { t[], kurs[], linie_40_wochen[], letzter_punkt_mitten_in_der_woche }
+                      rund 104 Wochenschlusskurse und die 40-Wochen-Linie, genau wie in der Regel gerechnet (bereinigte
+                      Schlusskurse, nur abgeschlossene Wochen). Liegt der Stichtag mitten in der Woche, ist der letzte Punkt
+                      der Tageskurs gegen die Linie der letzten vollen Woche (dann letzter_punkt_mitten_in_der_woche = true).
 ```
+
+Der nächste reguläre Entscheidungstag steht für alle drei Regeln in `regeln.<regel>.entscheidung.naechste`.
 
 Klumpen-Warnung (Objekt): `branche`, `anzahl`, `von`, `werte[] { kuerzel, grundlage }`, `nicht_einordenbar[]`, `text`.
 Sie erscheint, wenn mindestens 3 Positionen sicher derselben Branche angehören. Sicher heißt: Aktie mit Branche laut

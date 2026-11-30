@@ -99,6 +99,33 @@ def _entscheidung(k: D.Kurse, regel: str, i: int) -> dict:
             "naechste": d.strftime("%Y-%m-%d"), "naechste_geschaetzt": True}
 
 
+def _schalter_verlauf(k: D.Kurse, i: int) -> dict:
+    """Stand des Trend-Schalters am letzten regulaeren Monatsschluss (danach richtet sich das Depot bis zum naechsten) und seit wann
+    er an den Monatsschluessen so steht (erster Monatsschluss der laufenden Folge)."""
+    tage = [int(j) for j in np.flatnonzero(k.ist_me[:i + 1])]
+    if not tage:
+        return {"letzter_entscheidungstag": None, "wirksam_an": None, "wirksam_seit": None}
+    an = k.schalter(tage[-1])["an"]
+    seit = tage[-1]
+    for j in reversed(tage[:-1]):
+        if k.schalter(j)["an"] != an:
+            break
+        seit = j
+    return {"letzter_entscheidungstag": k.tag(tage[-1]), "wirksam_an": an, "wirksam_seit": k.tag(seit)}
+
+
+def _wochenreihe(k: D.Kurse, i: int, name: str, wochen: int = 104) -> dict:
+    """Wochenschlusskurse und 40-Wochen-Linie genau wie in der Regel (bereinigte Schlusskurse, nur abgeschlossene Wochen);
+    liegt der Stichtag mitten in der Woche, kommt er als letzter Punkt dazu (Tageskurs gegen die Linie der letzten vollen Woche)."""
+    s, l = k.wochen_schluss[name], k.wochen_linie[name]
+    s, l = s[s.index <= k.kal[i]].iloc[-wochen:], l[l.index <= k.kal[i]].iloc[-wochen:]
+    t, kurs, linie = [d.strftime("%Y-%m-%d") for d in s.index], [r2(v) for v in s.values], [r2(v) for v in l.values]
+    mitten = not len(s) or s.index[-1] != k.kal[i]
+    if mitten:
+        t.append(k.tag(i)); kurs.append(r2(k.CF[i, k.spalte[name]])); linie.append(r2(k.S40[i, 0 if name == "QQQ" else 1]))
+    return {"t": t, "kurs": kurs, "linie_40_wochen": linie, "letzter_punkt_mitten_in_der_woche": bool(mitten)}
+
+
 def _plan(regel: str, depot: dict, k: D.Kurse, i: int, folge: list[str], start: bool = False) -> tuple[list[dict], dict]:
     z = D.uebernahme(regel, k, i, folge) if start else D.ziel(regel, k, i, depot["auswahl"], folge)
     ist = {p["kuerzel"]: p["wert"] / depot["wert"] for p in depot["positionen"]}
@@ -112,6 +139,15 @@ def _plan(regel: str, depot: dict, k: D.Kurse, i: int, folge: list[str], start: 
         plan.append({"art": "Kauf" if kauf else "Verkauf", "kuerzel": s, "name": k.info.get(s, {}).get("name", s), "ist_anteil": r2(w * 100, 1), "ziel_anteil": r2(soll * 100, 1),
                      "betrag": round(abs(soll - w) * depot["wert"]), "grund": grund})
     return sorted(plan, key=lambda a: (a["art"] == "Kauf", a["kuerzel"])), z
+
+
+def _letzter_kurs(k: D.Kurse, i: int, s: str) -> dict:
+    """Letzter Schlusskurs bis zum Stichtag mit seinem Datum (leer, wenn es keine Kursreihe gibt)."""
+    if s not in k.spalte:
+        return {"kurs": None, "kurs_datum": None}
+    j = i - int(k.fehlt[i, k.spalte[s]])
+    c = k.C[j, k.spalte[s]] if j >= 0 else np.nan
+    return {"kurs": float(f"{c:.6g}"), "kurs_datum": k.tag(j)} if np.isfinite(c) else {"kurs": None, "kurs_datum": None}
 
 
 def signale(k: D.Kurse, folge: list[str], gesperrt: list[dict], stand: dict, probe: bool = False) -> dict:
@@ -133,10 +169,12 @@ def signale(k: D.Kurse, folge: list[str], gesperrt: list[dict], stand: dict, pro
         start = i == start_i                         # Starttag: zur naechsten Eroeffnung wird der Stand des letzten regulaeren Entscheidungstags uebernommen
         plan, z = _plan(regel, depot, k, i, folge, start) if (start or ent["heute"]) else ([], None)
         ent |= {"start_uebernahme": start, "uebernahme_vom": k.tag(z["tag_i"]) if start else None,
-                "uebernahme_vorlaeufig": bool(start and not ent["sicher"])}
+                "uebernahme_vorlaeufig": bool(start and not ent["sicher"]),
+                "ausfuehrung_am": (k.kal[i] + pd.offsets.BDay(1)).strftime("%Y-%m-%d") if plan else None, "ausfuehrung_geschaetzt": True if plan else None}
         eintrag = {"name": meta["name"], "kurz": meta["kurz"], "takt": meta["takt"], "entscheidung": ent, "geplante_auftraege": plan,
                    "marktlage": ({"schalter_an": sch["an"], "abstand_qqq_prozent": r2(sch["abstand_qqq"], 1), "abstand_spy_prozent": r2(sch["abstand_spy"], 1),
                                   "text": ("Schalter an: QQQ und SPY über der 40-Wochen-Linie" if sch["an"] else "Schalter aus: QQQ oder SPY unter der 40-Wochen-Linie")}
+                                 | _schalter_verlauf(k, i)
                                  if regel != "staerkste5" else {"schalter_an": None, "text": "Diese Regel nutzt keinen Markt-Schalter; sie hält immer die 5 Stärksten."})}
         if regel == "staerkste5":
             ziel_werte = z["auswahl"] if z else [p["kuerzel"] for p in depot["positionen"]]
@@ -154,7 +192,7 @@ def signale(k: D.Kurse, folge: list[str], gesperrt: list[dict], stand: dict, pro
     for s in folge:
         inf = k.info.get(s, {})
         e = {"kuerzel": s, "name": inf.get("name", s), "art": ART_TEXT.get(inf.get("art"), ""), "ampel": r2(ampel.get(s), 1) if ampel.get(s) is not None else None,
-             "momentum": None, "rang": None, "status": "gesperrt", "grund": None, "warum": ""}
+             "momentum": None, "rang": None, "status": "gesperrt", "grund": None, "warum": ""} | _letzter_kurs(k, i, s)
         if s not in k.spalte:
             e["grund"] = "keine Kursreihe vorhanden"
         elif not np.isfinite(k.MASS[i, k.spalte[s]]):
@@ -183,17 +221,20 @@ def signale(k: D.Kurse, folge: list[str], gesperrt: list[dict], stand: dict, pro
         radar.append(e)
     for g in gesperrt:
         radar.append({"kuerzel": g["kuerzel"], "name": g["name"], "art": "Aktie", "ampel": r2(ampel.get(g["kuerzel"]), 1) if ampel.get(g["kuerzel"]) is not None else None,
-                      "momentum": None, "rang": None, "status": "gesperrt", "grund": g["grund"], "warum": f"Nimmt nicht teil: {g['grund']}."})
+                      "momentum": None, "rang": None, "status": "gesperrt", "grund": g["grund"], "warum": f"Nimmt nicht teil: {g['grund']}.", "kurs": None, "kurs_datum": None})
     for s in gehalten:                          # gehalten, aber nicht mehr im Universum (z. B. aus dem Nasdaq-100 gestrichen)
         if s not in folge:
             radar.append({"kuerzel": s, "name": k.info.get(s, {}).get("name", s), "art": ART_TEXT.get(k.info.get(s, {}).get("art"), ""), "ampel": None, "momentum": None, "rang": None,
-                          "status": "im Depot", "grund": "nicht mehr im Universum", "warum": "Im Depot, aber nicht mehr im Universum: wird bei der nächsten Wochen-Entscheidung verkauft."})
+                          "status": "im Depot", "grund": "nicht mehr im Universum", "warum": "Im Depot, aber nicht mehr im Universum: wird bei der nächsten Wochen-Entscheidung verkauft."}
+                         | _letzter_kurs(k, i, s))
     radar.sort(key=lambda e: (e["rang"] is None, e["rang"] or 0, e["kuerzel"]))
     out["radar"] = radar
     out["radar_erklaerung"] = {"momentum": "12-1-Rendite (252 Handelstage ohne die letzten 21) geteilt durch die Schwankung im selben Zeitraum – höher ist stärker",
                                "ampel": "Ampel der Seite (0–100, hoch = historisch günstig); geht NICHT in die Regel ein. Leer = für diesen Wert liegt keine Ampel vor.",
                                "status": ["im Depot", "Kandidat", "beobachten", "gesperrt"]}
     out["fluss"] = zaehler
+    out["wochenreihen"] = {"erklaerung": "Wochenschlusskurse (bereinigt, wie in der Regel) und 40-Wochen-Linie der letzten rund zwei Jahre",
+                           "qqq": _wochenreihe(k, i, "QQQ"), "spy": _wochenreihe(k, i, "SPY")}
     return out
 
 
