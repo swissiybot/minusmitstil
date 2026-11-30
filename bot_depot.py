@@ -72,6 +72,8 @@ ABWEICHUNGEN = [
      "In der Rückrechnung konnten beide gleichzeitig im Depot liegen."},
     {"kurz": "Werte ohne Kurs", "text": f"Hat ein gehaltener Wert {OHNE_KURS_TAGE} Handelstage in Folge keinen Kurs (eine volle Handelswoche – länger als jeder "
      "reguläre Feiertagsausfall), wird er zum letzten bekannten Kurs ausgebucht. In der Rückrechnung blieb er liegen."},
+    {"kurz": "Sperre bei ungeklärtem Kurssprung", "text": "Kann die Kursbeschaffung einen Wert nach einem Split nicht sauber neu laden, ist er gesperrt: Er bekommt keinen Rang, "
+     "wird nicht gekauft, und eine gehaltene Position wird weder verkauft noch nachgekauft noch ausgebucht, bis die Reihe geheilt ist. Eine Daten-Sperre wie „ohne Kurs“, keine Auswahlregel."},
     {"kurz": "Warten auf vollständige Kurse", "text": f"Fehlt an einem Tag der Kurs eines gehaltenen oder zu kaufenden Werts, wartet der Lauf bis zu {WARTE_TAGE} "
      "Handelstage auf den Nachtrag, bevor er den Tag rechnet. Die Rückrechnung kannte keine Lieferlücken."},
     {"kurz": "Nasdaq-100-Liste", "text": "Vorwärts gilt die jeweils aktuelle Mitgliederliste (täglich von Wikipedia). Die Rückrechnung nutzte die "
@@ -113,9 +115,16 @@ def universum() -> tuple[dict, list[str], list[dict]]:
 class Kurse:
     """Tagesdaten auf dem Handelskalender (Tage mit SPY-Kurs) und die Kennzahlen der Regeln – dieselben Formeln wie bot.Markt."""
 
-    def __init__(self, info: dict, symbole: list[str], bis=None):
+    def __init__(self, info: dict, symbole: list[str], bis=None, kurse: dict | None = None, naht_offen=None):
+        """kurse/naht_offen: nur fuer Tests – sonst kommen die Kurse aus der Kursdatei und die Sperrliste aus kurse_lauf.json."""
         self.info = info
-        k = bot._kurse(list(dict.fromkeys(list(symbole) + ["SPY", INDEX, HEBEL2X])))
+        k = kurse if kurse is not None else bot._kurse(list(dict.fromkeys(list(symbole) + ["SPY", INDEX, HEBEL2X])))
+        if naht_offen is None:
+            try:   # Werte, deren Kursreihe an der Naht einen ungeklaerten Sprung hat und nicht neu geladen werden konnte (kurse.py)
+                naht_offen = json.loads((bot.DATEN / "kurse_lauf.json").read_text()).get("naht_offen", []) if kurse is None else []
+            except Exception:
+                naht_offen = []
+        self.naht_offen = set(naht_offen)
         kal = k["SPY"].index[k["SPY"].index >= KALENDER_AB]
         if bis is not None:
             kal = kal[kal <= pd.Timestamp(bis)]
@@ -173,7 +182,7 @@ class Kurse:
 
     def rangliste(self, i: int, folge: list[str]) -> list[tuple[str, float]]:
         """Teilnehmende Werte am Tag i nach Momentum-Mass absteigend (Gleichstand: Reihenfolge der Liste)."""
-        sym = [s for s in folge if s in self.spalte]
+        sym = [s for s in folge if s in self.spalte and s not in self.naht_offen]      # gesperrt: Kursreihe mit ungeklaertem Sprung
         j = np.array([self.spalte[s] for s in sym], dtype=int)
         wert = self.MASS[i, j]
         ok = np.isfinite(wert) & np.isfinite(self.C[i, j])
@@ -187,7 +196,7 @@ def ziel(regel: str, k: Kurse, i: int, auswahl: list[str], folge: list[str], n: 
     if regel == "staerkste5":
         rang = k.rangliste(i, folge(i) if callable(folge) else folge)      # aufrufbar: Mitglieder je Tag (nur Rueckrechnung/Tests)
         platz = {s: r for r, (s, _) in enumerate(rang)}
-        neu = [s for s in auswahl if s in platz and platz[s] < 2 * n]
+        neu = [s for s in auswahl if s in k.naht_offen or (s in platz and platz[s] < 2 * n)]   # gesperrte Werte bleiben, bis ihre Kursreihe geheilt ist
         raus = {s: (f"nicht mehr unter den besten {2 * n} (Platz {platz[s] + 1})" if s in platz else "nimmt nicht mehr teil (kein Kurs, zu kurze Geschichte oder nicht mehr im Universum)")
                 for s in auswahl if s not in neu}
         rein = {}
@@ -259,7 +268,17 @@ def tagesschritt(regel: str, alt: dict, k: Kurse, i: int, start_i: int, folge: l
         auftraege.append({"art": "Verkauf", "kuerzel": s, "kurs": p["kurs"], "stueck": p["stueck"], "betrag": p["wert"], "kosten": p["wert"] * kosten,
                           "grund": "Kursende (Kursreihe nicht mehr vorhanden)"})
         hinweise.append(f"{s}: Kursreihe nicht mehr vorhanden – zum letzten gebuchten Kurs ausgebucht")
-    q = {s: p["wert"] / k.CF[v, col[s]] for s, p in pos.items()}             # Stueck in der heutigen Kursbasis (Dividenden/Splits stecken im Kurs)
+    def basis(s, p):
+        """Schlusskurs des Tages, mit dem die Position zuletzt bewertet wurde – im HEUTIGEN Bereinigungsstand der Kursdatei."""
+        if p.get("kurs_tag"):
+            try:
+                c = k.C[k.index_von(p["kurs_tag"]), col[s]]
+                if np.isfinite(c):
+                    return c
+            except KeyError:
+                pass
+        return k.CF[v, col[s]]
+    q = {s: p["wert"] / basis(s, p) for s, p in pos.items()}                 # Stueck in der heutigen Kursbasis (Dividenden/Splits stecken im Kurs)
 
     def buche(s, menge, kurs, grund):
         nonlocal bar
@@ -290,7 +309,10 @@ def tagesschritt(regel: str, alt: dict, k: Kurse, i: int, start_i: int, folge: l
         z = uebernahme(regel, k, v, folge) if start else ziel(regel, k, v, auswahl, folge)
         auswahl, soll_w = z["auswahl"], z["gewichte"]
         kurs = {s: k.O[i, col[s]] for s in set(q) | set(soll_w)}
-        handelbar = sorted(s for s, x in kurs.items() if np.isfinite(x))
+        handelbar = sorted(s for s, x in kurs.items() if np.isfinite(x) and s not in k.naht_offen)
+        zu = sorted(s for s in set(q) | set(soll_w) if s in k.naht_offen)
+        if zu:
+            hinweise.append("Kursreihe mit ungeklärtem Sprung (Split?) – gesperrt, weder gekauft noch verkauft, bis sie neu geladen ist: " + ", ".join(zu))
         wert = bar + sum(menge * (kurs[s] if np.isfinite(kurs[s]) else k.CF[v, col[s]]) for s, menge in q.items())
         plan = []
         for s in handelbar:
@@ -310,14 +332,14 @@ def tagesschritt(regel: str, alt: dict, k: Kurse, i: int, start_i: int, folge: l
                 else:
                     grund = z["raus"].get(s, "Gewicht angepasst") if soll == 0.0 else "Gewicht angepasst"
                 buche(s, menge, kurs[s], grund)
-        nicht = sorted(s for s in set(q) | set(soll_w) if s not in handelbar)
+        nicht = sorted(s for s in set(q) | set(soll_w) if s not in handelbar and s not in k.naht_offen)
         if nicht:
             hinweise.append("Ohne Eröffnungskurs, nicht gehandelt: " + ", ".join(nicht))
         entscheidung = {"tag": k.tag(z["tag_i"] if start else v), "ziel": {s: round(w, 6) for s, w in soll_w.items()}, "schalter": z["schalter"]} | ({"uebernahme": True} if start else {})
     # 2) Werte ohne Kurs ausbuchen
     if korrekturen:
         for s in sorted(q):
-            if k.fehlt[i, col[s]] >= OHNE_KURS_TAGE:
+            if k.fehlt[i, col[s]] >= OHNE_KURS_TAGE and s not in k.naht_offen:      # gesperrte Werte warten auf die Heilung, sie werden nicht ausgebucht
                 hinweise.append(f"{s}: {OHNE_KURS_TAGE} Handelstage ohne Kurs – zum letzten bekannten Kurs ausgebucht")
                 buche(s, -q[s], k.CF[i, col[s]], f"Kursende ({OHNE_KURS_TAGE} Handelstage ohne Kurs)")
     # 3) Bewertung zum Schluss; Stueck so festhalten, wie sie der naechste Lauf aus Wert und Kurs wieder liest
@@ -326,7 +348,7 @@ def tagesschritt(regel: str, alt: dict, k: Kurse, i: int, start_i: int, folge: l
         c = k.CF[i, col[s]]
         w = q[s] * c
         investiert += w
-        positionen.append(pos[s] | {"wert": w, "kurs": c, "stueck": w / c})
+        positionen.append(pos[s] | {"wert": w, "kurs": c, "stueck": w / c, "kurs_tag": k.tag(max(i - int(k.fehlt[i, col[s]]), 0))})
     f = lambda name: (k.C[i, col[name]] / k.O[i, col[name]] if v == start_i else k.CF[i, col[name]] / k.CF[v, col[name]])
     return {"wert": bar + investiert, "bar": bar, "positionen": positionen, "auswahl": auswahl, "auftraege": auftraege, "abgeschlossen": fertig,
             "qqq": alt["qqq"] * f("QQQ"), "spy": alt["spy"] * f("SPY"), "hinweise": hinweise} | ({"entscheidung": entscheidung} if entscheidung else {})
@@ -337,11 +359,12 @@ def vollstaendig(alt: dict, k: Kurse, i: int, start_i: int, folge: list[str]) ->
     werte = {"QQQ", "SPY"}
     for regel, d in alt["regeln"].items():
         werte |= {p["kuerzel"] for p in d["positionen"] if p["kuerzel"] in k.spalte and k.fehlt[i - 1, k.spalte[p["kuerzel"]]] == 0}
+        werte -= k.naht_offen
         if i - 1 == start_i:
             werte |= set(uebernahme(regel, k, i - 1, folge)["gewichte"])
         elif entscheidungstag(regel, k, i - 1):
             werte |= set(ziel(regel, k, i - 1, d["auswahl"], folge)["gewichte"])
-    return all(np.isfinite(k.O[i, k.spalte[s]]) and np.isfinite(k.C[i, k.spalte[s]]) for s in werte)
+    return all(np.isfinite(k.O[i, k.spalte[s]]) and np.isfinite(k.C[i, k.spalte[s]]) for s in werte - k.naht_offen)
 
 
 # ================================================================= Tagebuch

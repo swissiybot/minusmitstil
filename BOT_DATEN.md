@@ -89,6 +89,8 @@ fluss                 Zähler für den Entscheidungs-Fluss:
   rang_berechnet      davon mit Kurs am Stichtag (bekommen einen Rang)
   top5                5
   im_depot            Zahl der Positionen
+kursnaht_offen        Liste von Kürzeln, deren Kursreihe nach einem Split in diesem Lauf nicht sauber neu geladen werden konnte.
+                      Diese Werte sind gesperrt (im Radar: status "gesperrt" bzw. "im Depot" mit grund). Normalerweise leer.
 wochenreihen          für eine kleine Linien-Grafik des Schalters:
   erklaerung          Text
   qqq, spy            je { t[], kurs[], linie_40_wochen[], letzter_punkt_mitten_in_der_woche }
@@ -128,6 +130,8 @@ regeln.<regel>
     einstieg_tag, einstieg_kurs   erster Kauf (Kurs so, wie er an dem Tag galt)
     stueck            Wert geteilt durch aktuellen Kurs (Ausschüttungen gelten als wieder angelegt, wie in der Rückrechnung)
     kurs, wert, anteil_prozent
+    kurs_datum        Tag, von dem der Kurs stammt (älter als `stand`, wenn es seither keinen Kurs gab)
+    gesperrt_kursnaht true, wenn die Kursreihe einen ungeklärten Sprung hat: dann wird weder verkauft noch nachgekauft
     einstand          eingesetztes Geld einschließlich Kosten (nach Teilverkäufen anteilig)
     gewinn_betrag, gewinn_prozent
     haltedauer_tage   Kalendertage

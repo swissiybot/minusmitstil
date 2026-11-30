@@ -195,6 +195,10 @@ def signale(k: D.Kurse, folge: list[str], gesperrt: list[dict], stand: dict, pro
              "momentum": None, "rang": None, "status": "gesperrt", "grund": None, "warum": ""} | _letzter_kurs(k, i, s)
         if s not in k.spalte:
             e["grund"] = "keine Kursreihe vorhanden"
+        elif s in k.naht_offen:
+            e["grund"] = "Kursreihe mit ungeklärtem Sprung (Split?) – wird neu geladen"
+            if s in gehalten:
+                e["status"], e["warum"] = "im Depot", "Im Depot, aber gesperrt: Die Kursreihe hat einen ungeklärten Sprung. Bis sie neu geladen ist, wird weder verkauft noch nachgekauft."
         elif not np.isfinite(k.MASS[i, k.spalte[s]]):
             e["grund"] = "zu kurze Kursgeschichte (gut ein Jahr nötig)"
         else:
@@ -233,6 +237,7 @@ def signale(k: D.Kurse, folge: list[str], gesperrt: list[dict], stand: dict, pro
                                "ampel": "Ampel der Seite (0–100, hoch = historisch günstig); geht NICHT in die Regel ein. Leer = für diesen Wert liegt keine Ampel vor.",
                                "status": ["im Depot", "Kandidat", "beobachten", "gesperrt"]}
     out["fluss"] = zaehler
+    out["kursnaht_offen"] = sorted(k.naht_offen)        # Werte mit ungeklaertem Kurssprung (in diesem Lauf nicht neu ladbar) – gesperrt
     out["wochenreihen"] = {"erklaerung": "Wochenschlusskurse (bereinigt, wie in der Regel) und 40-Wochen-Linie der letzten rund zwei Jahre",
                            "qqq": _wochenreihe(k, i, "QQQ"), "spy": _wochenreihe(k, i, "SPY")}
     return out
@@ -268,7 +273,8 @@ def depot_datei(tage: list[dict], k: D.Kurse, probe: bool = False) -> dict:
             for h in r["hinweise"]:
                 journal.append({"tag": t["tag"], "art": "Hinweis", "text": h})
         pos = [{"kuerzel": p["kuerzel"], "name": k.info.get(p["kuerzel"], {}).get("name", p["kuerzel"]), "art": ART_TEXT.get(k.info.get(p["kuerzel"], {}).get("art"), ""),
-                "einstieg_tag": p["einstieg_tag"], "einstieg_kurs": r2(p["einstieg_kurs"], 4), "stueck": r2(p["stueck"], 4), "kurs": r2(p["kurs"], 4), "wert": r2(p["wert"]),
+                "einstieg_tag": p["einstieg_tag"], "einstieg_kurs": r2(p["einstieg_kurs"], 4), "stueck": r2(p["stueck"], 4), "kurs": r2(p["kurs"], 4),
+                "kurs_datum": p.get("kurs_tag"), "gesperrt_kursnaht": p["kuerzel"] in k.naht_offen, "wert": r2(p["wert"]),
                 "anteil_prozent": r2(p["wert"] / d["wert"] * 100, 1), "einstand": r2(p["einstand"]), "gewinn_betrag": r2(p["wert"] - p["einstand"]),
                 "gewinn_prozent": r2((p["wert"] / p["einstand"] - 1) * 100, 1), "haltedauer_tage": int((heute - pd.Timestamp(p["einstieg_tag"])).days)}
                for p in sorted(d["positionen"], key=lambda p: -p["wert"])]
