@@ -103,7 +103,10 @@ def main():
         quote = pd.Series([1 - d["bar"] / d["wert"] for d in tage], index=wert.index)
         kz |= {"auftraege": len(auftr), "abgeschlossene_trades": len(trades), "trefferquote": r2(sum(t["ergebnis"] > 0 for t in trades) / len(trades) * 100) if trades else None,
                "profit_faktor": r2(gew / verl) if verl > 0 else None, "aktienquote_mittel": round(float(quote.mean()) * 100, 1),
-               "kosten_prozent_start": round(sum(a["kosten"] for d in tage for a in d["auftraege"]) / D.STARTKAPITAL * 100, 1)}
+               "kosten_prozent_start": round(sum(a["kosten"] for d in tage for a in d["auftraege"]) / D.STARTKAPITAL * 100, 1),
+               "offene_positionen_am_ende": len(tage[-1]["positionen"]),
+               "trades_hinweis": "Trefferquote und Profit-Faktor zählen nur abgeschlossene Positionen (Kauf bis Komplettverkauf); die am Ende offenen fehlen. "
+                                 "Bei wenigen Fällen sagt die Zahl wenig."}
         mon = wert.groupby(wert.index.to_period("M")).last()
         mr = (mon.pct_change() * 100).dropna()
         monate = {}

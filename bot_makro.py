@@ -38,11 +38,16 @@ def _monat(reihe: str) -> pd.Series:
     return s
 
 
-def makro() -> tuple[pd.DataFrame, dict]:
-    """Erklaerende Groessen je Monat M, jeweils nur mit dem Wissen vom Monatsende M (Veroeffentlichungs-Verzug eingebaut)."""
+def makro(luecken_fuellen: bool = False) -> tuple[pd.DataFrame, dict]:
+    """Erklaerende Groessen je Monat M, jeweils nur mit dem Wissen vom Monatsende M (Veroeffentlichungs-Verzug eingebaut).
+    luecken_fuellen (nur fuer „gilt heute“ auf der Seite, NICHT in der Pruefung): Ein einzelner nie veroeffentlichter Monatswert
+    (Oktober 2025: Arbeitslosenquote und Verbraucherpreise fehlen wegen der Behoerdenschliessung) wird mit dem Vormonatswert
+    ueberbrueckt. Ohne das bleiben Sahm-Wert und Inflationsrate ueber ein Jahr lang leer – so hat die Pruefung gerechnet."""
     roh = {r: _monat(r) for r in ("UNRATE", "FEDFUNDS", "TB3MS", "GS10", "CPIAUCSL", "INDPRO", "BAA", "AAA", "USREC", "PAYEMS")}
     idx = pd.period_range("1919-01", roh["TB3MS"].index[-1] + 1, freq="M")
     r = {k: v.reindex(idx) for k, v in roh.items()}
+    if luecken_fuellen:
+        r = {k: (v.ffill(limit=1) if k != "USREC" else v) for k, v in r.items()}
     m = pd.DataFrame(index=idx)
     m["f1"] = r["GS10"] - r["TB3MS"]
     u3 = r["UNRATE"].rolling(3).mean()
@@ -194,15 +199,25 @@ def brier(v: pd.DataFrame, rng) -> dict:
 
 
 # ================================================================= Stufe 1
-def stufe1(m: pd.DataFrame, rng) -> tuple[dict, dict, list[str]]:
+def ziele_stufe1(m: pd.DataFrame) -> dict:
+    """Die fuenf Vorhersage-Ziele der Stufe 1: Name -> (Ereignis je Monat, Monate bis das Ergebnis bekannt ist)."""
     un, ff = m["un"], m["ff"]
-    ziele = {
+    return {
         "A  Arbeitslosenquote +0,5 in 12 Monaten": ((un.shift(-11) - un.shift(1) >= 0.5).where(un.shift(-11).notna() & un.shift(1).notna()), 12),
         "B1 Leitzins in 6 Monaten 0,5 tiefer": ((ff.shift(-6) <= ff - 0.5).where(ff.shift(-6).notna() & ff.notna()), 6),
         "B2 Leitzins in 12 Monaten 0,5 tiefer": ((ff.shift(-12) <= ff - 0.5).where(ff.shift(-12).notna() & ff.notna()), 12),
         "B3 Leitzins in 6 Monaten 0,5 hoeher": ((ff.shift(-6) >= ff + 0.5).where(ff.shift(-6).notna() & ff.notna()), 6),
         "B4 Leitzins in 12 Monaten 0,5 hoeher": ((ff.shift(-12) >= ff + 0.5).where(ff.shift(-12).notna() & ff.notna()), 12),
     }
+
+
+def vorhersagen_kern(m: pd.DataFrame, nur=("A", "B2")) -> dict:
+    """Fortlaufende Vorhersagen des Modells „Kern“ (ohne Guete-Rechnung) – fuer „gilt heute“ auf der Seite."""
+    return {name[:2].strip(): fortlaufend(m[KERN], y.astype(float), k, ERSTES_JAHR)["p"] for name, (y, k) in ziele_stufe1(m).items() if name[:2].strip() in nur}
+
+
+def stufe1(m: pd.DataFrame, rng) -> tuple[dict, dict, list[str]]:
+    ziele = ziele_stufe1(m)
     erg, vorhersagen = {}, {}
     text = ["", "===== STUFE 1: Vorhersagen fuer Arbeitslosigkeit und Leitzins (fortlaufend, jedes Jahr nur aus frueheren Jahren gelernt) =====",
             f"{'Vorhersage':<42} {'Modell':<6} {'von':>7} {'Monate':>6} {'Ereig%':>6} {'Phasen':>6} {'Brier':>7} {'Grundq':>7} {'Guete':>7} {'90-%-Spanne':>16}  besser?"]
@@ -256,7 +271,8 @@ def lage_auswertung(flag: pd.Series, mw: pd.DataFrame, rng) -> dict | None:
                          "danach12": round(float(erste["r12"].mean()) * 100, 1), "hoeher12": round(float(erste["hoeher12"].mean()) * 100, 0)}}
 
 
-def stufe2(m: pd.DataFrame, mw: pd.DataFrame, vs: dict, rng) -> tuple[dict, list[str]]:
+def lagen_flaggen(m: pd.DataFrame, mw: pd.DataFrame, vs: dict) -> dict:
+    """Die 15 Lagen der Stufe 2 je Monat (True/False, leer wo unbekannt) – jeweils mit dem Wissen vom Monatsende."""
     wo = lambda bed, da: bed.where(da)
     klassen = lambda p: {"niedrig (<15 %)": wo(p < 0.15, p.notna()), "mittel (15–40 %)": wo((p >= 0.15) & (p < 0.40), p.notna()), "hoch (>=40 %)": wo(p >= 0.40, p.notna())}
     lagen = {
@@ -275,6 +291,11 @@ def stufe2(m: pd.DataFrame, mw: pd.DataFrame, vs: dict, rng) -> tuple[dict, list
         lagen[f"L{10 + i} Vorhersage A {n}"] = s
     for i, (n, s) in enumerate(klassen(vs["B2"]).items()):
         lagen[f"L{13 + i} Vorhersage B2 {n}"] = s
+    return lagen
+
+
+def stufe2(m: pd.DataFrame, mw: pd.DataFrame, vs: dict, rng) -> tuple[dict, list[str]]:
+    lagen = lagen_flaggen(m, mw, vs)
     erg = {}
     kopf = (f"{'':<40} {'von':>7} {'Monate':>6} {'Phas.':>5} | {'6M davor':>8} {'+3M':>6} {'+6M':>6} {'+12M':>6} {'Median':>6} {'hoeher%':>7} {'-20%':>5} | "
             f"{'Untersch.':>9} {'90-%-Spanne':>15} {'bis1989':>8} {'ab1990':>7}  verlaesslich?")
