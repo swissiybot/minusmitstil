@@ -8752,6 +8752,7 @@ function botVerlauf(){
   /* Punkte nach dem gewählten Tag bleiben als leere Stellen stehen – so bleibt die Zeitachse fest und die Linie wächst hinein */
   const setze = (i, vonHand) => { Z.i = Math.max(0, Math.min(n - 1, i)); const bisT = q.t[Z.i], schnitt = a => a.map(x => x.time <= bisT ? x : {time:x.time});
     sV.setData(schnitt(D.v)); sNdx.setData(schnitt(D.ndx)); sSpx.setData(schnitt(D.spx)); if (phase) phase.setData(schnitt(PH));
+    try { ch.timeScale().setVisibleLogicalRange({from:-.5, to:n - .5}); } catch(e) {}
     if (!vonHand) $("#bot-zr-zeit").value = Z.i; stand(); };
   const halt = () => { Z.laeuft = false; clearInterval(Z.takt); Z.takt = 0; const b = $("#bot-zr-spiel"); if (b) { b.textContent = "▶ Abspielen"; b.setAttribute("aria-pressed", "false"); } };
   const los = () => { if (Z.i >= n - 1) setze(0); Z.laeuft = true; Z.rest = 0; let zuletzt = performance.now(); $("#bot-zr-spiel").textContent = "⏸ Pause"; $("#bot-zr-spiel").setAttribute("aria-pressed", "true");
