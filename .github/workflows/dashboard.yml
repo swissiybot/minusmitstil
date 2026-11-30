@@ -241,6 +241,25 @@ jobs:
             echo "Kein neuer Tagebuch-Eintrag."
           fi
 
+      - name: Bot-Tagebuch sichern (Papier-Depot; nur neue Handelstage, bestehende Einträge nie ändern)
+        continue-on-error: true   # die Seite wird trotzdem veröffentlicht
+        run: |
+          # Das Tagebuch hat der Schritt „Statischer Export“ fortgeschrieben (export.py -> bot_export -> bot_depot). Erst prüfen
+          # (Kette der Prüfsummen, Rechnung, nichts Altes verändert), dann sichern – wie beim Signal-Tagebuch.
+          python bot_tagebuch_pruefung.py || { echo "::error::Bot-Tagebuch besteht die Prüfung nicht – wird nicht gesichert"; exit 1; }
+          if [ -n "$(git status --porcelain daten/bot_tagebuch)" ]; then
+            if git status --porcelain daten/bot_tagebuch | grep -v '^??'; then
+              echo "::error::Bestehender Eintrag im Bot-Tagebuch wurde verändert – wird nicht gesichert"; exit 1
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add daten/bot_tagebuch
+            git commit -m "Bot-Tagebuch $(date +%F)"
+            git pull --rebase origin main && git push origin HEAD:main
+          else
+            echo "Kein neuer Eintrag im Bot-Tagebuch."
+          fi
+
       - name: Aktuelle Kurse dazulegen (kurse_jetzt.json und feiner Tagesverlauf – damit der volle Lauf die frischen Kurse nicht zurückdreht)
         continue-on-error: true   # ohne die Datei zeigt die Seite einfach den Stand der Auswertung
         timeout-minutes: 8

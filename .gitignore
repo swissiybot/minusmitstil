@@ -39,3 +39,6 @@ daten/dividenden.tmp
 daten/dividenden_lauf.json
 daten/etf_daten.json
 daten/krypto_roh/
+
+# Bot: Zusatzdaten der Forschung (bot_daten.py) – neu erzeugbar. Das Bot-Tagebuch daten/bot_tagebuch/ wird dagegen MITGESICHERT.
+daten/bot/

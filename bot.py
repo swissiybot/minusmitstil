@@ -101,6 +101,12 @@ Entscheidungen (Woche) bzw. 1 weiteren (Monat) wieder gekauft werden. Mehr Varia
 
 Aufruf:  python bot.py rueckrechnung     alle Fassungen, Tabellen als Text und JSON in den Berichts-Ordner
          python bot.py pruefung          die vier Plausibilitaetspruefungen
+         python bot.py tageslauf [Ordner]   Papier-Depot (drei eingefrorene Regeln aus bot_festgelegt.json) um die noch nicht
+                                         gebuchten abgeschlossenen Handelstage fortschreiben; mit Ordner zusaetzlich die Dateien
+                                         fuer die Seite schreiben. Im grossen Lauf ruft export.py das auf (bot_export.schreiben).
+
+Dieses Programm ist der Rechen-Kern der ERSTEN Fassung (Schritt 1, Regeln mit Stopps) und die gemeinsame Grundlage (Kurse,
+Regime-Signale, Kennzahlen). Das Papier-Depot im Vorwaerts-Betrieb steht in bot_depot.py, seine Dateien in bot_export.py.
 """
 import json
 import math
@@ -1028,5 +1034,13 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["pruefung"]:
         import bot_pruefung
         bot_pruefung.main()
+    elif sys.argv[1:2] == ["tageslauf"]:
+        # Papier-Depot fortschreiben (bot_depot.py) und, wenn ein Ordner genannt ist, die Dateien fuer die Seite schreiben (bot_export.py)
+        if len(sys.argv) > 2:
+            import bot_export
+            bot_export.schreiben(Path(sys.argv[2]))
+        else:
+            import bot_depot
+            bot_depot.fortschreiben()
     else:
         print(__doc__)

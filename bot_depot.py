@@ -247,8 +247,18 @@ def tagesschritt(regel: str, alt: dict, k: Kurse, i: int, start_i: int, folge: l
     v = i - 1
     bar = alt["bar"] * (1 + k.zins[v] / 100 * (k.tagnr[i] - k.tagnr[v]) / 365)
     pos = {p["kuerzel"]: dict(p) for p in alt["positionen"]}
-    q = {s: p["wert"] / k.CF[v, col[s]] for s, p in pos.items()}             # Stueck in der heutigen Kursbasis (Dividenden/Splits stecken im Kurs)
     auswahl, auftraege, fertig, hinweise, entscheidung = list(alt["auswahl"]), [], [], [], None
+    for s in [s for s in pos if s not in col]:                               # Kursreihe ganz verschwunden: zum letzten gebuchten Wert ausbuchen
+        p = pos.pop(s)
+        erloes = p["wert"] * (1 - kosten)
+        bar += erloes
+        fertig.append({"kuerzel": s, "kauf_tag": p["einstieg_tag"], "verkauf_tag": k.tag(i), "kaufkurs": p["einstieg_kurs"], "verkaufskurs": p["kurs"],
+                       "eingesetzt": p["gekauft"], "ergebnis": p["erloest"] + erloes - p["gekauft"], "prozent": ((p["erloest"] + erloes) / p["gekauft"] - 1) * 100,
+                       "tage": int((pd.Timestamp(k.tag(i)) - pd.Timestamp(p["einstieg_tag"])).days), "grund": "Kursende (Kursreihe nicht mehr vorhanden)"})
+        auftraege.append({"art": "Verkauf", "kuerzel": s, "kurs": p["kurs"], "stueck": p["stueck"], "betrag": p["wert"], "kosten": p["wert"] * kosten,
+                          "grund": "Kursende (Kursreihe nicht mehr vorhanden)"})
+        hinweise.append(f"{s}: Kursreihe nicht mehr vorhanden – zum letzten gebuchten Kurs ausgebucht")
+    q = {s: p["wert"] / k.CF[v, col[s]] for s, p in pos.items()}             # Stueck in der heutigen Kursbasis (Dividenden/Splits stecken im Kurs)
 
     def buche(s, menge, kurs, grund):
         nonlocal bar
@@ -325,7 +335,7 @@ def vollstaendig(alt: dict, k: Kurse, i: int, start_i: int, folge: list[str]) ->
     """Liegen fuer Tag i Eroeffnung und Schluss aller gehaltenen und (falls der Vortag Entscheidungstag war) aller zu kaufenden Werte vor?"""
     werte = {"QQQ", "SPY"}
     for regel, d in alt["regeln"].items():
-        werte |= {p["kuerzel"] for p in d["positionen"] if k.fehlt[i - 1, k.spalte[p["kuerzel"]]] == 0}
+        werte |= {p["kuerzel"] for p in d["positionen"] if p["kuerzel"] in k.spalte and k.fehlt[i - 1, k.spalte[p["kuerzel"]]] == 0}
         if i - 1 == start_i:
             werte |= set(uebernahme(regel, k, i - 1, folge)["gewichte"])
         elif entscheidungstag(regel, k, i - 1):
@@ -379,10 +389,12 @@ def lade_kurse(bis=None) -> tuple[Kurse, list[str], list[dict]]:
     return Kurse(info, folge + gehalten, bis=bis), folge, gesperrt
 
 
-def fortschreiben(bis: str | None = None, start: str | None = None, k: Kurse | None = None, folge: list[str] | None = None, protokoll=print) -> dict:
+def fortschreiben(bis: str | None = None, start: str | None = None, k: Kurse | None = None, folge: list[str] | None = None, protokoll=print,
+                  korrekturen: bool = True) -> dict:
     """Der taegliche Lauf: holt alle noch nicht gebuchten abgeschlossenen Handelstage nach (je Tag eine neue Tagebuch-Datei).
     bis = letzter Tag, der gerechnet werden darf (Voreinstellung: der Tag vor heute in New York). start = Starttag fuer ein
-    leeres Tagebuch (Voreinstellung: der letzte abgeschlossene Handelstag). Rueckgabe: was getan wurde."""
+    leeres Tagebuch (Voreinstellung: der letzte abgeschlossene Handelstag). korrekturen=False nur fuer den Test gegen die
+    Rueckrechnung (ohne Start-Uebernahme, ohne Ausbuchen, ohne Warten). Rueckgabe: was getan wurde."""
     if k is None:
         k, folge, _ = lade_kurse()
     grenze = pd.Timestamp(bis) if bis else pd.Timestamp(heute_new_york()) - pd.Timedelta(days=1)
@@ -401,12 +413,12 @@ def fortschreiben(bis: str | None = None, start: str | None = None, k: Kurse | N
     start_i = k.index_von(stand["start"])
     i = k.index_von(stand["tag"]) + 1
     while i <= letzter:
-        if not vollstaendig(stand, k, i, start_i, folge) and letzter - i < WARTE_TAGE:
+        if korrekturen and not vollstaendig(stand, k, i, start_i, folge) and letzter - i < WARTE_TAGE:
             getan["wartet_auf_kurse"] = k.tag(i)
             protokoll(f"Bot: Kurse für {k.tag(i)} noch unvollständig – wird beim nächsten Lauf nachgeholt")
             break
         stand = {"tag": k.tag(i), "start": stand["start"], "erstellt": dt.datetime.now().isoformat(timespec="seconds"), "regeln_pruefsumme": stand["regeln_pruefsumme"],
-                 "startkapital": STARTKAPITAL, "regeln": {r: tagesschritt(r, stand["regeln"][r], k, i, start_i, folge) for r in REGELN}}
+                 "startkapital": STARTKAPITAL, "regeln": {r: tagesschritt(r, stand["regeln"][r], k, i, start_i, folge, korrekturen) for r in REGELN}}
         _schreibe(stand)
         getan["tage"].append(stand["tag"])
         i += 1

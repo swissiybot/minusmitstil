@@ -324,6 +324,34 @@ def schreiben(ordner: Path, start: str | None = None, bis: str | None = None, pr
     return groesse
 
 
+def rueckfall(ordner: Path) -> str:
+    """Wenn der Bot-Teil eines Laufs scheitert: die eingefrorene Datei aus dem Repo und die zuletzt veroeffentlichten uebrigen Dateien
+    in den Seiten-Ordner legen (nur in der Pipeline, mit Zeitlimit; klappt es nicht, fehlt die Datei und die Seite zeigt den Reiter leer)."""
+    import requests
+    ordner = Path(ordner)
+    ordner.mkdir(parents=True, exist_ok=True)
+    getan = []
+    for name, quelle in EINGEFROREN.items():
+        if not (ordner / name).exists() and quelle.exists():
+            shutil.copyfile(quelle, ordner / name)
+            getan.append(f"{name} aus dem Repo")
+    repo, besitzer = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_REPOSITORY_OWNER", "")
+    if repo and besitzer:
+        basis = f"https://{besitzer}.github.io/{repo.split('/', 1)[1]}/daten/"
+        for name in DATEIEN:
+            if (ordner / name).exists():
+                continue
+            try:
+                a = requests.get(basis + name, timeout=20)
+                a.raise_for_status()
+                json.loads(a.content)
+                (ordner / name).write_bytes(a.content)
+                getan.append(f"{name} vom letzten Stand der Seite")
+            except Exception as ex:
+                getan.append(f"{name} fehlt ({ex.__class__.__name__})")
+    return ", ".join(getan) or "nichts zu tun"
+
+
 if __name__ == "__main__":
     arg = sys.argv[1:]
     wert = lambda name: arg[arg.index(name) + 1] if name in arg else None
