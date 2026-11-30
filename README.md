@@ -482,6 +482,62 @@ Wunsch Marc (Vorbild: „200-Wochen-Bewertungszonen“ eines anderen Chart-Progr
 ### Herkunft der früheren Studien-Ampel (Studie 21.11.2026)
 Die Bausteine wurden in einer Studie mit bis zu 1.585 Varianten ermittelt (expandierende Perzentile, Auswahl nur in der Lernzeit, Stabilitätsmaß und Jahres-Bootstrap). Bis 22.11.2026 lief diese Ampel violett zusätzlich neben der Hauptampel; seitdem ist sie die einzige. Nachrechnung 22.11.2026 (Rangkorrelation mit der 3-Jahres-Rendite ab 2005, gegen die reine 200-Wochen-Ampel): ETFs 0,57 gegen 0,53, Aktien 0,23 gegen 0,18, Rohstoffe 0,23 gegen 0,13, Bitcoin 0,51 gegen 0,25 – zum Teil auf denselben Daten ausgewählt, also eher zu optimistisch. Schwäche: Bei Bitcoin wurde „sehr teuer“ (≤ 15) nur 2017 eine Woche erreicht, das Hoch 2021 nicht.
 
+## Bot (Papier-Depot)
+Stand 30.11.2026 – nur Rechnung und Daten; die Oberfläche (Reiter „Bot“) wird getrennt gebaut. Der Daten-Vertrag für die Seite steht in `BOT_DATEN.md`.
+
+**Was es ist:** drei Modell-Depots ohne echtes Geld (je 100.000 Modell-Kapital), die ab dem ersten Online-Lauf mit echten neuen Kursen mitlaufen und Tag für Tag unveränderlich protokolliert werden. Es werden keine Aufträge an eine Börse gegeben. **Keine Anlageempfehlung.**
+
+**Das ehrliche Ergebnis vorweg:** Keine der Regeln ist als verlässlich besser als QQQ belegt. Zwei haben in der einen Prüfung das vorab gesetzte Ziel erreicht, die unabhängige Gegenprüfung stuft den Vorsprung aber als nicht belastbar ein; die dritte hat ihr Ziel verfehlt. Das Papier-Depot ist deshalb ein offener Test nach vorn, kein Beweis.
+
+| Schlüssel | Name | Regel (eingefroren in `bot_festgelegt.json`) | Prüfzeit 30.12.2016–20.11.2026 | Einordnung |
+|---|---|---|---|---|
+| `staerkste5` | Stärkste 5 | wöchentlich die 5 Werte mit dem höchsten 12-1-Momentum geteilt durch Schwankung aus ungehebelten US-ETFs, Bitcoin und Nasdaq-100-Aktien; halten bis Platz 10; höchstens 15 % je Einzelaktie/Bitcoin, 35 % je Branche; kein Markt-Schalter | 24,35 % p. a., größter Rückgang −33,1 % (QQQ 18,69 % / −35,1 %) | bis Ende 2024 gleichauf mit QQQ (20,8 gegen 20,8 %); ohne die drei größten Gewinner 16,64 %; nur mit 5 Werten tragfähig; am stärksten vorbelastet |
+| `hebel` | Hebel mit Schalter | monatlich: QQQ UND SPY über ihrer 40-Wochen-Linie → halb QLD (Nasdaq-100 2x), halb QQQ; sonst Cash | 21,20 % p. a., −28,7 % | Vorsprung kommt aus dem Hebel; in 6 von 11 Varianten des Entscheidungstags durchgefallen; seit 2023 weit hinter QQQ; QLD in der EU meist nicht kaufbar |
+| `schutz` | Schutz-Depot | monatlich: derselbe Schalter → QQQ, sonst Cash | 15,85 % p. a., −19,9 % | Ziel verfehlt; kleinerer Rückgang, weniger Rendite |
+
+Ausführung bei allen: Entscheidung zum Schluss des letzten Handelstags der Woche bzw. des Monats, Umsetzung zum Eröffnungskurs des nächsten Handelstags, 0,10 % Kosten je Kauf und Verkauf, Cash mit Geldmarktzins (FRED TB3MS, ab dem Folgemonat), Aufträge unter 1 Prozentpunkt des Depots entfallen. Vergleich je Depot: QQQ und SPY, am ersten Handelstag nach dem Start zur Eröffnung gekauft. Nicht gerechnet: Steuern, Wechselkurs.
+
+### Was eingefroren ist
+- **Die Regeln:** `bot_festgelegt.json` (Ergebnis der Suche in der Lernzeit bis 30.12.2016, festgeschrieben vor der Prüfzeit). Das Tagebuch merkt sich die Prüfsumme dieser Datei; ändert sie sich, verweigert der Lauf das Weiterschreiben.
+- **Die Rückrechnung:** `studien/bot_rueckrechnung.json`, einmal erzeugt mit `studien/bot_rueckrechnung_bauen.py` und dabei Tag für Tag gegen die Forschungs-Rechnung geprüft (größte Abweichung 7,6e-15). Der große Lauf kopiert die Datei nur; er braucht dafür weder Wikipedia noch Kurse früherer Index-Mitglieder. Sie enthält je Regel die Einschränkungen aus Härtetests und Gegenprüfung als Klartext.
+- **Die Makro-Tabelle:** `studien/bot_makro_lagen.json` (15 Lagen der Makro-Prüfung). Je Lauf neu bestimmt wird nur „gilt heute“. Die Lagen haben in der Prüfung **keine** handelbare Regel ergeben (`bot_makro_ergebnis.txt`).
+- **Wie es dazu kam:** `bot_vorab.md` (Vorab-Festlegung), `bot_ergebnis_lernzeit.txt`, `bot_ergebnis_pruefzeit.txt`, `bot_ergebnis_haertetest.txt`, `bot_makro_vorab.md`, `bot_makro_ergebnis.txt`.
+
+### Was die Rückrechnung zeigt – und was nicht
+Sie zeigt, wie die drei festgeschriebenen Regeln in **einem** Prüf-Lauf 2017–2026 gelaufen wären, mit den oben genannten Kosten. Sie zeigt nicht, dass das so weitergeht: Die Prüfzeit war nicht unberührt (Ergebnisse 2015–2026 waren aus der ersten Bot-Fassung bekannt), es gab 12 Prüf-Läufe (ein Zufallstreffer ist möglich), das Aktien-Universum ist unvollständig (frühere Nasdaq-100-Mitglieder ohne Kursreihe fehlen), und QQQ lief in dieser Zeit außergewöhnlich stark.
+
+### Abweichungen des Vorwärts-Betriebs von der Rückrechnungs-Fassung
+Sie stehen auch in den Daten der Seite (`bot_depot.json`, Feld `abweichungen`).
+1. **Start: Übernahme des Stands.** Der Starttag ist kein eigener Entscheidungstag (ein frei gewählter Tag wäre eine neue, ungetestete Variante – gerade der Entscheidungstag war die wackelige Stelle). Jedes Depot übernimmt zur ersten Eröffnung nach dem Start die Ziel-Gewichte seines letzten regulären Wochen- bzw. Monatsschlusses; danach gelten nur reguläre Entscheidungstage. Für „Stärkste 5“ wird die Auswahl dafür 52 Wochen vorgerechnet (nur die Auswahl, mit der heutigen Werteliste), damit auch Werte auf Platz 6 bis 10 dabei sind, die die Regel noch gehalten hätte.
+2. **Eine Aktiengattung je Firma.** GOOG und GOOGL zählen als eine Firma; die zuerst gelistete Gattung nimmt teil. In der Rückrechnung konnten beide gleichzeitig im Depot liegen.
+3. **Werte ohne Kurs.** Nach 5 Handelstagen in Folge ohne Kurs (eine volle Handelswoche – länger als jeder reguläre Feiertagsausfall) wird ein gehaltener Wert zum letzten bekannten Kurs ausgebucht. In der Rückrechnung blieb er liegen.
+4. **Warten auf vollständige Kurse.** Fehlt an einem Tag der Kurs eines gehaltenen oder zu kaufenden Werts (Yahoo liefert nicht), wartet der Lauf bis zu 3 Handelstage auf den Nachtrag, bevor er den Tag rechnet.
+5. **Nasdaq-100-Liste.** Vorwärts gilt die jeweils aktuelle Mitgliederliste (`nasdaq100.py`), in der Rückrechnung die nachträglich rekonstruierte.
+6. **Nicht repariert, nur benannt:** „Stärkste 5“ ist nicht voll investiert (bis zu 25 % Cash, in der Rückrechnung im Schnitt 21 %). Und die 35-%-Grenze je Branche sieht nicht in ETFs hinein (z. B. Südkorea-ETF ≈ Speicherchips). Beides zu ändern wäre eine neue, ungetestete Regel. Stattdessen gibt es einen **Klumpen-Warnhinweis**, wenn mindestens 3 Positionen sicher derselben Branche angehören (Aktie: Branche der Nasdaq-100-Liste; ETF: größte Branche laut `daten/etf_daten.json` mindestens 50 %).
+
+Gleichlauf geprüft: Ohne diese Korrekturen liefert die Vorwärts-Maschine über 2025/2026 (454 Handelstage als einzelne Läufe aus dem Tagebuch) dieselbe Kurve wie die Rückrechnung (Abweichung unter 3e-15). Mit den Korrekturen und der heutigen Mitgliederliste weicht „Stärkste 5“ auf dieser Strecke um +2,2 % im Endwert ab, die beiden anderen gar nicht.
+
+### Betrieb
+- **Kein eigener Zeitplan, kein eigener Workflow.** Der Bot-Teil läuft im großen Lauf (`dashboard.yml`) am Ende von `export.py` (`bot_teil()` → `bot_export.schreiben()`): Tagebuch fortschreiben, dann `bot_signale.json`, `bot_depot.json`, `bot_makro.json` schreiben und `bot_rueckrechnung.json` kopieren. Der 20-Minuten-Kurslauf (`kurse.yml`) ist unverändert; er veröffentlicht die Bot-Dateien des letzten großen Laufs mit.
+- **Ein Fehler im Bot-Teil stoppt die Seite nie:** Er wird als Warnung gemeldet; die eingefrorene Datei kommt aus dem Repo, die übrigen werden vom zuletzt veröffentlichten Stand der Seite geholt (20 Sekunden Zeitlimit). Klappt auch das nicht, fehlen sie und der Reiter bleibt leer.
+- **Tagebuch `daten/bot_tagebuch/JJJJ-MM-TT.json`:** je verarbeitetem Handelstag eine Datei mit dem Stand aller drei Depots nach Börsenschluss und allen Buchungen. Dateien werden nur neu angelegt, nie geändert; jede nennt die Prüfsumme ihrer Vorgängerin. `bot_tagebuch_pruefung.py` prüft vor dem Sichern Kette, Reihenfolge, Rechnung und dass gegenüber dem gesicherten Stand nur neue Dateien dazugekommen sind – bei einem Fehler wird nicht gesichert (wie beim Signal-Tagebuch). Der Stand von heute ist immer die jüngste Datei.
+- **Nur abgeschlossene Handelstage** werden gebucht (Datum vor dem heutigen Datum in New York). Die Läufe während der US-Handelszeit buchen also nichts Neues; gebucht wird im ersten Lauf nach Börsenschluss des Folgetags-Datums (in der Regel der Frühlauf).
+- **Wiederholte Läufe** am selben Tag buchen nichts doppelt (für einen Tag mit Datei wird nichts mehr gerechnet). **Ausgefallene Läufe** werden nachgeholt: jeder fehlende Handelstag einzeln, Entscheidung nur mit Kursen bis zum Vortag, Ausführung zur Eröffnung des Tages selbst.
+- **Ausschüttungen** gelten als sofort wieder angelegt (wie in der Rückrechnung): Die Kursdatei ist um Dividenden und Splits bereinigt; das Depot merkt sich je Position den Wert und rechnet die Stückzahl in jedem Lauf aus dem aktuellen Kurs zurück. Der Einstiegskurs im Journal ist der Kurs, wie er am Kauftag galt.
+- **Start:** Der erste Online-Lauf mit leerem Tagebuch legt den Starttag fest (letzter abgeschlossener Handelstag). Er wird nie rückdatiert.
+- **Kurse:** Es werden keine zusätzlichen Werte geladen – alles, was die drei Regeln brauchen (US-ETFs der Werteliste, QLD, Bitcoin, Nasdaq-Aktien, QQQ, SPY, ^VIX), steht schon in der Werteliste. Zusätzlich lädt `umfeld.py` 11 FRED-Reihen für die Makro-Anzeige (rund 3 Sekunden, 0,5 MB im Zwischenspeicher).
+- **Mehrbedarf:** Bot-Teil rund 1 Sekunde je Lauf, Seite +0,32 MB (wächst mit dem Depot-Verlauf um rund 80 kB pro Jahr), Tagebuch im Repo rund 2,4 kB je Handelstag (etwa 0,6 MB pro Jahr).
+- **Nicht dabei:** Nachrichten-Tonalität und Termine. GDELT sperrt schlüssellose Abrufe („höchstens einer alle 5 Sekunden“ für alle gemeinsam, 3 von 4 Probeabrufen abgewiesen), das US-Statistikamt sperrt Programme. Ein halber Kalender wäre irreführend.
+
+### Befehle
+```
+python bot.py tageslauf                  # Tagebuch fortschreiben (nur abgeschlossene Handelstage)
+python bot.py tageslauf <Ordner>         # zusätzlich die vier Dateien für die Seite schreiben
+python bot_tagebuch_pruefung.py          # Tagebuch prüfen (Rückgabewert 1 bei Fehlern)
+python bot_test.py                       # 11 Tests: Gleichlauf, Idempotenz, Nachholen, Zukunftswissen, Tagebuch-Schutz, …
+```
+Lokal fehlen in `daten/kurse.parquet` unter Umständen ETFs und QLD (ältere Kursdatei); dann vorher `python kurse.py` laufen lassen. `bot_test.py` braucht für den Gleichlauf-Test die Zusatzdaten der Forschung (`python bot_daten.py`, Ordner per `BOT_ZUSATZ`).
+
 ## Das ehrliche Ergebnis
 Das Tool erkennt zuverlässig, wann etwas **historisch günstig** ist. Ob es sich **lohnt zu kaufen**, kann es nicht zuverlässig sagen: In der Prüfung brachte „nur bei günstiger Ampel kaufen, sonst warten“ bei S&P 500, Nasdaq-100, Gold und Bitcoin **weniger** als ein stumpfer monatlicher Sparplan. Märkte steigen meistens, und wer wartet, verpasst das. Die genauen, täglich neu berechneten Zahlen stehen im Dashboard unter „So liest du das Tool“.
 
@@ -540,9 +596,15 @@ Optional FTSE All-World: Bestandsliste des Vanguard FTSE All-World ETF von Hand 
 | `strategie.py` | Sparplan gegen Staffelkäufe 60/75/90 (+ Teilverkauf ≤ 15), mit Kosten, Abgeltungssteuer, Zins |
 | `montecarlo.py` | Block-Bootstrap echter Wochenrenditen: Kegel und „Wird Kurs X in 12 Monaten erreicht?“ |
 | `tagebuch_pruefung.py` | Nachprüfung des Signal-Tagebuchs nach 1/3/5 Jahren (liest nur) |
+| `bot_depot.py` | Bot (Papier-Depot): drei eingefrorene Regeln Handelstag für Handelstag fortschreiben, Tagebuch `daten/bot_tagebuch/` (siehe Abschnitt „Bot (Papier-Depot)“) |
+| `bot_export.py` | Bot: Dateien für die Seite (`bot_signale.json`, `bot_depot.json`, `bot_makro.json`, Kopie der eingefrorenen `bot_rueckrechnung.json`); Aufbau in `BOT_DATEN.md` |
+| `bot_tagebuch_pruefung.py` | Bot: prüft das Tagebuch vor dem Sichern (Kette der Prüfsummen, Rechnung, nichts Altes verändert) |
+| `bot_test.py` | Bot: Tests von Hand (Gleichlauf mit der Rückrechnung, Idempotenz, Nachholen, kein Zukunftswissen, Tagebuch-Schutz) |
+| `bot.py`, `bot_forschung.py`, `bot_haertetest.py`, `bot_makro.py`, `bot_daten.py`, `bot_pruefung.py` | Bot: Forschung von Hand (erste Fassung, Regel-Familien mit Lern- und Prüfzeit, Härtetests, Makro-Prüfung); laufen nie im Online-Lauf – nur `bot.py`/`bot_forschung.py`/`bot_makro.py` werden vom Papier-Depot als Bibliothek benutzt |
 | `server.py` | lokaler Server (nur 127.0.0.1), berechnet Charts, Prüfung, Strategie und Monte Carlo live |
 | `web/index.html` | Dashboard |
 | `daten/tagebuch/` | tägliche Signale – nie ändern |
+| `daten/bot_tagebuch/` | Bot: Stand der Papier-Depots je Handelstag – nie ändern |
 
 Erzeugte Dateien (jederzeit neu erzeugbar, nicht im Repository): `daten/kurse.parquet`, `web/daten/*.json`, `daten/fred/*.csv`, `daten/shiller/ie_data.xls`, `daten/sec/`.
 
