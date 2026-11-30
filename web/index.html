@@ -430,7 +430,7 @@ span[data-e],th[data-e]{text-decoration:underline dotted color-mix(in srgb,var(-
   #liste-bereich,#haupt,#lese-bereich{display:none}
   body[data-ansicht="liste"] #liste-bereich{display:flex}
   body[data-ansicht="haupt"] #haupt{display:block}
-  body[data-ansicht="lesen"] #lese-bereich{display:block}
+  body[data-ansicht="lesen"] #lese-bereich{display:block!important}   /* !important: sonst gewinnt [hidden]{display:none!important} und „Lesen“ bleibt am Handy leer (Fund 29.11.2026) */
   #haupt{padding:12px 12px 24px}
   .wert-kopf{grid-template-columns:1fr;padding:14px}
   .wert-kopf.mit-neu{grid-template-columns:1fr 1fr}
@@ -1943,6 +1943,308 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
 .plakette .kj-kurz{display:none}
 .chart-leiste [data-heute]{font-family:var(--f-zahl);font-size:11.5px}
 @media (max-width:1240px){.plakette .kj-kurz{display:inline}}
+/* ==== Aufräumen (29.11.2026, Marcs Auftrag Teil A): schlanke obere Leiste · entzerrte Werteliste · Chart weiter oben · Fazit-Etiketten rechts ==== */
+/* ---- A1 Obere Leiste am PC: vier Hauptreiter; die Hilfe („So liest du das Tool“) ist ein ?-Zeichen rechts neben dem Marktumfeld.
+   Die Liste steht ab 901 px Breite immer links (mindestens 260 px breit), bis 900 px öffnet sie der Knopf „Liste“ der unteren Leiste – deshalb oben kein Reiter „Liste“ mehr.
+   Ein weiterer Reiter passt dazu: Knopf mit data-nav in #kopf-nav, darin <i class="kn-punkt"></i> als Statuspunkt (grau; .an = grün, .warn = gelb). */
+.kn-punkt{flex:none;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.kn-punkt.an{background:var(--guenstig)}
+.kn-punkt.warn{background:var(--gelb)}
+.kopf #k-lesen{padding:0 9px}
+/* ---- A2 Werteliste: Kategorien als Feld aus Knöpfen – alle sichtbar, nichts seitlich zu schieben; bei üblicher Breite zwei Reihen */
+.reiter-huelle{border-bottom:0}
+.reiter-huelle .reiter-liste{height:auto;flex-wrap:wrap;gap:5px;padding:10px 10px 0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.reiter-huelle.laeuft-ueber .reiter-liste{padding-bottom:0}
+.reiter-liste button{flex:1 1 auto;justify-content:center;height:30px;padding:0 9px;border:1px solid var(--line);border-radius:var(--r2);background:var(--glas-leicht);color:var(--text2);font-size:12.5px}
+.reiter-liste button:hover{background:var(--hover);color:var(--text)}
+.reiter-liste button[aria-selected="true"]{background:var(--akzent-weich);border-color:color-mix(in srgb,var(--akzent) 60%,transparent);color:var(--text)}
+.reiter-liste button[aria-selected="true"]::after{content:none}
+.reiter-liste .zahl{padding:0;background:none;font-size:11px;color:var(--muted)}
+.reiter-liste button[aria-selected="true"] .zahl{color:var(--text2)}
+/* Sortier-Menü: eine Zeile, kurzer Name mit Pfeil (nur bei sehr schmaler Liste rutscht es unter das Filterfeld) */
+.listen-werkzeug input[type=search]{flex:1 1 110px;min-width:110px}
+.listen-werkzeug select{flex:0 1 auto;max-width:none;white-space:nowrap}
+/* Zeilen: Name/Kürzel · Ampel-Zahl als farbige Pille · Verlauf · Veränderung in 4 Wochen. Das Wort zur Farbe steht im Hinweis der Pille, für Vorleseprogramme in der Zeile und als Legende im Fuß. */
+.zeile,.liste-kopf{grid-template-columns:minmax(0,1fr) 44px 60px 44px}
+@container (min-width:540px){.zeile,.liste-kopf{grid-template-columns:minmax(0,1fr) 44px 60px 62px 58px 44px}}
+@container (min-width:740px){.zeile,.liste-kopf{grid-template-columns:minmax(0,1fr) 44px 60px 62px 58px 66px 62px 44px}}
+.liste-kopf>.c-w4{text-align:right}
+.zeile .pille,.zeile.aktiv .pille{min-width:38px;height:22px;padding:0 6px;font-size:12.5px;font-weight:700;color:var(--pf,var(--text));
+  background:color-mix(in srgb,var(--pf,var(--muted)) 14%,transparent);border:1px solid color-mix(in srgb,var(--pf,var(--muted)) 55%,transparent);box-shadow:none}
+.zeile .pille.leer{color:var(--muted);background:none;border-color:var(--line)}
+.zeile.aktiv .pille{border-color:color-mix(in srgb,var(--pf,var(--muted)) 85%,transparent);background:color-mix(in srgb,var(--pf,var(--muted)) 22%,transparent)}
+:root[data-theme="light"] .zeile .pille,:root[data-theme="light"] .zeile.aktiv .pille{background:color-mix(in srgb,var(--pf,var(--muted)) 12%,var(--panel));box-shadow:none}
+.zeile .w4{font-size:11.5px}
+.liste-fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px}
+.liste-legende{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;color:var(--muted);white-space:nowrap;cursor:help}
+.liste-legende i{width:13px;height:6px;border-radius:2px;background:var(--zf)}
+.liste-legende i:first-of-type{margin-left:5px}
+.liste-legende i:last-of-type{margin-right:5px}
+/* ---- A4 Rechte Karten: Fazit-Etikett oben, kleine Hinweistexte etwas kräftiger */
+.ot-fazit{display:inline-block;max-width:100%;margin:0 0 var(--s2);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:650;line-height:1.35;--zf:var(--text2);
+  color:var(--zf);background:color-mix(in srgb,var(--zf) 13%,transparent);border:1px solid color-mix(in srgb,var(--zf) 50%,transparent)}
+.ot-fazit[data-art="gut"]{--zf:var(--pos)}
+.ot-fazit[data-art="schlecht"]{--zf:var(--neg)}
+.ot-fazit[data-art="wenig"]{--zf:var(--gelb)}
+.ot-fazit[data-art="weg"]{color:var(--text)}
+.ot-fazit+.ot-k-l{display:block}
+.ot-k-u,.ot-s-vs small{color:color-mix(in srgb,var(--text2) 70%,var(--muted))}
+/* ---- A3 Chart weiter oben (nur PC): Ampel-Kasten niedriger, Erklärzeilen kompakter und kräftiger; am Handy bleibt alles wie es war */
+.ot-mehr .kurz{display:none}
+@media (min-width:901px){
+  .ot-instr{padding-top:10px;padding-bottom:10px}
+  .ot-unter{gap:1px 14px;margin-top:0;font-size:12px;line-height:1.4;color:var(--text2)}
+  .ot-unter .ot-kj{flex:0 1 auto;order:1;font-size:12px}
+  .ot-unter .ot-vor4{order:2}
+  .ot-unter .ot-anker-satz{order:3}
+  .ot-anker-satz,.ot-vor4{font-size:12px;color:var(--text2)}
+  .ot-vor4 b{color:var(--text)}
+  @container haupt (min-width:521px){
+    .ot-gauge{width:min(100%,452px);margin-top:0;margin-bottom:-6px}
+    .ot-b-zahl{font-size:9px}
+    .ot-b-wort{font-size:11.1px}
+    .ot-b-ankertext{font-size:10.6px}
+    .ot-b-ankerunter{font-size:9.6px}
+  }
+  /* Chart-Kopf in einer Zeile, sobald die Mitte breit genug ist: „Im Chart“-Schalter und Kerzen/Linie nebeneinander; der Zeitraum
+     (und in „Profi“ der Knopf „Mehr“ = „Weitere Linien & Werkzeuge“) rückt rechts in die Titelzeile der Karte. Schmaler bleibt die bisherige Anordnung.
+     In „Profi“ braucht der Knopf „Mehr“ rechts 78 px mehr Platz – deshalb dort die größeren Abstände. */
+  @container haupt (min-width:1000px){
+    #chart-karte>.chart-leiste{position:relative;gap:6px 8px;padding:8px 12px}
+    #chart-karte>.chart-leiste>[data-e="zeitraum"]{position:absolute;right:12px;bottom:calc(100% + 16px)}
+    #haupt[data-modus="profi"] #chart-karte>.chart-leiste>[data-e="zeitraum"]{right:90px}
+    #chart-karte>.chart-leiste>[data-e="zeitraum"] button{padding:5px 6px}
+    #chart-karte>.chart-leiste>.ot-mehr{position:absolute;right:12px;bottom:calc(100% + 16px);width:70px;height:31px;margin:0;padding:0;gap:5px;justify-content:center}
+    #chart-karte:has(>.chart-leiste>[data-e="zeitraum"])>.sekt-in{padding-right:238px}
+    #haupt[data-modus="profi"] #chart-karte>.sekt-in{padding-right:78px}
+    #haupt[data-modus="profi"] #chart-karte:has(>.chart-leiste>[data-e="zeitraum"])>.sekt-in{padding-right:316px}
+    #chart-karte>.chart-leiste>.ot-chartart button{padding:5px 8px}
+    #chart-karte>.chart-leiste>.ot-chips-haupt{order:0;flex:0 1 auto;flex-wrap:nowrap;gap:5px}
+    #chart-karte>.chart-leiste>.ot-chips-haupt .chip{padding:0 8px 0 7px;gap:5px}
+    #chart-karte>.chart-leiste>.ot-chartart{order:1;margin-left:auto}
+    .ot-mehr .lang{display:none}
+    .ot-mehr .kurz{display:inline}
+  }
+}
+/* ==== BOT-REITER ANFANG ==== */
+/* ---- Reiter „Bot“ (30.11.2026): drei fest eingefrorene Regeln als Papier-Depot. Nur vorhandene Farben und Abstände; hell und dunkel ziehen über die Variablen mit. */
+.kn-punkt.aus{background:var(--neg)}
+.kn-punkt.an{background:var(--pos)}
+.bot{display:grid;gap:var(--abst);min-width:0}
+.bot>*{min-width:0}
+/* Steuerleiste: bleibt oben kleben */
+/* Die Leiste schließt lückenlos an den Kopf an und ist deckend: Sie klebt um den Innenabstand des Hauptbereichs nach oben versetzt, sonst schiene darüber Inhalt durch. */
+.bot-leiste{position:sticky;top:calc(-1 * var(--s3));z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:calc(-1 * var(--s3)) calc(-1 * var(--s4)) 0;padding:8px var(--s4);
+  background:var(--bg);border-bottom:1px solid var(--line)}
+.bot-regeln button{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:4px 12px;line-height:1.25;text-align:left}
+.bot-regeln button small{font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.01em}
+.bot-regeln button[aria-pressed="true"] small{color:var(--text2)}
+.bot-leiste .plakette{margin-left:auto;cursor:default}
+.bot-leiste .plakette i.aus{background:var(--neg);box-shadow:0 0 0 3px color-mix(in srgb,var(--neg) 20%,transparent)}
+.bot-leiste .plakette i.fehlt{background:var(--muted);box-shadow:none}
+.bot-zeile{margin:0;font-size:12.5px;color:var(--text2)}
+.bot-zeile b{font-weight:650;color:var(--text)}
+.bot-probe{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:650;color:var(--gelb);border:1px solid color-mix(in srgb,var(--gelb) 50%,transparent);background:color-mix(in srgb,var(--gelb) 10%,transparent)}
+.bot-leer{margin:0;padding:var(--s4);font-size:13px;line-height:1.5;color:var(--text2)}
+.bot-leer b{color:var(--text)}
+/* Kopf einer Bot-Karte: Titel links, Schalter rechts */
+.bot-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:var(--s3) var(--s4) var(--s2)}
+.bot-kopf h2{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.bot-kopf h2 small{display:block;font-size:12.5px;font-weight:400;color:var(--text2);letter-spacing:0}
+.bot-karte{padding:0;overflow:hidden}
+.bot-karte .segment button{padding:5px 10px;font-size:12px}
+.bot-hinweis{margin:0;padding:6px var(--s4) var(--s3);font-size:12.5px;line-height:1.45;color:var(--text2)}
+/* 2 Fünf Kacheln */
+.bot-kacheln{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--abst)}
+.bot-kachel{padding:var(--s3) var(--s4);min-width:0}
+.bot-kachel .k-l{font-size:11.5px;font-weight:600;color:var(--text2)}
+.bot-kachel .k-w{margin-top:2px;font-family:var(--f-zahl);font-size:21px;font-weight:700;letter-spacing:-.04em;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bot-kachel .k-w.klein-w{font-family:var(--f-ui);font-size:13.5px;font-weight:600;letter-spacing:0;white-space:normal;line-height:1.35;color:var(--text2)}
+.bot-kachel .k-w.leer-w{color:var(--muted);font-weight:500}
+.bot-kachel .k-u{margin-top:2px;font-size:12px;line-height:1.4;color:color-mix(in srgb,var(--text2) 70%,var(--muted));font-variant-numeric:tabular-nums}
+.bot-kachel .k-u b{font-weight:650;color:var(--text)}
+.bot-b2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 8px;align-items:center;margin-top:6px;font-size:11.5px;color:var(--text2);font-variant-numeric:tabular-nums}
+.bot-b2 .balken{height:6px}
+.bot-b2 .balken i{background:var(--neg)}
+.bot-b2 .balken i.grau{background:var(--neutral)}
+.bot-abst{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;margin-top:5px;font-size:12.5px;color:var(--text2)}
+.bot-abst b{font-family:var(--f-zahl);font-size:16px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bot-quote{display:flex;height:8px;margin-top:8px;border-radius:6px;overflow:hidden;background:var(--panel3)}
+.bot-quote i{display:block;height:100%;background:var(--akzent)}
+/* 3 Markt-Radar und Schalter-Anzeige: gleich hohe Bühne, damit beim Regelwechsel nichts springt */
+.bot-buehne{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:0;height:500px;border-top:1px solid var(--line)}
+.bot-radar-feld{position:relative;min-width:0;min-height:0}
+.bot-radar-feld canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:crosshair}
+.bot-akte{display:flex;flex-direction:column;gap:8px;min-width:0;padding:var(--s3) var(--s4);border-left:1px solid var(--line);overflow-y:auto;font-size:12.5px;line-height:1.45;color:var(--text2)}
+.bot-akte h3{margin:0;font-size:15px;font-weight:650;color:var(--text)}
+.bot-akte h3 small{display:block;font-family:var(--f-zahl);font-size:11px;font-weight:600;color:var(--muted)}
+.bot-akte .kv{padding:4px 0;font-size:12.5px}
+.bot-akte .kv b{font-variant-numeric:tabular-nums}
+.bot-akte p{margin:0}
+.bot-akte-knoepfe{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.bot-akte-knoepfe .knopf{height:32px;padding:0 12px;font-size:12.5px}
+.bot-status{display:inline-flex;align-items:center;gap:6px;font-weight:650;color:var(--text)}
+.bot-status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--zf,var(--neutral))}
+.bot-legende{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px var(--s4);border-top:1px solid var(--line);font-size:11.5px;color:var(--text2)}
+.bot-legende span{display:inline-flex;align-items:center;gap:6px}
+.bot-legende i{width:9px;height:9px;border-radius:50%;background:var(--zf,var(--neutral))}
+.bot-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 var(--s4) var(--s3);font-size:12px;color:var(--text2)}
+.bot-chips button{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);background:var(--glas-leicht);color:var(--text);font-size:12px}
+.bot-chips button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--zf,var(--neutral))}
+.bot-chips button:hover,.bot-chips button[aria-pressed="true"]{border-color:var(--akzent)}
+.bot-schalter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--abst);grid-template-rows:auto minmax(0,1fr) auto;min-height:534px;padding:var(--s3) var(--s4);border-top:1px solid var(--line)}
+.bot-schalter>.bot-sch-gesamt,.bot-schalter>.bot-sch-zeit{grid-column:1/-1}
+.bot-sch{display:flex;flex-direction:column;padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r2);background:var(--glas-leicht);min-width:0}
+.bot-sch h3{margin:0 0 4px;font-size:14px;font-weight:650}
+.bot-sch .bot-an{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--zf);border:1px solid color-mix(in srgb,var(--zf) 55%,transparent);background:color-mix(in srgb,var(--zf) 12%,transparent)}
+.bot-sch .gross-zahl{font-family:var(--f-zahl);font-size:26px;font-variant-numeric:tabular-nums}
+.bot-sch-leiste{position:relative;height:8px;margin-top:10px;border-radius:6px;background:var(--panel3)}
+.bot-sch-leiste i{position:absolute;top:0;bottom:0;border-radius:6px}
+.bot-sch-leiste u{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--gelb)}
+.bot-sch-achse{display:flex;justify-content:space-between;margin-top:5px;font-size:10.5px;color:var(--muted)}
+.bot-sch-gross{font-size:19px;font-weight:700;letter-spacing:-.01em;color:var(--zf)}
+/* Die beiden Linien-Grafiken füllen die Höhe, die bis zur Höhe des Radars übrig ist – so bleibt kein leerer Streifen und nichts springt beim Regelwechsel */
+.bot-sch canvas{display:block;width:100%;flex:1 1 118px;min-height:118px;height:0;margin-top:6px}
+.bot-sch-gesamt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:var(--s3) var(--s4);border-radius:var(--r2);border:1px solid color-mix(in srgb,var(--zf,var(--line2)) 45%,transparent);background:color-mix(in srgb,var(--zf,var(--panel2)) 9%,transparent);font-size:13px;line-height:1.45;color:var(--text)}
+.bot-sch-gesamt.neutral{border-color:var(--line2);background:var(--glas-leicht)}
+.bot-sch-gesamt.neutral .bot-sch-gross{color:var(--text)}
+.bot-sch-gesamt.neutral .bot-sch-warum{border-top-color:var(--line)}
+.bot-sch-heute{flex:1 0 100%;font-size:14px;font-weight:700;color:var(--text)}
+.bot-j-breit td{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.bot-j-breit td.warum{color:var(--text)}
+.bot-sch-warum{flex:1 0 100%;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--zf,var(--line2)) 30%,transparent);color:var(--text2)}
+.bot-sch-warum b{color:var(--text)}
+.bot-sch-band{position:relative;height:12px;margin-top:6px;border-radius:6px;background:var(--panel3);overflow:hidden}
+.bot-sch-band i{position:absolute;top:0;bottom:0;background:var(--akzent)}
+.bot-sch-jahre{position:relative;height:16px;font-size:10.5px;color:var(--muted)}
+.bot-sch-jahre span{position:absolute;top:3px;transform:translateX(-50%)}
+/* 4 Wertverlauf mit Zeitraffer */
+.bot-chart{height:340px;border-top:1px solid var(--line)}
+.bot-zr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px var(--s4);border-top:1px solid var(--line)}
+.bot-zr input[type=range]{flex:1 1 180px;min-width:120px;accent-color:var(--akzent)}
+.bot-zr .werkzeug{height:30px}
+.bot-zr-stand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);padding:0 var(--s4) var(--s3)}
+.bot-zr-stand>div{padding:6px 10px;border-radius:var(--r2);border:1px solid var(--line);background:var(--glas-leicht);min-width:0}
+.bot-zr-stand span{display:block;font-size:11px;color:var(--text2)}
+.bot-zr-stand b{display:block;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot-zr-stand .breit{grid-column:1/-1}
+.bot-zr-stand .breit b{white-space:normal;font-size:12.5px;font-weight:550}
+.bot-ehrlich{margin:0 var(--s4) var(--s2);padding:7px 11px;border-radius:var(--r2);border:1px solid color-mix(in srgb,var(--gelb) 40%,transparent);background:color-mix(in srgb,var(--gelb) 9%,transparent);font-size:12.5px;line-height:1.45;color:var(--text)}
+.bot-karte details.mehr{margin:0 var(--s4) var(--s3)}
+.bot-karte details.mehr ul{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--text2)}
+.bot-legende i.linie{width:16px;height:2px;border-radius:2px}
+.bot-legende i.linie.dick{height:4px}
+.bot-legende b{color:var(--text)}
+/* 5 Entscheidungs-Kette und Fächer */
+.bot-kette{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;padding:var(--s3) var(--s4)}
+.bot-kette>div{flex:1 1 110px;min-width:0;padding:7px 10px;border-radius:var(--r2);border:1px solid var(--line);background:var(--glas-leicht)}
+.bot-kette>div b{display:block;font-family:var(--f-zahl);font-size:17px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--text)}
+.bot-kette>div span{display:block;font-size:11.5px;line-height:1.35;color:var(--text2)}
+.bot-kette>i{align-self:center;font-style:normal;color:var(--muted)}
+.bot-kette>div.ziel{border-color:color-mix(in srgb,var(--akzent) 55%,transparent);background:var(--akzent-weich)}
+.bot-faecher{display:grid;grid-template-columns:minmax(0,1fr) 230px;border-top:1px solid var(--line)}
+.bot-faecher canvas{display:block;width:100%;height:300px}
+.bot-f-zahlen{display:grid;gap:var(--s2);align-content:center;padding:var(--s3) var(--s4);border-left:1px solid var(--line)}
+.bot-f-zahlen>div span{display:block;font-size:11.5px;line-height:1.35;color:var(--text2)}
+.bot-f-zahlen>div b{display:block;font-family:var(--f-zahl);font-size:20px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.bot-f-regler{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--text2)}
+.bot-f-regler input[type=range]{width:180px;accent-color:var(--akzent)}
+.bot-f-regler output{min-width:64px;font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}
+/* 6 Unterer Bereich: drei Unter-Reiter */
+.bot-unter-nav{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.bot-unter-nav button{background:none;border:0;padding:8px 14px;border-radius:9px;color:var(--muted);font-weight:600;white-space:nowrap}
+.bot-unter-nav button:hover{color:var(--text);background:var(--hover)}
+.bot-unter-nav button[aria-selected="true"]{color:var(--text);background:var(--panel3)}
+.bot-unter-inhalt{min-height:160px;padding-bottom:var(--s2)}
+.bot-unter-inhalt h3{margin:var(--s4) var(--s4) var(--s2)}
+.bot-unter-inhalt .wtab td small{display:block;font-size:11px;color:var(--muted);white-space:normal}
+.bot-unter-inhalt .wtab td.links,.bot-unter-inhalt .wtab th.links{text-align:left}
+.bot-unter-inhalt .wtab td.links,.bot-unter-inhalt .wtab td.warum{font-family:var(--f-ui)}
+.bot-unter-inhalt .wtab .linkknopf,.bot-unter-inhalt .wtab td small{font-family:var(--f-ui)}
+.bot-unter-inhalt .wtab td small.eng{white-space:nowrap}
+.bot-unter-inhalt .wtab td.warum{white-space:normal;text-align:left;min-width:180px;color:var(--text2)}
+.bot-werkzeug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:var(--s3) var(--s4) 0}
+.bot-werkzeug .knopf{height:32px;padding:0 12px;font-size:12.5px}
+.bot-werkzeug select,.bot-werkzeug input{height:32px;border-radius:var(--r2);background:var(--glas-leicht);border:1px solid var(--line2);padding:0 9px;font-size:12.5px;color:var(--text)}
+.bot-werkzeug .rechts{margin-left:auto}
+.bot-makro{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s2);padding:var(--s3) var(--s4)}
+.bot-mk{padding:9px 12px;border-radius:var(--r2);border:1px solid var(--line);background:var(--glas-leicht);min-width:0}
+.bot-mk span{display:block;font-size:11.5px;color:var(--text2)}
+.bot-mk b{font-family:var(--f-zahl);font-size:18px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bot-mk em{display:block;font-style:normal;font-size:12px;color:var(--text2)}
+.bot-mk canvas{display:block;width:100%;height:34px;margin-top:4px}
+.bot-monate{display:grid;grid-template-columns:44px repeat(12,minmax(0,1fr)) 54px;gap:2px;padding:var(--s2) var(--s4) var(--s3);font-size:11px;font-variant-numeric:tabular-nums}
+.bot-monate>*{display:grid;place-items:center;min-height:24px;border-radius:5px}
+.bot-monate .kopf{color:var(--muted);font-weight:600}
+.bot-monate .jahr{justify-items:start;color:var(--text2);font-weight:650}
+.bot-monate .z{color:var(--text);background:color-mix(in srgb,var(--zf,var(--neutral)) var(--st,0%),transparent)}
+.bot-monate .summe{font-weight:700;color:var(--text)}
+.bot-mehr-knopf{display:block;margin:var(--s2) auto var(--s3)}
+.bot-klumpen{margin:var(--s2) var(--s4) 0;padding:6px 10px;border-radius:var(--r2);font-size:12.5px;line-height:1.45;color:var(--text2);border:1px solid color-mix(in srgb,var(--gelb) 35%,transparent);background:color-mix(in srgb,var(--gelb) 8%,transparent)}
+.bot-unter-inhalt .wtab td.grund{color:var(--text);font-size:13px}
+.bot-zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s4);align-items:start;padding-right:var(--s4)}
+.bot-zwei .wtab{margin-bottom:0}
+.bot-einschr{padding:10px 14px;border-radius:var(--r2);border:1px solid color-mix(in srgb,var(--gelb) 40%,transparent);background:color-mix(in srgb,var(--gelb) 8%,transparent);font-size:12.5px;line-height:1.5;color:var(--text2)}
+.bot-einschr b{color:var(--text)}
+.bot-einschr ul{margin:6px 0 0;padding-left:18px}
+.bot-einschr li+li{margin-top:4px}
+.bot-einschr small{color:var(--muted)}
+.bot-pille{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:9px;border:1px solid color-mix(in srgb,var(--akzent) 45%,transparent);background:var(--akzent-weich);color:var(--text);font-size:12.5px;white-space:nowrap}
+.bot-pille::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--akzent)}
+.bot-pille:hover{border-color:var(--akzent)}
+#bot-pille-platz:empty{display:none}
+@container haupt (max-width:1000px){
+  .bot-kacheln{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bot-buehne{grid-template-columns:minmax(0,1fr) 230px}
+  .bot-schalter{min-height:580px}
+}
+@container haupt (max-width:760px){
+  .bot-kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bot-buehne{grid-template-columns:minmax(0,1fr);height:auto}
+  .bot-radar-feld{height:360px}
+  .bot-akte{border-left:0;border-top:1px solid var(--line);overflow:visible}
+  .bot-schalter{grid-template-columns:minmax(0,1fr);grid-template-rows:none;min-height:0}
+  .bot-sch canvas{flex:none;height:118px}
+  .bot-faecher{grid-template-columns:minmax(0,1fr)}
+  .bot-f-zahlen{grid-template-columns:repeat(3,minmax(0,1fr));border-left:0;border-top:1px solid var(--line)}
+  .bot-zr-stand{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bot-chart{height:280px}
+  .bot-zwei{grid-template-columns:minmax(0,1fr);padding-right:0}
+  .bot-einschr{margin:0 var(--s4)}
+}
+@media (max-width:900px){
+  /* am Handy klebt nur die Zeile mit den drei Regeln: Ansicht und Stand stehen darüber und rollen mit weg (die Leiste klebt um ihre Höhe versetzt) */
+  .bot-leiste{top:-54px;margin:-10px -10px 0;padding:6px 10px;gap:6px 8px}
+  .bot-leiste>.segment:not(.bot-regeln),.bot-leiste>.plakette{height:32px}
+  .bot-regeln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 0 100%;order:2}
+  .bot-regeln button{align-items:center;text-align:center;padding:4px 4px}
+  .bot-kopf,.bot-hinweis,.bot-legende,.bot-chips,.bot-zr,.bot-kette,.bot-werkzeug{padding-left:var(--s3);padding-right:var(--s3)}
+  .bot-ehrlich,.bot-karte details.mehr{margin-left:var(--s3);margin-right:var(--s3)}
+  .bot-zr-stand{padding-left:var(--s3);padding-right:var(--s3)}
+  .bot-monate{padding-left:var(--s3);padding-right:var(--s3);grid-template-columns:34px repeat(12,minmax(0,1fr)) 44px;font-size:9.5px;gap:1px}
+  .bot-makro{padding-left:var(--s3);padding-right:var(--s3)}
+  .bot-klumpen,.bot-einschr{margin-left:var(--s3);margin-right:var(--s3)}
+}
+@media (max-width:420px){
+  .bot-regeln button{font-size:11.5px}
+  .bot-kachel .k-w{font-size:18px}
+}
+/* Handy: „Lesen“ steht wie am PC als ?-Zeichen in der Kopfzeile (die untere Leiste bleibt bei sechs Knöpfen). Damit oben alles Platz hat, ist die Suche
+   nur noch ihr Lupen-Zeichen, und die Plakette mit den zwei Zeiten darf auf zwei kurze Zeilen umbrechen, statt Knöpfe aus dem Bild zu schieben. */
+@media (max-width:900px){
+  #k-lesen{display:inline-flex}
+}
+@media (max-width:620px){
+  .kopf{gap:6px}
+  .suchfeld{flex:0 0 38px;padding:0;justify-content:center}
+  .suchfeld span{display:none}
+  .kopf-rechts{flex:1 1 auto;min-width:0;justify-content:flex-end;gap:5px}
+  .kopf .knopf-ikon{padding:0 8px}
+  .plakette{flex:0 1 auto;min-width:0;height:auto;min-height:32px;padding:2px 8px;white-space:normal;font-size:10.5px;line-height:1.2}
+  .plakette>span{text-wrap:balance}
+  .plakette>i{flex:none}
+}
+/* ==== BOT-REITER ENDE ==== */
 </style>
 </head>
 <body data-ansicht="haupt">
@@ -1955,10 +2257,9 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
   <nav class="kopf-nav" id="kopf-nav" aria-label="Bereiche">
     <button type="button" data-nav="uebersicht">Übersicht</button>
     <button type="button" id="k-karte" data-nav="karte" aria-label="Heatmap: Nasdaq-100, Index-ETFs, Krypto und Rohstoffe nach Kursveränderung">Heatmap</button>
-    <button type="button" data-nav="liste" title="Zur Werteliste links">Liste</button>
     <button type="button" data-nav="wert" id="k-wert" title="Zuletzt geöffneter Wert">Wert<span class="kn-wert" id="k-wert-n"></span></button>
     <button type="button" id="k-depot" data-nav="depot" aria-label="Mein Depot">Depot</button>
-    <button type="button" id="k-lesen" data-nav="lesen" aria-pressed="false" aria-controls="lese-bereich" aria-label="So liest du das Tool">Lesen</button>
+    <button type="button" id="k-bot" data-nav="bot" aria-label="Bot: drei feste Regeln als Papier-Depot" title="Bot: drei feste Regeln als Papier-Depot">Bot<i class="kn-punkt" id="k-bot-punkt" aria-hidden="true"></i></button>
   </nav>
   <button class="suchfeld" id="such-knopf" aria-label="Wert suchen (Taste / oder Strg+K)" aria-haspopup="dialog">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1968,6 +2269,8 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
     <span id="stand" class="plakette" data-e="datenstand" tabindex="0"><i></i><span>lädt …</span></span>
     <button class="knopf-ikon" id="k-umfeld" aria-label="Marktumfeld mit Bewertung des US-Markts (CAPE)" title="Marktumfeld (CAPE)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9S14.6 18.3 12 21c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg><span class="txt">Marktumfeld</span></button>
+    <button class="knopf-ikon" id="k-lesen" aria-pressed="false" aria-controls="lese-bereich" aria-label="Hilfe: So liest du das Tool" title="Hilfe: So liest du das Tool">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg></button>
     <button class="knopf-ikon" id="k-thema" aria-label="Hell oder dunkel umschalten" title="Hell/Dunkel">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" id="thema-ikon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>
@@ -1983,11 +2286,11 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
     </div>
     <div class="listen-werkzeug">
       <input type="search" id="listen-filter" placeholder="Liste filtern …" aria-label="Liste filtern">
-      <select id="sortierung" aria-label="Sortierung">
-        <option value="score">Ampel (günstig zuerst)</option><option value="score_auf">Ampel (teuer zuerst)</option>
-        <option value="delta">Änderung 4 Wochen</option><option value="cagr20">Ø Jahresrendite</option>
-        <option value="vorteil">Vorteil (3 J.)</option><option value="p3">3 J. höher</option>
-        <option value="rueck">Rückschlagrisiko (klein zuerst)</option><option value="dd">Abstand zum Hoch</option><option value="name">Name A–Z</option>
+      <select id="sortierung" aria-label="Sortierung" title="Sortierung">
+        <option value="score">Ampel ↓</option><option value="score_auf">Ampel ↑</option>
+        <option value="delta">4 Wochen ↓</option><option value="cagr20">Ø Jahresrendite ↓</option>
+        <option value="vorteil">Vorteil 3 J. ↓</option><option value="p3">3 J. höher ↓</option>
+        <option value="rueck">Rückschlag ↑</option><option value="dd">Abstand zum Hoch ↑</option><option value="name">Name A–Z</option>
       </select>
     </div>
     <div class="filter-aktien" id="filter-aktien" hidden>
@@ -2004,10 +2307,11 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
       <button data-s="name">Wert</button><button data-s="score" data-e="ampel">Ampel</button><button data-s="score" data-e="sparkline">1 Jahr</button>
       <button data-s="cagr20" class="c-cagr" data-e="cagr20">Ø Jahr</button><button data-s="vorteil" class="c-vorteil" data-e="vorteil">Vorteil</button>
       <button data-s="rueck" class="c-rueck" data-e="rueckschlag">Rückschl.</button><button data-s="dd" class="c-dd" data-e="vom_hoch">vom Hoch</button>
-      <span class="lk-status"><button data-s="score" data-e="ampel">Status</button><button data-s="delta" data-e="w4">4 Wo.</button></span>
+      <button data-s="delta" class="c-w4" data-e="w4">4 Wo.</button>
     </div>
     <div id="liste" tabindex="0" role="listbox" aria-label="Werte"><div id="liste-innen"></div></div>
-    <div class="liste-fuss" id="anzahl"></div>
+    <div class="liste-fuss"><span id="anzahl"></span>
+      <span class="liste-legende" id="liste-legende" role="img" aria-label="Farben der Ampel-Zahl: rot = sehr teuer, orange = teuer, gold = neutral, cyan = günstig, grün = sehr günstig">teuer<i style="--zf:var(--a0)" title="bis 15: historisch sehr teuer"></i><i style="--zf:var(--a1)" title="15 bis 40: teuer"></i><i style="--zf:var(--a2)" title="40 bis 60: neutral"></i><i style="--zf:var(--a3)" title="60 bis 80: günstig"></i><i style="--zf:var(--a4)" title="ab 80: historisch sehr günstig"></i>günstig</span></div>
   </aside>
   <div class="trenner senkrecht" data-trenner="liste" role="separator" aria-orientation="vertical" aria-label="Breite der Liste verstellen" tabindex="0" title="Ziehen zum Verstellen · Doppelklick setzt zurück"></div>
   <main id="haupt" tabindex="-1"></main>
@@ -2065,7 +2369,8 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
   <button data-ansicht="liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Liste</button>
   <button data-ansicht="haupt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>Wert</button>
   <button data-ansicht="depot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Depot</button>
-  <button data-ansicht="lesen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>Lesen</button>
+  <button data-ansicht="bot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9.5 16h5"/><circle cx="12" cy="3.5" r="1"/></svg>Bot</button>
+  <!-- „Lesen“ steht seit dem 30.11.2026 auch am Handy als ?-Zeichen in der Kopfzeile (id="k-lesen"), damit die untere Leiste bei sechs Knöpfen bleibt -->
 </nav>
 <dialog id="suche-dlg" aria-label="Suche">
   <div class="suche-box">
@@ -2619,6 +2924,7 @@ function neuZeichnen(){   // Charts übernehmen die Farben nur beim Anlegen
   if (AKTIV) zeige(AKTIV, {ohneScroll:true});
   else if (SEITE === "umfeld") zeigeUmfeld(); else if (SEITE === "karte") zeigeKarte(); else if (SEITE === "pruefung") zeigePruefungGesamt(); else if (SEITE === "uebersicht") zeigeUebersicht();
   else if (typeof zeigeDepot === "function" && SEITE === "depot") zeigeDepot();
+  else if (SEITE === "bot") zeigeBot({ohneScroll:true});
 }
 
 // ------------------------------------------------------------ Handy: eine Spalte, untere Reiterleiste
@@ -2626,17 +2932,19 @@ function ansicht(name){
   if (name === "uebersicht") { zeigeUebersicht(); name = "haupt"; }
   if (name === "depot") { zeigeDepot(); name = "haupt"; }
   if (name === "karte") { zeigeKarte(); name = "haupt"; }
+  if (name === "bot") { zeigeBot(); name = "haupt"; }
   document.body.dataset.ansicht = name;
-  $$(".unten-nav button").forEach(b => b.setAttribute("aria-current", (b.dataset.ansicht === name && name !== "haupt") || (name === "haupt" && b.dataset.ansicht === (AKTIV ? "haupt" : SEITE === "depot" ? "depot" : SEITE === "karte" ? "karte" : "uebersicht")) ? "page" : "false"));
+  $$(".unten-nav button").forEach(b => b.setAttribute("aria-current", (b.dataset.ansicht === name && name !== "haupt") || (name === "haupt" && b.dataset.ansicht === (AKTIV ? "haupt" : SEITE === "depot" ? "depot" : SEITE === "karte" ? "karte" : SEITE === "bot" ? "bot" : "uebersicht")) ? "page" : "false"));
   if (name === "lesen") leseLaden();
   if (name === "liste") listeZeichnen();
+  if (istHandy()) $("#k-lesen")?.setAttribute("aria-pressed", String(name === "lesen"));
   kopfNavAn();
 }
 $$(".unten-nav button").forEach(b => b.onclick = () => ansicht(b.dataset.ansicht));
 let LETZTER_WERT = null;
 function kopfNavAn(){
   const k = AKTIV ? "wert" : SEITE;
-  $$("#kopf-nav [data-nav]").forEach(b => { if (b.dataset.nav !== "lesen") b.setAttribute("aria-current", b.dataset.nav === k ? "page" : "false"); });
+  $$("#kopf-nav [data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === k ? "page" : "false"));
   $("#k-umfeld")?.setAttribute("aria-pressed", String(!AKTIV && SEITE === "umfeld"));
   const id = AKTIV || LETZTER_WERT, w = id && ALLE.find(x => x.id === id), n = $("#k-wert-n");
   if (n) n.textContent = id ? (w?.symbol || id) : "";
@@ -2756,8 +3064,26 @@ function listeNeu(){
       + (LISTE_REITER === "hebel" && hebelEuFilter() ? ` · nur Europa (alle: ${ALLE.filter(istHebel).length.toLocaleString("de-DE")})` : "");
   { const lh = $("#listen-hinweis"), lt = LISTEN_HINWEIS[LISTE_REITER]; if (lh) { lh.hidden = !lt; lh.textContent = lt || ""; } }
   $$("#liste-kopf button").forEach(b => b.classList.toggle("an", b.dataset.s === (k === "score_auf" ? "score" : k)));
+  sortierMenue();
   FOKUS_I = GEFILTERT.findIndex(w => w.id === AKTIV);
   listeZeichnen();
+}
+// Sortier-Menü einzeilig (29.11.2026): kurzer Name mit Pfeil statt langem Text. ↓ = große Zahl oben, ↑ = kleine Zahl oben
+// (beim Abstand zum Hoch: ↑ = kleiner Abstand oben). Was die Reihenfolge in Worten heißt, steht als Hinweis (title) an jedem Eintrag und am Menü.
+// Je Eintrag: [Name, Worte für „große Zahl oben“, Worte für „kleine Zahl oben“, Pfeil umgekehrt?]
+const SORT_TEXT = {score:["Ampel", "günstig zuerst", "teuer zuerst"], delta:["4 Wochen", "am stärksten günstiger geworden zuerst", "am stärksten teurer geworden zuerst"],
+  cagr20:["Ø Jahresrendite", "höchste zuerst", "niedrigste zuerst"], vorteil:["Vorteil 3 J.", "größter Vorteil zuerst", "kleinster Vorteil zuerst"],
+  p3:["3 J. höher", "am häufigsten höher zuerst", "am seltensten höher zuerst"], rueck:["Rückschlag", "großes Rückschlagrisiko zuerst", "kleines Rückschlagrisiko zuerst"],
+  dd:["Abstand zum Hoch", "nah am Hoch zuerst", "weit unter dem Hoch zuerst", true], name:["Name", "Z bis A", "A bis Z"]};
+function sortierMenue(){
+  const sel = $("#sortierung"); if (!sel) return;
+  for (const o of sel.options) {
+    const fest = o.value === "score" ? -1 : o.value === "score_auf" ? 1 : null, t = SORT_TEXT[fest == null ? o.value : "score"]; if (!t) continue;
+    const dir = fest ?? (o.value === SORT.k ? SORT.dir : (o.value === "name" || o.value === "rueck" ? 1 : -1));
+    o.textContent = o.value === "name" ? (dir === 1 ? "Name A–Z" : "Name Z–A") : t[0] + " " + ((dir === -1) !== !!t[3] ? "↓" : "↑");
+    o.title = t[0] + ": " + (dir === -1 ? t[1] : t[2]);
+  }
+  sel.title = "Sortierung – " + (sel.selectedOptions[0]?.title || "");
 }
 function spark(sv, s){
   const v = (sv || []).map(x => x == null ? null : x); if (v.filter(x => x != null).length < 2) return `<svg class="spark" width="60" height="24" aria-hidden="true"></svg>`;
@@ -2779,17 +3105,15 @@ function listeZeichnen(){
     let html = "";
     for (let i = von; i < bis; i++) {
       const w = GEFILTERT[i], p = p3(w), v = p ? p.quote - p.basis : null;
-      const st = stufe(w.score);
       html += `<div class="zeile${w.id === AKTIV ? " aktiv" : ""}${i === FOKUS_I ? " fokus" : ""}" role="option" aria-selected="${w.id === AKTIV}" id="z-${i}" data-i="${i}" style="top:${i * ZEILE_H}px;--zf:${farbe(w.score)}">
         <div class="z-name"><span class="nm">${esc(kurzname(w))}</span><span class="sym">${FAV.has(w.id) ? '<span class="stern-klein">★</span> ' : ""}${w.f?.falle ? '<span class="falle-mark" title="Fallen-Warnung: Ampel günstig, Geschäft schwach">⚠</span> ' : ""}<b title="Kürzel ${esc(w.symbol)}">${esc(w.symbol)}</b>${w.isin ? ` <span title="ISIN">${esc(w.isin)}</span>` : ""}</span></div>
-        <div class="z-score">${pille(w.score)}</div>
-        <div class="z-spark">${spark(w.sv, w.score)}</div>
+        <div class="z-score">${pille(w.score)}<span class="unsichtbar"> ${zonenWort(w.score)}</span></div>
+        <div class="z-spark" title="Verlauf der Ampel über 1 Jahr">${spark(w.sv, w.score)}</div>
         <div class="zahl-r c-cagr ${w.cagr20 > 0 ? "pos" : w.cagr20 < 0 ? "neg" : ""}">${fmt(w.cagr20,1,"%")}</div>
         <div class="zahl-r c-vorteil ${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v == null ? "–" : (v > 0 ? "+" : "") + fmt(v,0)}</div>
         <div class="zahl-r c-rueck">${fmt(w.p?.rueckschlag10,0,"%")}</div>
         <div class="zahl-r c-dd">${fmt(w.dd,0,"%")}</div>
-        <div class="z-status"><div class="z-st"><span class="z-wort" title="${w.score == null ? "noch keine Ampel" : "Ampel " + fmt(w.score,0) + ": " + zonenWort(w.score)}">${st < 0 ? "ohne Ampel" : STATUS_KURZ[st]}</span><span class="w4">${w4Html(wert(w, "delta"))}</span></div>
-          <div class="z-balken" aria-hidden="true"><i style="width:${w.score == null ? 0 : Math.max(2, Math.min(100, w.score)).toFixed(0)}%"></i></div></div></div>`;
+        <div class="w4">${w4Html(wert(w, "delta"))}</div></div>`;
     }
     $("#liste-innen").innerHTML = html;
     if (FOKUS_I >= 0) $("#liste").setAttribute("aria-activedescendant", "z-" + FOKUS_I);
@@ -2815,7 +3139,7 @@ $("#hebel-eu").addEventListener("change", ev => { HEBEL_EU = ev.target.checked; 
 $("#sortierung").addEventListener("change", ev => { const k = ev.target.value; SORT = {k, dir: (k === "name" || k === "rueck") ? 1 : -1}; listeNeu(); });
 $$("#liste-kopf button").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.s; SORT = {k, dir: SORT.k === k ? -SORT.dir : (k === "name" || k === "rueck" ? 1 : -1)};
-  $("#sortierung").value = [...$("#sortierung").options].some(o => o.value === k) ? k : "score"; listeNeu();
+  $("#sortierung").value = k === "score" && SORT.dir === 1 ? "score_auf" : [...$("#sortierung").options].some(o => o.value === k) ? k : "score"; listeNeu();
 }));
 function listeMarkieren(){ FOKUS_I = GEFILTERT.findIndex(w => w.id === AKTIV); listeZeichnen(); }
 
@@ -2869,7 +3193,7 @@ function suchPunkte(w, q, qw){
   if (w.hebel && w.hebel.eu === false) p -= 30;   // bei gleichem Treffer das in Europa handelbare Hebel-Produkt vor dem US-Produkt (ungehebelte Werte bleiben vorn)
   return p + Math.min(40, Math.log10((w.umsatz_usd || 1)) * 3);
 }
-const SEITEN = [["uebersicht","Übersicht","Marktwetter, Heatmap, Heute auffällig"],["karte","Heatmap","Tag, Woche, Monat, Jahr – Nasdaq-100, ETFs, Krypto, Rohstoffe"],["depot","Mein Depot","Vermögensübersicht laden, Sparplan, Prognose"],["umfeld","Marktumfeld","Marktbreite, VIX, Zinskurve"],["pruefung","Prüfung der Ampel","Walk-forward, Strategie, Signal-Tagebuch"],["lesen","So liest du das Tool","Erklärung und Prüfergebnisse"]];
+const SEITEN = [["uebersicht","Übersicht","Marktwetter, Heatmap, Heute auffällig"],["karte","Heatmap","Tag, Woche, Monat, Jahr – Nasdaq-100, ETFs, Krypto, Rohstoffe"],["depot","Mein Depot","Vermögensübersicht laden, Sparplan, Prognose"],["umfeld","Marktumfeld","Marktbreite, VIX, Zinskurve"],["pruefung","Prüfung der Ampel","Walk-forward, Strategie, Signal-Tagebuch"],["bot","Bot","Drei feste Regeln als Papier-Depot, Radar, Rückrechnung"],["lesen","So liest du das Tool","Erklärung und Prüfergebnisse"]];
 let TREFFER = [], TREFFER_I = 0, ERSATZ_FUER = null;
 function suchePlatz(){
   const d = $("#suche-dlg"), r = $("#such-knopf").getBoundingClientRect();
@@ -2914,7 +3238,7 @@ function trefferOeffnen(i){
     Object.assign(DEPOT.positionen[ersatz], {id:t.w.id, quelle:"von dir gewählt", ersatz:false, hinweis:""}); depotSichern(); DEPOT_ERG = null; zeigeDepot(); return;
   }
   if (t.art === "wert") zeige(t.w.id);
-  else ({uebersicht:() => { zeigeUebersicht(); ansicht("haupt"); }, umfeld:() => { zeigeUmfeld(); ansicht("haupt"); }, pruefung:() => { zeigePruefungGesamt(); ansicht("haupt"); }, karte:() => { zeigeKarte(); ansicht("haupt"); }, lesen:() => leseOeffnen(true), depot:() => { zeigeDepot(); ansicht("haupt"); }})[t.s[0]]();
+  else ({uebersicht:() => { zeigeUebersicht(); ansicht("haupt"); }, umfeld:() => { zeigeUmfeld(); ansicht("haupt"); }, pruefung:() => { zeigePruefungGesamt(); ansicht("haupt"); }, karte:() => { zeigeKarte(); ansicht("haupt"); }, lesen:() => leseOeffnen(true), depot:() => { zeigeDepot(); ansicht("haupt"); }, bot:() => { zeigeBot(); ansicht("haupt"); }})[t.s[0]]();
 }
 $("#suche-eingabe").addEventListener("input", sucheRechnen);
 $("#suche-eingabe").addEventListener("keydown", ev => {
@@ -2935,12 +3259,11 @@ document.addEventListener("keydown", ev => {
 });
 $("#k-start").onclick = () => { zeigeUebersicht(); ansicht("haupt"); };
 $("#k-depot").onclick = () => { zeigeDepot(); ansicht("haupt"); };
+$("#k-bot").onclick = () => { zeigeBot(); ansicht("haupt"); };
 $("#k-karte").onclick = () => { zeigeKarte(); ansicht("haupt"); };
 $("#k-umfeld").onclick = () => { zeigeUmfeld(); ansicht("haupt"); };
 $('#kopf-nav [data-nav="uebersicht"]').onclick = () => { zeigeUebersicht(); ansicht("haupt"); };
-$('#kopf-nav [data-nav="liste"]').onclick = () => {   // die Liste steht am PC immer links: Filterfeld ansteuern und die Spalte kurz aufleuchten lassen
-  if (istHandy()) { ansicht("liste"); return; }
-  const l = $("#liste-bereich"); l.classList.remove("blitz"); void l.offsetWidth; l.classList.add("blitz"); $("#listen-filter").focus(); };
+// Der obere Reiter „Liste“ ist entfallen (29.11.2026): Am PC steht die Liste immer links, bis 900 px Breite öffnet sie der Knopf „Liste“ der unteren Leiste.
 $("#k-wert").onclick = () => { const id = AKTIV || LETZTER_WERT || GEFILTERT[0]?.id || ALLE[0]?.id; if (id) zeige(id); };
 
 // ------------------------------------------------------------ Start
@@ -2955,6 +3278,7 @@ async function start(){
   route();
   addEventListener("hashchange", () => { if (location.hash !== _eigenerHash) route(); });
   depotAktuell();
+  botVorladen();
   setInterval(neuerStandPruefen, NACHLADEN_ALLE_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) neuerStandPruefen(); });
   ["pointerdown", "keydown", "wheel", "touchstart"].forEach(e => addEventListener(e, () => { ZULETZT_BEDIENT = Date.now(); }, {passive:true, capture:true}));
@@ -3200,6 +3524,7 @@ function route(){
   else if (s === "karte") zeigeKarte();
   else if (s === "pruefung") zeigePruefungGesamt();
   else if (s === "depot" && typeof zeigeDepot === "function") zeigeDepot();
+  else if (s === "bot") zeigeBot({regel:h.get("regel"), hervor:h.get("wert")});
   else if (h.get("w")) zeige(h.get("w"), {ohneAnsicht:false});
   else zeigeUebersicht();
   if (!h.get("w")) ansicht(istHandy() && !s ? "haupt" : "haupt");
@@ -3956,7 +4281,7 @@ function instrumentKarte(w, id){   // oberste Karte des Terminals: Name, Kürzel
   const de = (w.score != null && w.score_vor4w != null) ? w.score - w.score_vor4w : null;
   return `<section class="karte ot-instr" id="ot-instr"${w.score != null ? ` style="--zf:${AF()[stufe(w.score)]}"` : ""}>
       <div class="wk-titel"><h1>${esc(kurzname(w))}</h1><span class="ot-sym" title="Kürzel">${esc(w.symbol)}</span><span class="ot-art">${istHebel(w) ? hebelArt(w) : w.gruppe === "ETF" ? "ETF (Fonds)" : w.gruppe === "Krypto" ? "Kryptowährung" : w.gruppe === "Rohstoffe" ? "Rohstoff" : "Aktie"}</span>
-        <button class="stern" id="stern" aria-pressed="${FAV.has(id)}" data-e="favorit"><span aria-hidden="true">★</span> ${FAV.has(id) ? "Gemerkt" : "Merken"}</button>
+        <button class="stern" id="stern" aria-pressed="${FAV.has(id)}" data-e="favorit"><span aria-hidden="true">★</span> ${FAV.has(id) ? "Gemerkt" : "Merken"}</button><span id="bot-pille-platz">${botPille(id)}</span>
         <div class="segment modus-wahl" id="modus-wahl" role="group" aria-label="Ansicht" data-e="modus"><button data-m="einfach" aria-pressed="${MODUS === "einfach"}">Einfach</button><button data-m="profi" aria-pressed="${MODUS === "profi"}">Profi</button></div></div>
       ${istHebel(w) ? `<div class="ot-hebel" role="note" data-e="hebel_warn" tabindex="0"><b>⚠ Hebel-Produkt (2-fach, täglich):</b> bewegt sich an jedem Tag doppelt so stark wie sein Basiswert${w.hebel?.basis ? " (" + esc(w.hebel.basis) + ")" : ""} – nach oben und nach unten. Auf Dauer ist das nicht das Doppelte; es kann auch verlieren, wenn der Basiswert am Ende wieder gleich steht.${w.hebel?.einzel ? " <b>Hebel auf eine einzelne Aktie:</b> Dazu kommt das Risiko einer einzelnen Firma – eine schlechte Nachricht trifft doppelt, und keine andere Firma gleicht das aus." : ""}${w.hebel && w.hebel.eu === false ? " US-Produkt: in der EU für Privatanleger meist nicht kaufbar." : ""}</div>` : ""}
       <div class="ot-gauge" data-e="gauge" tabindex="0">${halbkreis(w)}</div>
@@ -4024,9 +4349,11 @@ function otSpark(reihe, ein, farbe){   // kleiner Verlauf: Depotwert des besten 
 // Kurzfassung der Kaufweg-Karte; wird von lohntSichCheck() mit demselben Ergebnis gefüllt, das unten in der vollen Karte steht
 function otCheck(e){
   const el = $("#ot-check-inhalt"); if (!el) return;
-  if (e.leer) { el.innerHTML = `<p class="ot-k-leer">${e.leer}</p><button type="button" class="linkknopf" data-ot="check">Zur Karte mit den vier Kaufwegen →</button>`; return; }
-  el.innerHTML = `<div class="ot-k-l">Vier Arten zu kaufen, mit demselben Geld nachgerechnet${e.von ? ` seit ${e.von.slice(0,4)}` : ""}. Am meisten brachte:</div>
-    <div class="ot-c-name"><b>${e.name}</b><span class="weg-best" style="--wf:${e.farbe || "var(--guenstig)"}">${e.knapp ? "knapp vorn" : "am besten"}</span></div>
+  // Fazit-Etikett oben (29.11.2026): nur das, was die Karte ohnehin ausrechnet – welcher Weg vorn lag und ob knapp (unter 3 % Vorsprung) oder klar.
+  if (e.leer) { el.innerHTML = `<div class="ot-fazit" data-art="offen">kein Vergleich möglich</div><p class="ot-k-leer">${e.leer}</p><button type="button" class="linkknopf" data-ot="check">Zur Karte mit den vier Kaufwegen →</button>`; return; }
+  el.innerHTML = `<div class="ot-fazit" data-art="weg" style="--zf:${e.farbe || "var(--guenstig)"}" title="Rückblick mit den echten Kursen, keine Vorhersage">${e.knapp ? "Früher knapp vorn" : "Früher vorn"}: ${e.name}</div>
+    <div class="ot-k-l">Vier Arten zu kaufen, mit demselben Geld nachgerechnet${e.von ? ` seit ${e.von.slice(0,4)}` : ""}. Am meisten brachte:</div>
+    <div class="ot-c-name"><b>${e.name}</b></div>
     <div class="ot-c-haupt"><div><div class="ot-c-zahl${e.knapp ? "" : " pos"}">+${fmt(e.vor, e.knapp ? 1 : 0)}<small> %</small></div><div class="ot-k-u">mehr als der zweitbeste Weg („${e.zweiter}“)</div></div>${otSpark(e.reihe, e.ein, e.knapp ? "var(--neutral)" : "var(--pos)")}</div>
     <div class="ot-k-u ot-c-fuss">Ein Rückblick, keine Vorhersage.</div>
     ${md("otcheck", e.geldText || e.reihe ? `<div class="ot-k-u">${e.geldText ? "Gerechnet mit " + esc(e.geldText) + (e.jahre ? `, über ${fmt(e.jahre,0)} Jahre` : "") + ". " : ""}${e.reihe ? "Kurve: Wert des Depots beim besten Weg, gestrichelt das eingezahlte Geld." : ""}</div>` : "")}
@@ -4039,11 +4366,17 @@ function railKarten(w){
     [1, "15 bis 40", "teuer", ber(kz?.["40"], kz?.["15"])], [0, "bis 15", "sehr teuer", ber(kz?.["15"], null)]];
   const balken = (wert, kl) => `<div class="ot-s-b"><i class="${kl}" style="width:${Math.max(2, Math.min(100, wert)).toFixed(0)}%"></i></div>`;
   const strat = p || w.dd != null || w.p?.rueckschlag10 != null;
+  // Fazit-Etikett oben (29.11.2026): dieselbe gerundete Differenz und dieselbe Grenze „unter 3 Phasen“, nach der die Karte ihren Satz und ihren Hinweis schon bildet – keine neue Rechnung.
+  const vr = p ? Math.round(v) : 0, wenig = !!p && p.episoden != null && p.episoden < 3, pkt = n => `${Math.abs(n)} ${Math.abs(n) === 1 ? "Punkt" : "Punkte"}`;
+  const fazit = !p ? "" : wenig ? `<div class="ot-fazit" data-art="wenig" title="Nur ${p.episoden} ${p.episoden === 1 ? "Phase" : "Phasen"} mit einer Ampel wie heute – der Unterschied ist meist Zufall">zu wenige Fälle</div>`
+    : vr > 0 ? `<div class="ot-fazit" data-art="gut" title="${fmt(p.quote,0)} statt ${fmt(p.basis,0)} von 100 – Rückblick, keine Vorhersage">Vorteil früher: +${pkt(vr)}</div>`
+    : vr < 0 ? `<div class="ot-fazit" data-art="schlecht" title="${fmt(p.quote,0)} statt ${fmt(p.basis,0)} von 100 – Rückblick, keine Vorhersage">Nachteil früher: −${pkt(vr)}</div>`
+    : `<div class="ot-fazit" data-art="offen" title="Beide Male ${fmt(p.quote,0)} von 100 – Rückblick, keine Vorhersage">kein Vorteil erkennbar</div>`;
   return `<aside class="ot-rail" id="ot-rail" aria-label="Kennzahlen auf einen Blick">
     <section class="karte ot-k" id="ot-check-karte"><header class="ot-k-kopf"><span class="ot-k-titel" role="heading" aria-level="3">Lohnt-sich-Check</span><button type="button" class="kk-i" data-e="check" aria-label="Erklärung zum Lohnt-sich-Check">i</button></header>
       <div id="ot-check-inhalt"><div class="lade" style="height:14px;width:60%"></div><div class="lade" style="height:40px;margin-top:10px"></div></div></section>
     ${strat ? `<section class="karte ot-k" id="ot-strat"><header class="ot-k-kopf"><span class="ot-k-titel" role="heading" aria-level="3">Früher in ähnlicher Lage</span>${p ? `<button type="button" class="kk-i" data-e="vorteil" aria-label="Erklärung: Vorteil ähnlicher Lagen">i</button>` : ""}</header>
-      ${p ? `<div class="ot-k-l">Nur dieser Wert: Wie oft stand der Kurs 3 Jahre später höher?</div>
+      ${fazit}${p ? `<div class="ot-k-l">Nur dieser Wert: Wie oft stand der Kurs 3 Jahre später höher?</div>
       <div class="ot-s-vs"><div><b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${fmt(p.quote,0)}</b><small>von 100 Wochen mit einer Ampel wie heute</small>${balken(p.quote, v > 0 ? "gut" : v < 0 ? "schlecht" : "")}</div>
         <div><b>${fmt(p.basis,0)}</b><small>von 100 in allen Wochen</small>${balken(p.basis, "")}</div></div>
       <p class="ot-s-satz">${Math.round(v) > 0 ? `Eine Ampel wie heute war früher ein <b class="pos">Vorteil</b>: Danach stand der Kurs öfter höher als sonst (${fmt(p.quote,0)} statt ${fmt(p.basis,0)} von 100).` : Math.round(v) < 0 ? `Eine Ampel wie heute war früher <b class="neg">kein Vorteil</b>: Danach stand der Kurs seltener höher als sonst (${fmt(p.quote,0)} statt ${fmt(p.basis,0)} von 100).` : `Eine Ampel wie heute machte früher keinen Unterschied (beide Male ${fmt(p.quote,0)} von 100).`}</p>
@@ -4916,7 +5249,7 @@ async function zeige(id, opt={}){
       <div class="chart-leiste">
         ${eigen ? `<div class="segment" role="group" aria-label="Zeitraum" data-e="zeitraum">${heuteDa(id) ? `<button data-heute aria-pressed="${INTERVALL === "H"}" data-e="heute_ansicht">Heute</button>` : ""}${[["1","1J"],["3","3J"],["5","5J"],["10","10J"],["alle","Alles"]].map(([k,t]) => `<button data-z="${k}" aria-pressed="${INTERVALL !== "H" && ZEITRAUM === k}">${t}</button>`).join("")}</div>
         <div class="segment ot-chartart" role="group" aria-label="Darstellung" data-e="chartart"><button data-ca="kerzen" aria-pressed="${CHARTART === "kerzen"}">Kerzen</button><button data-ca="linie" aria-pressed="${CHARTART === "linie"}">Linie</button></div>` : ""}
-        <button type="button" class="werkzeug nur-profi ot-mehr" id="chart-mehr" aria-expanded="${CHART_MEHR}" aria-controls="chart-werkzeug" data-e="chart_mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Weitere Linien &amp; Werkzeuge</span></button>
+        <button type="button" class="werkzeug nur-profi ot-mehr" id="chart-mehr" aria-expanded="${CHART_MEHR}" aria-controls="chart-werkzeug" data-e="chart_mehr" aria-label="Weitere Linien &amp; Werkzeuge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="lang">Weitere Linien &amp; Werkzeuge</span><span class="kurz">Mehr</span></button>
         <div class="ot-chips-haupt" role="group" aria-label="Die wichtigsten Linien"><span class="chip-titel">Im Chart</span>${chips.filter(x => CHIPS_EINFACH.includes(x[0])).map(chipKnopf).join("")}</div>
       </div>
       <div class="ot-werkzeug nur-profi" id="chart-werkzeug"${CHART_MEHR ? "" : " hidden"}>
@@ -7975,6 +8308,746 @@ function zeigePruefungGesamt(gruppe="etf", h="3"){
   document.querySelectorAll("#haupt [data-h]").forEach(b => b.onclick = () => zeigePruefungGesamt(gruppe, b.dataset.h));
   document.querySelectorAll("#haupt tr[data-id]").forEach(t => t.onclick = () => { REITER = "strategie"; zeige(t.dataset.id); });
 }
+/* ==== BOT-REITER ANFANG ==== */
+// ------------------------------------------------------------ Reiter „Bot“ (#seite=bot, 30.11.2026)
+// Drei fest eingefrorene Regeln laufen als Papier-Depots (Modellgeld) mit echten neuen Kursen mit. Kein Gewinn-Versprechen: Die Rückrechnung
+// ist Anschauung, kein Beweis. Die Seite rechnet nichts an den Regeln – sie zeigt nur, was in den Dateien daten/bot_*.json steht (Vertrag: BOT_DATEN.md).
+// Die großen Dateien werden erst geladen, wenn der Reiter geöffnet wird; fehlt eine Datei, steht dort ein ruhiger Hinweis.
+// Aufbau: Steuerleiste · fünf Kacheln · Markt-Radar bzw. Schalter-Anzeige · Wertverlauf mit Zeitraffer · Entscheidungs-Kette und Fächer · drei Unter-Reiter.
+const BOT_DATEIEN = {signale:"daten/bot_signale.json", depot:"daten/bot_depot.json", rueck:"daten/bot_rueckrechnung.json", makro:"daten/bot_makro.json"};
+const BOT_REGELN = [["staerkste5", "Stärkste 5", "wöchentlich"], ["hebel", "Hebel mit Schalter", "monatlich"], ["schutz", "Schutz-Depot", "monatlich"]];
+const BOT_STATUS = {depot:["im Depot", "var(--akzent)"], kandidat:["unter den besten 5 (Kauf-Kandidat)", "var(--cyan)"], beobachten:["beobachten", "var(--neutral)"], gesperrt:["gesperrt", "var(--gelb)"], verkauf:["im Depot, Verkauf geplant", "var(--gelb)"]};
+const BOT = {d:null, sig:null, laedt:null, ladeMs:null, regel:"staerkste5", filter:"alle", unter:"depot", verlauf:"start", depotArt:"bot", hervor:null, akte:null, jahre:1, journalN:40, journalF:{quelle:"alle", art:"alle", wert:""}, uni:null};
+{ const r = lade("bot_regel", "staerkste5"); if (BOT_REGELN.some(x => x[0] === r)) BOT.regel = r; const u = lade("bot_unter", "depot"); if (["depot", "makro", "rueck"].includes(u)) BOT.unter = u; }
+let BOT_CHART = null, BOT_RADAR = null, BOT_ZR = null, BOT_FAECHER_LAUF = 0;
+const botRuhig = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+const botFarbe = v => getComputedStyle(document.documentElement).getPropertyValue(v.replace(/^var\(|\)$/g, "")).trim();
+const botTag = s => s ? datumDe(String(s)) : "–";
+// Beträge sind Modellgeld in US-Dollar: Das Modell rechnet mit Dollar-Kursen, ein Wechselkurs wird nicht gerechnet.
+const botGeld = (x, n = 0) => x == null ? "–" : fmt(x, n) + " $";
+// Texte aus den Dateien: geschützt ausgeben, ein Datum der Form JJJJ-MM-TT deutsch schreiben
+const botT = t => esc(String(t ?? "").replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, "$3.$2.$1"));
+const botWert = id => ALLE.find(w => w.id === id) || ALLE.find(w => w.symbol === id) || null;
+
+// ---- Laden: alle Dateien nebeneinander, jede darf fehlen
+function botLaden(){
+  if (BOT.d) return Promise.resolve(BOT.d);
+  if (!BOT.laedt) { const t0 = performance.now();
+    BOT.laedt = Promise.all(Object.values(BOT_DATEIEN).map(holeJson)).then(a => { const d = {}; Object.keys(BOT_DATEIEN).forEach((k, i) => { d[k] = a[i] && typeof a[i] === "object" ? a[i] : null; });
+      BOT.d = d; BOT.uni = null; BOT.ladeMs = Math.round(performance.now() - t0); BOT.laedt = null; botPunkt(); botPilleNach(); return d; }); }
+  return BOT.laedt;
+}
+// Nur die kleine Signal-Datei vorab holen, wenn die Seite fertig und der Browser gerade frei ist: für den Punkt am Reiter und die Pille in der Wert-Ansicht.
+function botVorladen(){
+  const los = () => { if (BOT.d || BOT.laedt || BOT.sig) return; holeJson(BOT_DATEIEN.signale).then(s => { if (BOT.d || !s || typeof s !== "object") return; BOT.sig = s; BOT.uni = null; botPunkt(); botPilleNach(); }); };
+  if ("requestIdleCallback" in window) requestIdleCallback(los, {timeout:8000}); else setTimeout(los, 3000);
+}
+// Für die Pille „Im Bot-Depot (+x %)“: die kleine Depot-Datei einmal im Leerlauf nachholen, wenn sie noch fehlt
+function botDepotNachladen(){
+  if (BOT.d || BOT.dep || BOT.depLaedt) return; BOT.depLaedt = true;
+  const los = () => holeJson(BOT_DATEIEN.depot).then(d => { if (d && typeof d === "object" && !BOT.d) { BOT.dep = d; botPilleNach(); } });
+  if ("requestIdleCallback" in window) requestIdleCallback(los, {timeout:4000}); else setTimeout(los, 800);
+}
+// Punkt am Reiter „Bot“: Schalter an = grün, aus = rot, Daten fehlen = grau
+function botPunkt(){
+  const p = $("#k-bot-punkt"); if (!p) return;
+  const s = BL.stand();
+  p.classList.toggle("an", !!s && s.schalter === true); p.classList.toggle("aus", !!s && s.schalter === false);
+  $("#k-bot").title = "Bot: drei feste Regeln als Papier-Depot" + (s && s.schalter != null ? `. Der Punkt zeigt den Schalter der Regeln „Hebel mit Schalter“ und „Schutz-Depot“: ${s.schalter ? "an" : "aus"}${s.seit ? " seit " + botTag(s.seit) : ""} (Stand ${botTag(s.tag)}). „Stärkste 5“ hat keinen Schalter.` : ". Punkt grau: Die Daten des Bots sind noch nicht geladen.");
+}
+
+// ---- Lese-Schicht: die einzige Stelle, die die Feldnamen der Dateien kennt. Jede Funktion gibt null (oder eine leere Liste) zurück, wenn etwas fehlt.
+const BL = {
+  sig(){ return BOT.d?.signale || BOT.sig || null; },
+  stand(){ const s = this.sig(), d = BOT.d?.depot; if (!s && !d) return null; const m = s?.regeln?.hebel?.marktlage || s?.regeln?.schutz?.marktlage, heute = typeof s?.schalter?.an === "boolean" ? s.schalter.an : null;
+    return {tag:s?.stand || d?.stand || null, schalter:typeof m?.wirksam_an === "boolean" ? m.wirksam_an : heute, heute, seit:m?.wirksam_seit || null}; },
+  probe(){ return !!(this.sig()?.probe || BOT.d?.depot?.probe); },
+  start(){ return BOT.d?.depot?.start || null; },
+  startgeld(){ return BOT.d?.depot?.startkapital ?? BOT.d?.rueck?.startkapital ?? null; },
+  pflicht(){ return this.sig()?.hinweis || BOT.d?.depot?.hinweis || null; },
+  waehrung(){ return BOT.d?.depot?.waehrung_hinweis || null; },
+  /* Ein Satz für Laien statt des knappen Urteils: aus den Kennzahlen der Rückrechnung und dem Urteil-Feld abgeleitet */
+  urteilSatz(k){
+    const A = BOT.d?.rueck, R = A?.regeln?.[k], K = R?.kennzahlen, Q = A?.vergleich?.qqq?.kennzahlen; if (!R || !K || !Q || K.rendite_pa == null || Q.rendite_pa == null) return R?.urteil ? R.urteil + "." : "";
+    const zahlen = `(${fmt(K.rendite_pa, 1)} % gegen ${fmt(Q.rendite_pa, 1)} % pro Jahr)`, gegen = (R.einschraenkungen || []).some(e => /gegenprüfung/i.test(e.quelle || "")), u = R.urteil || "";
+    if (K.rendite_pa > Q.rendite_pa) return `In der Rückrechnung besser als der Nasdaq-100 ${zahlen}${/nicht belastbar/i.test(u) ? ` – ${gegen ? "eine unabhängige Prüfung" : "die Prüfung"} hält den Vorsprung aber für nicht belastbar` : ""}.`;
+    return `In der Rückrechnung schwächer als der Nasdaq-100 ${zahlen}${/verfehlt/i.test(u) ? " – die vorab gesetzten Ziele wurden verfehlt" : ""}${K.max_rueckgang != null && Q.max_rueckgang != null && K.max_rueckgang > Q.max_rueckgang ? `; dafür war der größte Rückgang kleiner (${fmt(K.max_rueckgang, 1)} % gegen ${fmt(Q.max_rueckgang, 1)} %)` : ""}.`;
+  },
+  ausfuehrung(){ return this.sig()?.ausfuehrung || BOT.d?.rueck?.ausfuehrung || null; },
+  name(k){ const u = (this.universum() || []).find(x => x.id === k); return u ? u.name : (botWert(k) ? kurzname(botWert(k)) : k); },
+  depot(k){
+    const D = BOT.d?.depot?.regeln?.[k], S = this.sig()?.regeln?.[k]; if (!D) return null;
+    const U = this.universum() || [], T = D.abgeschlossene_trades || [], E = S?.entscheidung;
+    const pruef = E && E.naechste ? `nächste Prüfung voraussichtlich am ${botTag(E.naechste)}${E.naechste_geschaetzt ? " (nach Kalender, ohne Feiertage)" : ""}` : "";
+    const naechste = !E ? null : E.start_uebernahme ? `Start: zur nächsten Eröffnung wird der Stand vom ${botTag(E.uebernahme_vom)} übernommen${E.uebernahme_vorlaeufig ? " (vorläufig, solange kein späterer Handelstag vorliegt)" : ""}${pruef ? "; " + pruef : ""}`
+      : E.heute ? `Entscheidung am Stichtag${E.anlass ? " (" + E.anlass + ")" : ""}${pruef ? "; " + pruef : ""}` : pruef || null;
+    const tage = {}; (D.journal || []).forEach(j => { if (j.art === "Kauf" || j.art === "Verkauf") { const s = j.tag + "|" + j.art; tage[s] = (tage[s] || 0) + 1; } });
+    return {wert:D.wert, bar:D.cash, startgeld:this.startgeld(), prozent:D.rendite_seit_start_prozent, ndx:D.qqq_seit_start_prozent, spx:D.spy_seit_start_prozent, rueckgang:D.groesster_rueckgang_prozent, quote:D.aktienquote_prozent,
+      treffer:D.trefferquote_prozent, pf:D.profit_faktor, trades:T.length, gewinner:T.filter(t => t.ergebnis_betrag > 0).length, kosten:D.kosten_gesamt, auftraegeGesamt:D.auftraege_gesamt,
+      positionen:(D.positionen || []).map(p => ({id:p.kuerzel, kuerzel:p.kuerzel, name:p.name, einstiegTag:p.einstieg_tag, einstiegKurs:p.einstieg_kurs, kurs:p.kurs, wert:p.wert, prozent:p.gewinn_prozent, ergebnis:p.gewinn_betrag, tage:p.haltedauer_tage, anteil:p.anteil_prozent, kursTag:p.kurs_datum || null, kursnaht:!!p.gesperrt_kursnaht,
+        warum:U.find(u => u.id === p.kuerzel)?.warum || S?.marktlage?.text || ""})),
+      abgeschlossen:T.map(t => ({kuerzel:t.kuerzel, name:t.name, kaufTag:t.kauf_tag, verkaufTag:t.verkauf_tag, prozent:t.ergebnis_prozent, ergebnis:t.ergebnis_betrag, tage:t.haltedauer_tage, grund:t.grund})),
+      auftraege:(S?.geplante_auftraege || []).map(a => ({art:a.art, id:a.kuerzel, kuerzel:a.kuerzel, name:a.name, ist:a.ist_anteil, ziel:a.ziel_anteil, betrag:a.betrag, grund:a.grund})),
+      naechste, heute:!!E?.heute, ausfuehrungAm:E?.ausfuehrung_am || null, ausfuehrungGeschaetzt:!!E?.ausfuehrung_geschaetzt, marktlage:S?.marktlage?.text || null, klumpen:D.klumpen_warnung?.text || S?.klumpen_warnung?.text || null, klumpenPlan:S?.klumpen_warnung_nach_plan?.text || null,
+      verlauf:D.verlauf ? {t:D.verlauf.t, v:D.verlauf.depot, ndx:D.verlauf.qqq, spx:D.verlauf.spy} : null,
+      marken:Object.entries(tage).map(([s, n]) => ({t:s.split("|")[0], art:s.split("|")[1], text:n > 1 ? String(n) : ""})),
+      journal:(D.journal || []).map(j => BL.journalZeile(j))};
+  },
+  /* Eine Journal-Zeile „seit Start“: Spalten aus den Feldern der Datei. Fehlt ein Feld (ältere Datei), wird der Text im festen Muster zerlegt;
+     passt auch das nicht, bleibt der Text unverändert über die volle Breite stehen. */
+  journalZeile(j){
+    const z = t => +t.replace(/\./g, "").replace(",", ".");
+    if (j.art === "Kauf" || j.art === "Verkauf") {
+      if (j.kuerzel && j.kurs != null && j.betrag != null) return {tag:j.tag, art:j.art, kuerzel:j.kuerzel, name:j.name || "", stueck:j.stueck ?? null, kurs:j.kurs, betrag:j.betrag, kosten:j.kosten ?? null, grund:j.grund || ""};
+      const m = /^(Kauf|Verkauf) ([\d.,]+) Stück (\S+) zu ([\d.,]+) = ([\d.,]+) \(Kosten ([\d.,]+)\) – (.+?)\.?$/.exec(j.text || "");
+      if (m && m[1] === j.art) return {tag:j.tag, art:j.art, kuerzel:m[3], stueck:z(m[2]), kurs:z(m[4]), betrag:z(m[5]), kosten:z(m[6]), grund:m[7]};
+    }
+    if (Array.isArray(j.ziel) && j.entscheidung_vom) { const ziel = j.ziel.length ? "Ziel " + j.ziel.map(x => `${x.name || x.kuerzel} ${fmt(x.anteil_prozent, 0)} %`).join(", ") : "Ziel: alles Cash";
+      return {tag:j.tag, art:j.art, breit:true, grund:`${j.uebernahme ? "Übernahme des Stands" : "Entscheidung"} vom ${botTag(j.entscheidung_vom)}: ${ziel}.${j.schalter_an != null ? ` Schalter ${j.schalter_an ? "an" : "aus"}.` : ""}`}; }
+    if (j.art === "Start" && j.betrag != null) return {tag:j.tag, art:j.art, breit:true, grund:`Start mit ${botGeld(j.betrag)} Modellgeld in Cash.`};
+    return {tag:j.tag, art:j.art, grund:j.text || "", breit:true};
+  },
+  abweichungen(){ return BOT.d?.depot?.abweichungen || []; },
+  universum(){
+    if (BOT.uni) return BOT.uni; const R = this.sig()?.radar; if (!Array.isArray(R)) return null;
+    const plan = this.sig()?.regeln?.staerkste5?.geplante_auftraege || [], verkauf = new Set(plan.filter(a => a.art === "Verkauf" && a.ziel_anteil === 0).map(a => a.kuerzel));
+    const art = {ETF:"etf", Aktie:"aktie", Krypto:"krypto"}, status = {"im Depot":"depot", Kandidat:"kandidat", beobachten:"beobachten", gesperrt:"gesperrt"};
+    return BOT.uni = R.map(p => { const w = botWert(p.kuerzel), st = status[p.status] || "beobachten";
+      return {id:p.kuerzel, kuerzel:p.kuerzel, name:p.name, art:art[p.art] || "aktie", ampel:p.ampel ?? (w && w.score != null ? w.score : null), trend:p.momentum, rang:p.rang, status:st === "depot" && verkauf.has(p.kuerzel) ? "verkauf" : st, warum:(a => a && a.grund ? `${a.art} geplant: ${a.grund}` : p.warum || p.grund || "")(plan.find(a => a.kuerzel === p.kuerzel)), kurs:p.kurs ?? null, kursTag:p.kurs_datum || null, wertId:w ? w.id : null}; });
+  },
+  schwelle(){ const p = (this.universum() || []).find(x => x.rang === 5); return p ? p.trend : null; },
+  radarText(){ return this.sig()?.radar_erklaerung || null; },
+  schalter(k){
+    const s = this.sig()?.schalter; if (!s) return null;
+    const teil = (x, name, kuerzel) => x ? {name, kuerzel, kurs:x.kurs, linie:x.linie_40_wochen, abstand:x.abstand_prozent, an:x.abstand_prozent > 0} : null, R = BOT.d?.rueck;
+    const m = this.sig()?.regeln?.[k]?.marktlage, W = this.sig()?.wochenreihen, reihe = x => x && Array.isArray(x.t) && x.t.length > 2 ? {t:x.t, k:x.kurs, l:x.linie_40_wochen, mitten:!!x.letzter_punkt_mitten_in_der_woche} : null;
+    const teile = [teil(s.qqq, "Nasdaq-100", "QQQ"), teil(s.spy, "S&P 500", "SPY")]; if (teile[0]) teile[0].reihe = reihe(W?.qqq); if (teile[1]) teile[1].reihe = reihe(W?.spy);
+    return {an:s.an, regel:s.regel, teile:teile.filter(Boolean), text:m?.text || null, wirksam:typeof m?.wirksam_an === "boolean" ? {an:m.wirksam_an, seit:m.wirksam_seit || null, letzter:m.letzter_entscheidungstag || null} : null, naechste:this.sig()?.regeln?.[k]?.entscheidung?.naechste || null,
+      phasen:R?.regeln?.[k]?.investiert_phasen || null, von:R?.zeitraum?.von || null, bis:R?.zeitraum?.bis || null};
+  },
+  kette(k){
+    const s = this.sig(); if (!s) return null;
+    if (k === "staerkste5") { const f = s.fluss; if (!f) return null;
+      return [{zahl:f.universum, name:"Werte im Universum"}, {zahl:f.mit_kursgeschichte, name:"mit gut einem Jahr Kursen"}, {zahl:f.rang_berechnet, name:"bewertet (mit Rang)"}, {zahl:f.top5, name:"die besten 5"}, {zahl:f.im_depot, name:"im Depot"}]; }
+    const sch = s.schalter, d = this.depot(k); if (!sch) return null;
+    const ja = x => x ? `${x.abstand_prozent > 0 ? "ja" : "nein"} (${vz(x.abstand_prozent, 1, " %")})` : "–";
+    const m = s.regeln?.[k]?.marktlage, wirk = typeof m?.wirksam_an === "boolean";
+    return [{zahl:ja(sch.qqq), name:"heute: Nasdaq-100 über seiner 40-Wochen-Linie?"}, {zahl:ja(sch.spy), name:"heute: S&P 500 über seiner 40-Wochen-Linie?"},
+      {zahl:wirk ? (m.wirksam_an ? "an" : "aus") : (sch.an ? "an" : "aus"), name:wirk ? `Schalter am Monatsende${m.letzter_entscheidungstag ? " " + botTag(m.letzter_entscheidungstag) : ""} – der gilt` : "Schalter (beide müssen darüber stehen)"},
+      {zahl:d ? (d.positionen.length ? d.positionen.map(p => p.kuerzel).join(" + ") : "Cash") : "–", name:"im Depot"}];
+  },
+  rueck(k){
+    const A = BOT.d?.rueck, R = A?.regeln?.[k], st = R?.stuetzpunkte; if (!R || !st || !Array.isArray(st.t)) return null;
+    if (R._sicht) return R._sicht;
+    const K = R.kennzahlen || {}, Q = A.vergleich?.qqq?.kennzahlen || {}, S = A.vergleich?.spy?.kennzahlen || {}, p = (x, n = 1) => x == null ? "–" : fmt(x, n, " %"), z = (x, n = 2) => x == null ? "–" : fmt(x, n);
+    const gew = K.trefferquote != null && K.abgeschlossene_trades ? Math.round(K.trefferquote / 100 * K.abgeschlossene_trades) : null;
+    const kenn = [{name:"Rendite pro Jahr", einfach:true, regel:p(K.rendite_pa), ndx:p(Q.rendite_pa), spx:p(S.rendite_pa)}, {name:"Größter Rückgang", einfach:true, regel:p(K.max_rueckgang), ndx:p(Q.max_rueckgang), spx:p(S.max_rueckgang)},
+      {name:`Aus ${botGeld(A.startkapital)} wurden`, einfach:true, regel:botGeld(K.endwert), ndx:botGeld(Q.endwert), spx:botGeld(S.endwert)},
+      {name:"Rendite je Schwankung (Sharpe)", regel:z(K.sharpe), ndx:z(Q.sharpe), spx:z(S.sharpe)}, {name:"Rendite je Verlust-Schwankung (Sortino)", regel:z(K.sortino), ndx:z(Q.sortino), spx:z(S.sortino)},
+      {name:"Aktienquote im Schnitt", regel:p(K.aktienquote_mittel, 0), ndx:"100 %", spx:"100 %"}, {name:"Aufträge", regel:K.auftraege == null ? "–" : String(K.auftraege), ndx:"1", spx:"1"},
+      {name:"Kosten in Prozent des Startgelds", regel:p(K.kosten_prozent_start), ndx:"–", spx:"–"}];
+    const jahre = Object.keys(R.monatsrenditen || {}).sort();
+    return R._sicht = {von:A.zeitraum?.von || st.t[0], bis:A.zeitraum?.bis || st.t[st.t.length - 1], jahre:`${String(st.t[1] || st.t[0]).slice(0, 4)}–${String(st.t[st.t.length - 1]).slice(0, 4)}`, t:st.t, v:st.depot, ndx:st.qqq, spx:st.spy, aus:(st.cash_quote || []).map(c => c >= 99.5), cash:st.cash_quote, urteil:R.urteil || null, kurz:R.kurz || null,
+      stand:i => ({pos:(st.positionen?.[i] || []).map(([kz, a]) => `${BL.name(kz)} ${fmt(a, 0)} %`), schalter:k === "staerkste5" ? null : (st.positionen?.[i] || []).length > 0, cash:st.cash_quote?.[i]}),
+      rueckgang:K.max_rueckgang, kenn, treffer:K.trefferquote == null ? null : {gewinner:gew, von:K.abgeschlossene_trades, prozent:K.trefferquote, pf:K.profit_faktor, hinweis:K.trades_hinweis || "", offen:K.offene_positionen_am_ende},
+      monate:jahre.map(j => ({jahr:j, m:R.monatsrenditen[j], summe:R.jahre?.[j] ?? null})), renditen:(R.renditen_takt || []).filter(x => x != null).map(x => x / 100), jeJahr:R.takt === "woche" ? 52 : 12, takt:R.takt,
+      journal:(R.auftraege || []).map(a => ({tag:a.t, art:a.art, kuerzel:a.kuerzel, kurs:a.kurs, betrag:a.betrag, grund:a.grund})), einschraenkungen:R.einschraenkungen || [], hinweis:A.hinweis || null};
+  },
+  makro(){
+    const M = BOT.d?.makro; if (!M) return null;
+    const wichtig = ["UNRATE", "ICSA", "T10Y2Y", "VIX"], zahl = (v, e) => v == null ? "–" : e === "Anträge" || e === "Tausend" ? Math.round(v).toLocaleString("de-DE") + (e === "Tausend" ? " Tsd." : "") : fmt(v, 2) + (e === "%" ? " %" : "");
+    const K = (M.reihen || []).map(r => ({name:r.name, wert:r.fehler ? "–" : zahl(r.wert, r.einheit), einheit:r.einheit, trend:r.veraenderung_kurz == null ? null : Math.sign(r.veraenderung_kurz),
+      trendText:r.veraenderung_kurz == null ? "" : `${(r.veraenderung_kurz > 0 ? "+" : "") + zahl(r.veraenderung_kurz, r.einheit === "%" ? "Punkte" : r.einheit)} ${r.veraenderung_kurz_bezug || ""}`, reihe:r.historie?.v || null,
+      text:[r.quelle, r.datum ? "Stand " + botTag(r.datum) : "", r.fehler || ""].filter(Boolean).join(" · "), wichtig:wichtig.includes(r.schluessel), sahm:r.sahm || null}));
+    return {stand:M.lagen_stand || null, kennzahlen:K, satz:M.urteil || null, lesehilfe:M.lesehilfe || [], luecke:M.lagen_luecke || null, hinweis:M.lagen_hinweis || null, markt:M.markt || null,
+      lagen:(M.lagen || []).map(l => ({name:l.name, text:l.erklaerung, gilt:l.gilt_heute, phasen:l.phasen, monate:l.monate, ergebnis:l.rendite12_lage, normal:l.rendite12_alle, unterschied:l.unterschied, spanne:l.spanne_90, verlaesslich:l.verlaesslich, seit:l.seit})),
+      pruefung:M.pruefung || null};
+  },
+  pille(id){
+    const U = this.universum(); if (!U) return null; const p = U.find(x => x.wertId === id || x.id === id); if (!p) return null;
+    if (p.status === "depot" || p.status === "verkauf") { const dep = BOT.d?.depot || BOT.dep; if (!dep) botDepotNachladen(); const pos = dep?.regeln?.staerkste5?.positionen?.find(x => x.kuerzel === p.id); return "Im Bot-Depot" + (pos && pos.gewinn_prozent != null ? ` (${vz(pos.gewinn_prozent, 1, " %")})` : ""); }
+    return p.rang != null ? "Bot: Rang " + p.rang : null;
+  },
+};
+
+// ---- Seite
+function zeigeBot(opt = {}){
+  if (opt.regel && BOT_REGELN.some(r => r[0] === opt.regel)) { BOT.regel = opt.regel; sichere("bot_regel", BOT.regel); }
+  if (opt.hervor) { const u = (BL.universum() || []).find(x => x.wertId === opt.hervor || x.id === opt.hervor); BOT.hervor = u ? u.id : opt.hervor; BOT.akte = BOT.hervor; BOT.regel = "staerkste5"; BOT.filter = "alle"; }
+  const oben = opt.ohneScroll ? $("#haupt").scrollTop : 0;
+  botAnhalten();
+  seiteAnfang("bot"); hashSetzen("seite=bot");
+  $("#haupt").dataset.modus = MODUS;
+  $("#haupt").innerHTML = `<div class="bot" id="bot">
+    <div class="bot-leiste" id="bot-leiste">
+      <div class="segment bot-regeln" role="group" aria-label="Regel">${BOT_REGELN.map(([k, n, t]) => `<button type="button" data-bot-regel="${k}" aria-pressed="${k === BOT.regel}">${n}<small>${t}</small></button>`).join("")}</div>
+      <div class="segment" role="group" aria-label="Ansicht" data-e="modus"><button type="button" data-bot-modus="einfach" aria-pressed="${MODUS === "einfach"}">Einfach</button><button type="button" data-bot-modus="profi" aria-pressed="${MODUS === "profi"}">Profi</button></div>
+      <span class="plakette" id="bot-stand" data-e="bot_schalter" tabindex="0"><i class="fehlt"></i><span>lädt …</span></span>
+    </div>
+    <p class="bot-zeile" id="bot-zeile">Papier-Depot · kein echtes Geld · keine Empfehlung</p>
+    <div class="bot-kacheln" id="bot-kacheln">${[1, 2, 3, 4, 5].map(() => `<div class="karte bot-kachel"><div class="lade" style="height:13px;width:60%"></div><div class="lade" style="height:24px;margin-top:8px"></div></div>`).join("")}</div>
+    <section class="karte bot-karte" id="bot-radar-karte"><div class="lade" style="height:520px;border-radius:0"></div></section>
+    <section class="karte bot-karte" id="bot-verlauf-karte"><div class="lade" style="height:380px;border-radius:0"></div></section>
+    <section class="karte bot-karte" id="bot-kette-karte"><div class="lade" style="height:80px;border-radius:0"></div></section>
+    <section class="karte bot-karte" id="bot-faecher-karte"><div class="lade" style="height:320px;border-radius:0"></div></section>
+    <section class="karte bot-karte" id="bot-unten"><div class="lade" style="height:200px;border-radius:0"></div></section>
+    <p class="fussnote" id="bot-fuss">Der Bot ist ein Rechen-Modell mit gedachtem Geld. Er handelt nicht und rät zu nichts. Keine Anlageberatung.</p>
+  </div>`;
+  $("#bot-leiste").onclick = ev => {
+    const r = ev.target.closest("[data-bot-regel]"), m = ev.target.closest("[data-bot-modus]");
+    if (r && r.dataset.botRegel !== BOT.regel) { BOT.regel = r.dataset.botRegel; sichere("bot_regel", BOT.regel); BOT.akte = null; BOT.journalN = 40;
+      $$("#bot-leiste [data-bot-regel]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.botRegel === BOT.regel))); botFuellen(); }
+    if (m && m.dataset.botModus !== MODUS) { MODUS = m.dataset.botModus; sichere("modus", MODUS); $("#haupt").dataset.modus = MODUS;
+      $$("#bot-leiste [data-bot-modus]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.botModus === MODUS))); botFuellen(); }
+  };
+  const fertig = () => { if (SEITE !== "bot" || AKTIV || !$("#bot")) return; const t0 = performance.now(); botFuellen(); BOT.fuellMs = Math.round(performance.now() - t0); if (oben) $("#haupt").scrollTop = oben;
+    if (BOT.hervor) { $("#bot-radar-karte").scrollIntoView({block:"start"}); BOT.hervor = null; } };
+  if (BOT.d) fertig(); else botLaden().then(fertig);
+}
+function botAnhalten(){
+  if (BOT_RADAR) { cancelAnimationFrame(BOT_RADAR.raf); BOT_RADAR.weg?.(); BOT_RADAR = null; }
+  if (BOT_ZR) { clearInterval(BOT_ZR.takt); BOT_ZR = null; }
+  if (BOT_CHART) { try { BOT_CHART.remove(); } catch(e) {} charts = charts.filter(c => c !== BOT_CHART); BOT_CHART = null; }
+  BOT_FAECHER_LAUF++;
+}
+// Alles neu füllen (nach dem Laden, nach Regel- oder Ansichtswechsel); das Gerüst bleibt stehen, damit nichts springt
+function botFuellen(){
+  if (!$("#bot")) return;
+  botAnhalten();
+  const s = BL.stand(), start = BL.start(), da = !!(BOT.d && (BOT.d.signale || BOT.d.depot || BOT.d.rueck)), teile = ["bot-verlauf-karte", "bot-kette-karte", "bot-faecher-karte", "bot-unten"];
+  const mitSchalter = BOT.regel !== "staerkste5";
+  $("#bot-stand").innerHTML = !s ? `<i class="fehlt"></i><span>Daten fehlen</span>` : mitSchalter ? `<i class="${s.schalter === false ? "aus" : s.schalter === true ? "" : "fehlt"}"></i><span>Stand ${botTag(s.tag)} · Schalter: ${s.schalter == null ? "–" : s.schalter ? "an" : "aus"}</span>` : `<span>Stand ${botTag(s.tag)}</span>`;
+  $("#bot-stand").title = !mitSchalter ? "Schlusskurse dieses Tages. Die Regel „Stärkste 5“ hat keinen Schalter." : s && s.schalter != null ? `Für die Depots gilt der Schalter vom letzten Monatsende: ${s.schalter ? "an" : "aus"}${s.seit ? " seit " + botTag(s.seit) : ""}.${s.heute != null && s.heute !== s.schalter ? ` Stand heute: ${s.heute ? "an" : "aus"} – das zählt erst am nächsten Monatsende.` : ""}` : "";
+  $("#bot-zeile").innerHTML = `Papier-Depot${start ? ` seit <b>${botTag(start)}</b>` : ""} · kein echtes Geld · keine Empfehlung${BL.probe() ? `<span class="bot-probe" title="Probe-Daten mit früherem Startdatum – nur zum Testen, nicht der echte Stand">Probe-Daten, nicht der echte Stand</span>` : ""}`;
+  $("#bot-fuss").innerHTML = `${BL.pflicht() ? esc(BL.pflicht()) + " " : "Der Bot ist ein Rechen-Modell mit gedachtem Geld. Er handelt nicht und rät zu nichts. "}Modellgeld in US-Dollar, ohne Wechselkurs. Keine Anlageberatung.`;
+  if (!da) {
+    $("#bot-kacheln").innerHTML = "";
+    $("#bot-radar-karte").innerHTML = `<p class="bot-leer"><b>Die Daten des Bots sind noch nicht da.</b> Sie erscheinen nach dem nächsten Daten-Lauf. Bis dahin gibt es hier nichts zu zeigen – der Rest des Tools ist davon nicht betroffen.</p>`;
+    teile.forEach(id => { $("#" + id).hidden = true; });
+    return;
+  }
+  teile.forEach(id => { $("#" + id).hidden = false; });
+  botKacheln(); botBuehne(); botVerlauf(); botKette(); botFaecher(); botUnten();
+}
+ERKLAERUNG.bot_papier = {titel:"Papier-Depot", text:"Ein gedachtes Depot mit Modellgeld. Es wird nichts gekauft oder verkauft – die Regel wird nur Tag für Tag mit den echten Kursen nachgerechnet und unveränderlich mitgeschrieben. Die Beträge sind Modellgeld in US-Dollar; ein Wechselkurs wird nicht gerechnet."};
+ERKLAERUNG.bot_schalter = {titel:"Schalter", text:"Der Schalter steht auf „an“, wenn Nasdaq-100 und S&P 500 beide über ihrer 40-Wochen-Linie schließen (Durchschnittskurs der letzten 40 Wochen). Steht einer darunter, ist er „aus“ – dann halten die beiden Schalter-Regeln Cash. Entschieden wird nur am Monatsende: Für die Depots gilt der Schalter vom letzten Monatsschluss, auch wenn er heute anders stünde. Die Regel „Stärkste 5“ nutzt den Schalter nicht."};
+ERKLAERUNG.bot_trend = {titel:"Trendstärke", text:"So misst die Regel „Stärkste 5“: Kursgewinn der letzten zwölf Monate ohne den jüngsten Monat, geteilt durch die Schwankung im selben Zeitraum. Ein ruhiger, stetiger Anstieg zählt mehr als ein wilder. Die Ampel des Tools geht in die Regel nicht ein."};
+ERKLAERUNG.bot_rueck = {titel:"Rückrechnung", text:"So wäre die Regel mit den Kursen der Vergangenheit gelaufen. Das ist Anschauung, kein Beweis: Keine der drei Regeln ist als verlässlich besser als „kaufen und halten“ belegt."};
+// ---- 2 Fünf Kacheln
+function botKacheln(){
+  const el = $("#bot-kacheln"), d = BL.depot(BOT.regel), r = BL.rueck(BOT.regel);
+  if (!d) { el.innerHTML = `<div class="karte bot-kachel" style="grid-column:1/-1"><div class="k-w klein-w">Für diese Regel gibt es noch keinen Depot-Stand.</div></div>`; return; }
+  const jung = !(d.verlauf && d.verlauf.t.length > 1);
+  const abstand = (v, name) => v == null || d.prozent == null ? "" : `<span title="${name} seit Start: ${vz(v, 1, " %")}">${name}</span><b class="${d.prozent - v > 0.05 ? "pos" : d.prozent - v < -0.05 ? "neg" : ""}">${vz(d.prozent - v, 1)}</b>`;
+  const rg = d.rueckgang, rr = r?.rueckgang, mx = Math.max(Math.abs(rg || 0), Math.abs(rr || 0), 1);
+  el.innerHTML = `
+    <div class="karte bot-kachel" data-e="bot_papier" tabindex="0"><div class="k-l">Depot-Wert</div><div class="k-w">${botGeld(d.wert)}</div>
+      <div class="k-u">${jung ? "Start mit " + botGeld(d.startgeld) + " Modellgeld" : `<b class="${d.prozent > 0 ? "pos" : d.prozent < 0 ? "neg" : ""}">${vz(d.prozent, 1, " %")}</b> seit Start mit ${botGeld(d.startgeld)}`}</div></div>
+    <div class="karte bot-kachel"><div class="k-l">Abstand seit Start</div>
+      ${jung || (d.ndx == null && d.spx == null) ? `<div class="k-w leer-w">–</div><div class="k-u">Noch kein Vergleich: ab dem ersten Handelstag gegen Nasdaq-100 und S&amp;P 500, Kaufen und Halten.</div>`
+        : `<div class="bot-abst">${abstand(d.ndx, "Nasdaq-100")}${abstand(d.spx, "S&amp;P 500")}</div><div class="k-u">Prozentpunkte gegen Kaufen und Halten</div>`}</div>
+    <div class="karte bot-kachel"><div class="k-l">Trefferquote</div>
+      ${d.trades ? `<div class="k-w">${d.gewinner} von ${d.trades}</div><div class="k-u">abgeschlossene Trades im Plus${d.pf != null ? ` · Gewinn zu Verlust <b>${fmt(d.pf, 2)} : 1</b>` : ""}${d.trades < 20 ? " · wenige Fälle" : ""}</div>`
+        : `<div class="k-w leer-w">–</div><div class="k-u">Noch keine abgeschlossenen Trades. Die Quote erscheint nach dem ersten vollständigen Verkauf.</div>`}</div>
+    <div class="karte bot-kachel"><div class="k-l">Größter Rückgang</div>
+      <div class="bot-b2"><span>seit Start</span><div class="balken"><i style="width:${rg == null ? 0 : Math.abs(rg) / mx * 100}%"></i></div><b>${rg == null ? "–" : fmt(rg, 1, " %")}</b>
+        <span>Rückrechnung</span><div class="balken"><i class="grau" style="width:${rr == null ? 0 : Math.abs(rr) / mx * 100}%"></i></div><b>${rr == null ? "–" : fmt(rr, 1, " %")}</b></div>
+      <div class="k-u">vom jeweiligen Hoch bis zum Tief danach</div></div>
+    <div class="karte bot-kachel"><div class="k-l">Aktienquote</div><div class="k-w">${d.quote == null ? "–" : fmt(d.quote, 0, " %")}</div>
+      <div class="bot-quote" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, d.quote || 0))}%"></i></div>
+      <div class="k-u">Cash: <b>${botGeld(d.bar)}</b>${d.quote == null ? "" : ` (${fmt(100 - d.quote, 0, " %")})`}</div>${d.auftraege.length ? `<div class="k-u"${BL.ausfuehrung() ? ` title="${esc(BL.ausfuehrung())}"` : ""}><b>${d.auftraege.length} ${d.auftraege.length === 1 ? "Auftrag" : "Aufträge"} geplant</b>${d.ausfuehrungAm ? ` – Ausführung zur Börsen-Eröffnung, ${d.ausfuehrungGeschaetzt ? "voraussichtlich " : ""}am ${botTag(d.ausfuehrungAm)}` : BL.ausfuehrung() ? " – Ausführung zur nächsten Börsen-Eröffnung" : ""}</div>` : ""}</div>`;
+}
+
+// ---- 3 Bühne: Markt-Radar (Stärkste 5) oder Schalter-Anzeige (die beiden Schalter-Regeln) – gleich hoch
+function botBuehne(){
+  const k = $("#bot-radar-karte");
+  if (BOT.regel !== "staerkste5") { botSchalterAnzeige(k); return; }
+  const U = BL.universum();
+  if (!U || !U.length) { k.innerHTML = `<div class="bot-kopf"><h2>Markt-Radar</h2></div><p class="bot-leer">Die Liste der bewerteten Werte fehlt noch.</p>`; return; }
+  const arten = [["alle", "Alle"], ["etf", "ETFs"], ["aktie", "Nasdaq-100"], ["krypto", "Krypto"]].filter(([a]) => a === "alle" || U.some(p => p.art === a));
+  const wichtig = U.filter(p => p.status === "depot" || p.status === "kandidat" || p.status === "verkauf").sort((a, b) => (a.rang ?? 1e9) - (b.rang ?? 1e9));
+  k.innerHTML = `<div class="bot-kopf"><h2>Markt-Radar<small>Jeder Punkt ist ein Wert. Die Regel kauft die 5 mit dem stärksten Trend – egal, wie die Ampel steht.</small></h2>
+      <div class="segment" role="group" aria-label="Werte filtern">${arten.map(([a, t]) => `<button type="button" data-bot-filter="${a}" aria-pressed="${a === BOT.filter}">${t}</button>`).join("")}</div></div>
+    <div class="bot-buehne"><div class="bot-radar-feld" id="bot-radar-feld"><canvas id="bot-radar" role="img" aria-label="Markt-Radar: waagerecht die Ampel von teuer bis günstig, senkrecht die Trendstärke. Die Werte im Depot und die besten 5 stehen als Knöpfe unter dem Bild."></canvas></div>
+      <aside class="bot-akte" id="bot-akte" aria-live="polite"></aside></div>
+    <div class="bot-legende">${[["depot", "im Depot"], ["kandidat", "unter den besten 5 (Kauf-Kandidat)"], ["beobachten", "beobachten"], ["gesperrt", "gesperrt oder Verkauf geplant"]].map(([s, t]) => `<span style="--zf:${BOT_STATUS[s][1]}"><i></i>${t}</span>`).join("")}<span>Größe des Punkts = Rang in der Liste</span></div>
+    ${wichtig.length ? `<div class="bot-chips" id="bot-chips"><span>Im Depot und beste 5:</span>${wichtig.map(p => `<button type="button" data-bot-akte="${esc(p.id)}" style="--zf:${BOT_STATUS[p.status][1]}" aria-pressed="${p.id === BOT.akte}">${esc(p.name)}</button>`).join("")}</div>` : ""}`;
+  k.onclick = ev => {
+    const f = ev.target.closest("[data-bot-filter]"), a = ev.target.closest("[data-bot-akte]");
+    if (f) { BOT.filter = f.dataset.botFilter; $$("#bot-radar-karte [data-bot-filter]").forEach(b => b.setAttribute("aria-pressed", String(b === f))); BOT_RADAR?.ziele(); }
+    if (a) botAkteZeigen(a.dataset.botAkte);
+  };
+  botRadarStart($("#bot-radar-feld"), U, BL.schwelle());
+  botAkteZeigen(BOT.akte, true);
+}
+function botAkteZeigen(id, still){
+  const el = $("#bot-akte"); if (!el) return;
+  const U = BL.universum() || [], p = U.find(x => x.id === id);
+  BOT.akte = p ? id : null;
+  $$("#bot-chips [data-bot-akte]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.botAkte === BOT.akte)));
+  if (BOT_RADAR) { BOT_RADAR.wahl = BOT.akte; BOT_RADAR.zeichnen(); }
+  if (!p) { el.innerHTML = `<h3>Akte</h3><p>Einen Punkt antippen oder unten einen Namen wählen: Dann steht hier, auf welchem Rang der Wert liegt, wie stark sein Trend ist und was die Regel mit ihm vorhat.</p>
+    <p class="klein">Links im schmalen Streifen stehen Werte, für die das Tool noch keine Ampel hat.</p>`; return; }
+  const [st, sf] = BOT_STATUS[p.status] || BOT_STATUS.beobachten, artText = {etf:"ETF", aktie:"Nasdaq-100-Aktie", krypto:"Kryptowährung"}[p.art] || "";
+  el.innerHTML = `<h3>${esc(p.name)}<small>${esc(p.kuerzel || p.id)}${artText ? " · " + artText : ""}</small></h3>
+    <div><span class="bot-status" style="--zf:${sf}">${st}</span></div>
+    <div><div class="kv"><span>Rang</span><b>${p.rang == null ? "–" : p.rang + " von " + U.filter(x => x.rang != null).length}</b></div>
+      <div class="kv"><span data-e="bot_trend" tabindex="0">Trendstärke</span><b>${p.trend == null ? "–" : fmt(p.trend, 2)}</b></div>
+      <div class="kv"><span>Ampel des Tools</span><b>${p.ampel != null ? pille(p.ampel) : "ohne Ampel"}</b></div>
+      ${p.kurs != null ? `<div class="kv"><span>Schlusskurs${p.kursTag ? " vom " + botTag(p.kursTag) : ""}</span><b>${fmt(p.kurs, 2)} $</b></div>` : ""}</div>
+    ${p.warum ? `<p><b>Warum?</b> ${botT(p.warum)}</p>` : ""}
+    <div class="bot-akte-knoepfe">${p.wertId ? `<button type="button" class="knopf leise" data-bot-zum="${esc(p.wertId)}">Zum Wert</button>` : ""}${p.kurs != null ? `<button type="button" class="knopf leise" data-bot-test="${esc(p.id)}">Ins eigene Testdepot</button>` : ""}</div>`;
+  el.onclick = ev => { const z = ev.target.closest("[data-bot-zum]"), t = ev.target.closest("[data-bot-test]");
+    if (z) zeige(z.dataset.botZum); if (t) botTestKaufFrage(t.dataset.botTest); };
+  if (!still && getComputedStyle(el).borderLeftWidth === "0px") el.scrollIntoView({block:"nearest", behavior:botRuhig() ? "auto" : "smooth"});
+}
+// Radar auf Canvas: x = Ampel des Tools (teuer links, günstig rechts; ohne Ampel im Streifen ganz links), y = Trendstärke der Regel.
+// Die Punkte gleiten beim Filterwechsel an ihre neue Stelle; um die besten 5 liegt ein ruhig pulsierender Ring. Läuft nur, solange das Bild sichtbar ist.
+function botRadarStart(feld, U, schwelle){
+  const cv = feld.querySelector("canvas"), ctx = cv.getContext("2d");
+  const R = BOT_RADAR = {raf:0, wahl:BOT.akte, hover:null, sichtbar:true, zuletzt:0, bis:0, b:0, h:0};
+  const P = U.map(p => ({...p, x:null, y:null, zx:0, zy:0, a:0, za:1}));
+  const n = Math.max(2, P.filter(p => p.rang != null).length);
+  P.forEach((p, i) => { p.r = p.rang == null ? 3 : 3 + 6.5 * Math.pow(1 - (p.rang - 1) / (n - 1), 1.6); p.zufall = ((i * 2654435761) % 1000) / 1000; });
+  const ordnung = {beobachten:0, gesperrt:1, kandidat:2, verkauf:3, depot:3};
+  P.sort((a, b) => (ordnung[a.status] ?? 0) - (ordnung[b.status] ?? 0));
+  const rand = {l:30, r:14, o:14, u:38}, ohne = P.filter(p => p.ampel == null).length; let streifen = 64;
+  let F5 = null, yMin = 0, yMax = 1;
+  const X = a => rand.l + streifen + (R.b - rand.l - rand.r - streifen) * a / 100, Y = v => rand.o + (R.h - rand.o - rand.u) * (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin || 1));
+  R.ziele = () => {
+    const sicht = P.filter(p => BOT.filter === "alle" || p.art === BOT.filter), werte = sicht.map(p => p.trend).filter(v => v != null).sort((a, b) => a - b);
+    if (werte.length) { const lo = werte[Math.floor(werte.length * .02)], hi = werte[werte.length - 1], sp = (hi - lo) || 1; yMin = lo - sp * .06; yMax = hi + sp * .08; }
+    streifen = Math.round(Math.max(R.b < 420 ? 52 : 68, Math.min((R.b - rand.l - rand.r) * .2, 60 + ohne * 1.2)));
+    P.forEach(p => { const an = sicht.includes(p); p.za = an ? 1 : 0;
+      p.zx = p.ampel == null ? rand.l + 12 + (streifen - 30) * p.zufall : X(p.ampel); p.zy = p.trend == null ? R.h - rand.u - 7 : Y(p.trend);
+      if (p.x == null || botRuhig()) { p.x = p.zx; p.y = p.zy; p.a = p.za; } });
+    R.bis = performance.now() + 900; R.an();
+  };
+  const farben = () => { F5 = {text:botFarbe("--text"), text2:botFarbe("--text2"), muted:botFarbe("--muted"), line:botFarbe("--line2"), bg:botFarbe("--panel"), depot:botFarbe("--akzent"), kandidat:botFarbe("--cyan"), beobachten:botFarbe("--neutral"), gesperrt:botFarbe("--gelb"), verkauf:botFarbe("--gelb"),
+    a:[0, 1, 2, 3, 4].map(i => botFarbe("--a" + i)), schrift:getComputedStyle(document.body).fontFamily}; };
+  R.zeichnen = () => {
+    if (!cv.isConnected) return;
+    const t = performance.now(), b = R.b, h = R.h; if (!b || !h) return;
+    ctx.setTransform(devicePixelRatio || 1, 0, 0, devicePixelRatio || 1, 0, 0); ctx.clearRect(0, 0, b, h);
+    const u = h - rand.u, x0 = rand.l + streifen, belegt = [];
+    ctx.font = "11px " + F5.schrift; ctx.textBaseline = "middle";
+    /* Raster und Achsen */
+    ctx.strokeStyle = F5.line; ctx.lineWidth = 1; ctx.globalAlpha = .55;
+    [0, 15, 40, 60, 80, 100].forEach(a => { ctx.beginPath(); ctx.moveTo(Math.round(X(a)) + .5, rand.o); ctx.lineTo(Math.round(X(a)) + .5, u); ctx.stroke(); });
+    ctx.globalAlpha = .06; ctx.fillStyle = F5.text; ctx.fillRect(rand.l, rand.o, streifen - 6, u - rand.o);
+    ctx.globalAlpha = 1; ctx.strokeStyle = F5.muted; ctx.beginPath(); ctx.moveTo(Math.round(x0) + .5, rand.o); ctx.lineTo(Math.round(x0) + .5, u + 6); ctx.stroke(); ctx.strokeStyle = F5.line;
+    [[0, 15], [15, 40], [40, 60], [60, 80], [80, 100]].forEach(([v, bis], i) => { ctx.fillStyle = F5.a[i]; ctx.globalAlpha = .8; ctx.fillRect(X(v) + 1, u + 1, X(bis) - X(v) - 2, 4); });
+    ctx.globalAlpha = 1; ctx.fillStyle = F5.muted; ctx.textAlign = "center";
+    [0, 15, 40, 60, 80, 100].forEach(a => ctx.fillText(String(a), X(a), u + 15));
+    const gross = MODUS === "einfach" ? "600 13px " : "11px ";
+    ctx.fillStyle = F5.text2; ctx.textAlign = "left"; ctx.fillText("← teuer", x0 + 4, u + 28); ctx.textAlign = "right"; ctx.fillText("günstig →", b - rand.r, u + 28);
+    ctx.textAlign = "center"; ctx.fillText("ohne", rand.l + (streifen - 6) / 2, u + 14); ctx.fillText("Ampel", rand.l + (streifen - 6) / 2, u + 27);
+    ctx.font = gross + F5.schrift; ctx.fillStyle = MODUS === "einfach" ? F5.text : F5.text2; ctx.fillText("Ampel des Tools", (x0 + b - rand.r) / 2, u + 28);
+    ctx.save(); ctx.translate(14, (rand.o + u) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("Trendstärke", 0, 0); ctx.font = "11px " + F5.schrift; ctx.fillStyle = F5.text2; const tb = ctx.measureText("Trendstärke").width * (MODUS === "einfach" ? 1.28 : 1);
+    ctx.textAlign = "left"; ctx.fillText("→ stark", tb / 2 + 10, 0); ctx.textAlign = "right"; ctx.fillText("schwach ←", -tb / 2 - 10, 0); ctx.restore(); ctx.font = "11px " + F5.schrift;
+    /* Linie: ab hier kauft die Regel */
+    if (schwelle != null && schwelle >= yMin && schwelle <= yMax) { const ys = Math.round(Y(schwelle)) + .5; ctx.strokeStyle = F5.kandidat; ctx.globalAlpha = .75; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(rand.l, ys); ctx.lineTo(b - rand.r, ys); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha = 1; ctx.fillStyle = F5.kandidat; ctx.textAlign = "right"; const ty = ys + (ys < rand.o + 16 ? 9 : -8); ctx.fillText("ab hier kauft die Regel", b - rand.r - 2, ty); belegt.push([b - rand.r - 2 - ctx.measureText("ab hier kauft die Regel").width - 4, ty, 400]); }
+    /* Punkte */
+    const puls = botRuhig() ? .5 : (Math.sin(t / 3200 * Math.PI * 2) + 1) / 2, schilder = [];
+    for (const p of P) { if (p.a < .02) continue;
+      const f = F5[p.status] || F5.beobachten, imDepot = p.status === "depot" || p.status === "verkauf", wichtig = imDepot || p.status === "kandidat";
+      ctx.globalAlpha = p.a * (wichtig ? 1 : p.status === "gesperrt" ? .9 : .5); ctx.fillStyle = f; ctx.strokeStyle = f;
+      if (p.status === "gesperrt") { ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+      if (imDepot) { ctx.globalAlpha = p.a; ctx.lineWidth = 1.5; ctx.strokeStyle = F5.text; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 2.2, 0, 7); ctx.stroke(); }
+      if (p.rang != null && p.rang <= 5) { ctx.globalAlpha = p.a * (.25 + .45 * (1 - puls)); ctx.lineWidth = 1.4; ctx.strokeStyle = F5.kandidat; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 6 + 5 * puls, 0, 7); ctx.stroke(); }
+      if (wichtig || p.id === R.wahl || p === R.hover) schilder.push(p);
+    }
+    /* Auswahl und Schilder (im Depot, beste 5, überfahrener und gewählter Punkt) */
+    ctx.globalAlpha = 1; ctx.font = "600 11px " + F5.schrift; ctx.textAlign = "left";
+    schilder.sort((a, b) => (a === R.hover || a.id === R.wahl ? 1 : 0) - (b === R.hover || b.id === R.wahl ? 1 : 0) || a.y - b.y);
+    for (const p of schilder) { if (p.a < .5) continue;
+      const text = p === R.hover || p.id === R.wahl ? p.name + (p.rang != null ? " · Rang " + p.rang : "") : (p.name.length <= 14 ? p.name : p.kuerzel || p.id), tb = ctx.measureText(text).width + 10;
+      let tx = p.x + p.r + 7, ty = p.y; if (tx + tb > b - 4) tx = p.x - p.r - 7 - tb;
+      for (let k = 0; k < 6 && belegt.some(q => Math.abs(q[1] - ty) < 15 && tx < q[0] + q[2] && q[0] < tx + tb); k++) ty += 15;
+      belegt.push([tx, ty, tb]);
+      if (p === R.hover || p.id === R.wahl) { ctx.strokeStyle = F5.text; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4.5, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = F5.bg; ctx.globalAlpha = .82; ctx.fillRect(tx, ty - 8, tb, 16); ctx.globalAlpha = 1; ctx.fillStyle = p === R.hover || p.id === R.wahl ? F5.text : F5.text2; ctx.fillText(text, tx + 5, ty + .5);
+    }
+  };
+  const schritt = t => {
+    R.raf = 0; if (!cv.isConnected || BOT_RADAR !== R) return;
+    const dt = Math.min(60, t - (R.zuletzt || t)), k = 1 - Math.exp(-dt / 130); let unruhig = false;
+    if (t < R.bis) for (const p of P) { p.x += (p.zx - p.x) * k; p.y += (p.zy - p.y) * k; p.a += (p.za - p.a) * k; if (Math.abs(p.zx - p.x) > .3 || Math.abs(p.zy - p.y) > .3 || Math.abs(p.za - p.a) > .02) unruhig = true; }
+    else for (const p of P) { p.x = p.zx; p.y = p.zy; p.a = p.za; }
+    if (unruhig || t - R.gemalt > 32 || !R.gemalt) { R.zeichnen(); R.gemalt = t; R.bilder = (R.bilder || 0) + 1; }
+    R.zuletzt = t; R.an();
+  };
+  /* Die Schleife läuft nur, wenn das Bild sichtbar ist; ohne Bewegung (Einstellung des Geräts) wird nur bei Bedarf gezeichnet */
+  R.an = () => { if (!cv.isConnected) { R.weg(); if (BOT_RADAR === R) BOT_RADAR = null; return; } if (R.raf || !R.sichtbar || document.hidden || SEITE !== "bot") return; if (botRuhig() && performance.now() > R.bis) { R.zeichnen(); return; } R.raf = requestAnimationFrame(schritt); };
+  const groesse = () => { const b = feld.clientWidth, h = feld.clientHeight; if (!b || !h) return; const d = devicePixelRatio || 1; R.b = b; R.h = h; cv.width = Math.round(b * d); cv.height = Math.round(h * d); farben();
+    const alt = P.some(p => p.x != null); R.ziele(); if (alt) P.forEach(p => { p.x = p.zx; p.y = p.zy; }); R.zeichnen(); };
+  const treffer = (ev, weit) => { const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top; let best = null, bd = 1e9;
+    for (const p of P) { if (p.a < .5) continue; const d = Math.hypot(p.x - mx, p.y - my) - p.r; if (d < bd) { bd = d; best = p; } } return bd <= weit ? best : null; };
+  cv.onpointermove = ev => { if (ev.pointerType === "touch") return; const p = treffer(ev, 9); if (p !== R.hover) { R.hover = p; cv.style.cursor = p ? "pointer" : "crosshair"; R.zeichnen(); } };
+  cv.onpointerleave = () => { if (R.hover) { R.hover = null; R.zeichnen(); } };
+  cv.onclick = ev => { const p = treffer(ev, 20); botAkteZeigen(p ? p.id : null); };
+  const ro = new ResizeObserver(groesse); ro.observe(feld);
+  const io = new IntersectionObserver(e => { R.sichtbar = e[0].isIntersecting; R.an(); }); io.observe(feld);
+  const sicht = () => R.an(); document.addEventListener("visibilitychange", sicht);
+  R.weg = () => { ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", sicht); };
+  groesse();
+}
+// Schalter-Anzeige für „Hebel mit Schalter“ und „Schutz-Depot“: dort gibt es kein Universum, nur die zwei Linien. Gleich hoch wie der Radar.
+// Groß steht, was für das Depot gilt (Schalter vom letzten Monatsende); klein darunter der Stand von heute, der erst am nächsten Monatsende zählt.
+function botSchalterAnzeige(k){
+  const s = BL.schalter(BOT.regel), d = BL.depot(BOT.regel);
+  if (!s) { k.innerHTML = `<div class="bot-kopf"><h2>Schalter</h2></div><p class="bot-leer" style="min-height:460px">Der Stand des Schalters fehlt noch.</p>`; return; }
+  const farbe = an => an ? "var(--pos)" : "var(--neg)", soll = BOT.regel === "hebel" ? "halb Nasdaq-100 mit 2-fachem Hebel, halb Nasdaq-100" : "Nasdaq-100";
+  const gilt = s.wirksam ? s.wirksam.an : s.an, hat = d ? (d.positionen.length ? d.positionen.map(p => `${esc(p.name)} ${fmt(p.anteil, 0)} %`).join(" · ") : "nur Cash") : null, kauf = d ? d.auftraege.filter(a => a.art === "Kauf") : [];
+  const verschieden = !!s.wirksam && s.an !== gilt;
+  const heuteText = s.teile.map(t => `${esc(t.name)} ${vz(t.abstand, 1, " %")} ${t.an ? "über" : "unter"} der Linie`).join(", ");
+  const leiste = t => { const a = Math.max(-25, Math.min(25, t.abstand)), l = a < 0 ? 50 + a * 2 : 50, b = Math.abs(a) * 2;
+    return `<div class="bot-sch-leiste" aria-hidden="true"><i style="left:${l}%;width:${b}%;background:${farbe(t.an)}"></i><u></u></div><div class="bot-sch-achse" aria-hidden="true"><span>−25 %</span><span>40-Wochen-Linie</span><span>+25 %</span></div>`; };
+  const jahre = s.phasen && s.von && s.bis ? (() => { const a = +new Date(s.von), e = +new Date(s.bis), sp = e - a || 1, x = t => Math.max(0, Math.min(100, (+new Date(t) - a) / sp * 100));
+    const marken = []; for (let j = +String(s.von).slice(0, 4) + 1; j <= +String(s.bis).slice(0, 4); j++) marken.push(`<span style="left:${x(j + "-01-01")}%">${j}</span>`);
+    return `<div class="bot-sch-zeit"><div class="klein">Rückrechnung: wann die Regel im Markt war (farbig) und wann in Cash (grau) – sie wechselt selten.</div>
+      <div class="bot-sch-band" role="img" aria-label="Zeiten im Markt in der Rückrechnung">${s.phasen.map(([v, b]) => `<i style="left:${x(v)}%;width:${Math.max(.4, x(b || s.bis) - x(v))}%" title="im Markt ${botTag(v)} bis ${b ? botTag(b) : "zum Ende der Rückrechnung"}"></i>`).join("")}</div>
+      <div class="bot-sch-jahre" aria-hidden="true">${marken.join("")}</div></div>`; })() : "";
+  k.innerHTML = `<div class="bot-kopf"><h2 data-e="bot_schalter" tabindex="0">Schalter<small>An, wenn Nasdaq-100 und S&amp;P 500 beide über ihrer 40-Wochen-Linie schließen. Entschieden wird nur am Monatsende.</small></h2></div>
+    <div class="bot-schalter">
+      <div class="bot-sch-gesamt${verschieden ? " neutral" : ""}" style="--zf:${farbe(gilt)}"><b class="bot-sch-gross">Für das Depot gilt: Schalter ${gilt ? "an" : "aus"}</b>
+        <span>${s.wirksam ? `${s.wirksam.seit ? "seit " + botTag(s.wirksam.seit) + ", " : ""}entschieden am Monatsende${s.wirksam.letzter ? " " + botTag(s.wirksam.letzter) : ""}` : "nach dem Stand von heute"}</span>
+        ${verschieden ? `<b class="bot-sch-heute">Heute stünde er auf ${s.an ? "an" : "aus"} – entschieden wird erst wieder ${s.naechste ? "am " + botTag(s.naechste) : "am nächsten Monatsende"}.</b>` : ""}
+        <span class="bot-sch-warum"><b>Stand heute:</b> ${heuteText}.${!verschieden && s.naechste ? ` Nächste Entscheidung voraussichtlich am <b>${botTag(s.naechste)}</b>.` : ""} Bei „an“ hält die Regel ${soll}, bei „aus“ Cash.
+          ${hat ? ` Im Depot: <b>${hat}</b>${kauf.length ? `; geplant: ${kauf.map(a => `Kauf ${esc(a.name)} ${fmt(a.ziel, 0)} %`).join(", ")}${d.ausfuehrungAm ? ` (${d.ausfuehrungGeschaetzt ? "voraussichtlich " : ""}am ${botTag(d.ausfuehrungAm)})` : ""}` : ""}.` : ""}</span></div>
+      ${s.teile.map((t, i) => `<div class="bot-sch"><h3>${esc(t.name)}<span class="bot-an" style="--zf:${farbe(t.an)}">heute ${vz(t.abstand, 1, " %")} ${t.an ? "über" : "unter"} der Linie</span></h3>
+        <div class="klein">Kurs ${fmt(t.kurs, 2)} $ · 40-Wochen-Linie ${fmt(t.linie, 2)} $ (${esc(t.kuerzel)})</div>
+        ${t.reihe ? `<canvas data-bot-linie="${i}" role="img" aria-label="${esc(t.name)}: Kurs und 40-Wochen-Linie der letzten zwei Jahre"></canvas><div class="bot-sch-achse" aria-hidden="true"><span>${botTag(t.reihe.t[0])}</span><span>${botTag(t.reihe.t[t.reihe.t.length - 1])}</span></div>` : leiste(t)}</div>`).join("")}
+      ${jahre}
+    </div>
+    <div class="bot-legende"><span style="--zf:var(--text)"><i class="linie"></i>Kurs (Wochenschluss)</span><span style="--zf:var(--gelb)"><i class="linie"></i>40-Wochen-Linie</span></div>`;
+  s.teile.forEach((t, i) => { const cv = k.querySelector(`[data-bot-linie="${i}"]`); if (cv && t.reihe) { const mal = () => botLinien(cv, [[t.reihe.l, botFarbe("--gelb"), 1.5], [t.reihe.k, botFarbe("--text"), 1.7]], {punkt:true}); mal(); new ResizeObserver(mal).observe(cv); } });
+}
+// Kleine Linien auf Canvas (Schalter-Anzeige, Makro-Kennzahlen): Reihen teilen sich eine senkrechte Achse
+function botLinien(cv, reihen, opt = {}){
+  const d = devicePixelRatio || 1, b = cv.clientWidth, h = cv.clientHeight; if (!b || !h) return;
+  cv.width = Math.round(b * d); cv.height = Math.round(h * d); const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0);
+  const alle = reihen.flatMap(r => r[0]).filter(v => v != null); if (alle.length < 2) return;
+  const lo = Math.min(...alle), hi = Math.max(...alle), sp = (hi - lo) || 1;
+  for (const [werte, farbe, breite] of reihen) { const n = werte.length; c.strokeStyle = farbe; c.lineWidth = breite || 1.5; c.lineJoin = "round"; c.beginPath(); let neu = true;
+    werte.forEach((v, i) => { if (v == null) { neu = true; return; } const x = 2 + (b - 4) * i / Math.max(1, n - 1), y = 3 + (h - 6) * (1 - (v - lo) / sp); neu ? c.moveTo(x, y) : c.lineTo(x, y); neu = false; }); c.stroke();
+    if (opt.punkt) { const i = n - 1, v = werte[i]; if (v != null) { c.fillStyle = farbe; c.beginPath(); c.arc(2 + (b - 4), 3 + (h - 6) * (1 - (v - lo) / sp), 2.3, 0, 7); c.fill(); } } }
+}
+// ---- 4 Wertverlauf mit Zeitraffer: „Seit Start“ (Papier-Depot) oder „Rückrechnung“ zum Abspielen
+function botVerlauf(){
+  const k = $("#bot-verlauf-karte"), d = BL.depot(BOT.regel), r = BL.rueck(BOT.regel);
+  if (BOT_ZR) { clearInterval(BOT_ZR.takt); BOT_ZR = null; }
+  if (BOT_CHART) { try { BOT_CHART.remove(); } catch(e) {} charts = charts.filter(c => c !== BOT_CHART); BOT_CHART = null; }
+  if (BOT.verlauf === "rueck" && !r) BOT.verlauf = "start";
+  const rueck = BOT.verlauf === "rueck", q = rueck ? r : d?.verlauf, genug = !!(q && q.t && q.t.length > 1), jahre = r ? r.jahre : "";
+  const E = r ? r.einschraenkungen : [], gegen = E.filter(e => /gegenprüfung/i.test(e.quelle || "")), gp = gegen.length ? gegen : E.filter(e => /prüf-lauf|härtetest/i.test(e.quelle || ""));
+  k.innerHTML = `<div class="bot-kopf"><h2>Wertverlauf<small>${rueck ? "So wäre die Regel mit den Kursen der Vergangenheit gelaufen" : "Das Papier-Depot neben Kaufen und Halten ab demselben Tag"}</small></h2>
+      <div class="segment" role="group" aria-label="Zeitraum"><button type="button" data-bot-verlauf="start" aria-pressed="${!rueck}">Seit Start</button>${r ? `<button type="button" data-bot-verlauf="rueck" aria-pressed="${rueck}">Rückrechnung ${jahre}</button>` : ""}</div></div>
+    ${genug ? `<div class="bot-chart" id="bot-chart"></div>
+      <div class="bot-legende"><span style="--zf:var(--akzent)"><i class="linie dick"></i><b>${rueck ? "Regel" : "Papier-Depot"}</b></span><span style="--zf:var(--gelb)"><i class="linie"></i>Nasdaq-100</span><span style="--zf:var(--neutral)"><i class="linie"></i>S&amp;P 500</span>
+        ${rueck && r.aus.some(Boolean) ? `<span style="--zf:var(--neutral)"><i style="border-radius:2px;opacity:.5"></i>ganz in Cash</span>` : ""}${!rueck && d.marken?.length ? `<span>▲ Kauf · ▼ Verkauf</span>` : ""}</div>`
+      : `<p class="bot-leer">${rueck ? "Die Rückrechnung für diese Regel fehlt." : `Das Papier-Depot hat noch keine Geschichte: Es ist ${d && BL.start() ? "am " + botTag(BL.start()) : "gerade erst"} gestartet${d && d.auftraege.length ? " und hat seine ersten Aufträge erst geplant" : ""}. Die Linie beginnt mit dem ersten Handelstag danach – jeden Tag kommt ein Punkt dazu.`}
+          ${!rueck && r ? ` <button type="button" class="linkknopf" data-bot-verlauf="rueck">Bis dahin: die Rückrechnung ansehen →</button>` : ""}</p>`}
+    ${rueck && genug ? `<div class="bot-zr" id="bot-zr"><button type="button" class="werkzeug" id="bot-zr-spiel" aria-pressed="false">▶ Abspielen</button>
+        <div class="segment" role="group" aria-label="Tempo">${[1, 3, 10].map(x => `<button type="button" data-bot-tempo="${x}" aria-pressed="${x === 3}">${x}x</button>`).join("")}</div>
+        <input type="range" id="bot-zr-zeit" min="0" max="${q.t.length - 1}" value="${q.t.length - 1}" step="1" aria-label="Zeitleiste der Rückrechnung"></div>
+      <div class="bot-zr-stand" id="bot-zr-stand"></div>
+      <p class="bot-ehrlich" data-e="bot_rueck" tabindex="0"><b>Rückrechnung – so wäre es gelaufen. Kein Beweis für die Zukunft.</b>${BL.urteilSatz(BOT.regel) ? " " + esc(BL.urteilSatz(BOT.regel)) : ""}</p>
+      ${gp.length ? `<details class="mehr"><summary>${gegen.length ? "Was die Gegenprüfung fand" : "Was die Prüfung fand"}</summary><ul>${gp.map(x => `<li>${botT(x.text)}</li>`).join("")}</ul></details>` : ""}` : ""}`;
+  k.onclick = ev => { const b = ev.target.closest("[data-bot-verlauf]"); if (b && b.dataset.botVerlauf !== BOT.verlauf) { BOT.verlauf = b.dataset.botVerlauf; botVerlauf(); } };
+  if (!genug) return;
+  const f = F(), cb = chartBasis();
+  const ch = BOT_CHART = LightweightCharts.createChart($("#bot-chart"), {...cb, layout:{...cb.layout, attributionLogo:false}, rightPriceScale:{...cb.rightPriceScale, mode:rueck ? 1 : 0, scaleMargins:{top:.08, bottom:.06}},
+    localization:{...cb.localization, priceFormatter:p => Math.round(p).toLocaleString("de-DE") + " $"}, handleScroll:!rueck, handleScale:!rueck});
+  charts.push(ch);
+  const reihe = arr => q.t.map((t, i) => arr && arr[i] != null ? {time:t, value:arr[i]} : null).filter(Boolean);
+  const D = {v:reihe(q.v), ndx:reihe(q.ndx), spx:reihe(q.spx)};
+  let phase = null, PH = null;
+  if (rueck && r.aus.some(Boolean)) { phase = ch.addAreaSeries({priceScaleId:"bot-phase", lineType:1, lineColor:"rgba(0,0,0,0)", lineWidth:1, topColor:f.neutral + "38", bottomColor:f.neutral + "38", priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false}); ch.priceScale("bot-phase").applyOptions({scaleMargins:{top:0, bottom:0}, visible:false});
+    PH = q.t.map((t, i) => ({time:t, value:r.aus[i] ? 1 : 0})); phase.setData(PH); }
+  /* Regel kräftig in der Akzentfarbe, die beiden Vergleichslinien dünn und zurückhaltend (Gold und Grau) */
+  const sSpx = ch.addLineSeries({color:f.neutral, lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  const sNdx = ch.addLineSeries({color:f.gelb, lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+  const sV = ch.addLineSeries({color:f.akzent, lineWidth:3, priceLineVisible:false, lastValueVisible:true});
+  sSpx.setData(D.spx); sNdx.setData(D.ndx); sV.setData(D.v);
+  if (!rueck && d.marken?.length) { try { sV.setMarkers(d.marken.filter(m => q.t.includes(m.t)).map(m => ({time:m.t, position:m.art === "Kauf" ? "belowBar" : "aboveBar", shape:m.art === "Kauf" ? "arrowUp" : "arrowDown", color:m.art === "Kauf" ? f.guenstig : f.teuer, text:m.text || ""}))); } catch(e) {} }
+  setTimeout(() => { try { ch.timeScale().fitContent(); } catch(e) {} }, 30);
+  if (!rueck) return;
+  /* Zeitraffer: Die Linien wachsen Schritt für Schritt; Wert, Rückgang, Schalter und Positionen laufen mit. Die Zeitachse bleibt dabei stehen. */
+  const n = q.t.length, hoch = []; { let m = -Infinity; q.v.forEach((v, i) => { m = Math.max(m, v); hoch[i] = m; }); }
+  const Z = BOT_ZR = {i:n - 1, n, tempo:3, takt:0, laeuft:false, rest:0};
+  const stand = () => { const i = Z.i, s = r.stand ? r.stand(i) : null, rg = (q.v[i] / hoch[i] - 1) * 100;
+    $("#bot-zr-stand").innerHTML = `<div><span>Datum</span><b>${botTag(q.t[i])}</b></div><div><span>Depot-Wert</span><b>${botGeld(q.v[i])}</b></div>
+      <div><span>Rückgang vom Hoch</span><b class="${rg < -0.05 ? "neg" : ""}">${fmt(rg, 1, " %")}</b></div>${s && s.schalter != null ? `<div><span>Schalter der Regel</span><b>${s.schalter ? "an – im Markt" : "aus – Cash"}</b></div>` : `<div><span>Cash-Anteil</span><b>${s && s.cash != null ? fmt(Math.max(0, s.cash), 0, " %") : "–"}</b></div>`}
+      ${s && s.pos ? `<div class="breit"><span>Im Depot an diesem Tag</span><b>${s.pos.length ? s.pos.map(esc).join(" · ") : "nur Cash"}</b></div>` : ""}`; };
+  /* Punkte nach dem gewählten Tag bleiben als leere Stellen stehen – so bleibt die Zeitachse fest und die Linie wächst hinein */
+  const setze = (i, vonHand) => { Z.i = Math.max(0, Math.min(n - 1, i)); const bisT = q.t[Z.i], schnitt = a => a.map(x => x.time <= bisT ? x : {time:x.time});
+    sV.setData(schnitt(D.v)); sNdx.setData(schnitt(D.ndx)); sSpx.setData(schnitt(D.spx)); if (phase) phase.setData(schnitt(PH));
+    try { ch.timeScale().setVisibleLogicalRange({from:-.5, to:n - .5}); } catch(e) {}
+    if (!vonHand) $("#bot-zr-zeit").value = Z.i; stand(); };
+  const halt = () => { Z.laeuft = false; clearInterval(Z.takt); Z.takt = 0; const b = $("#bot-zr-spiel"); if (b) { b.textContent = "▶ Abspielen"; b.setAttribute("aria-pressed", "false"); } };
+  const los = () => { if (Z.i >= n - 1) setze(0); Z.laeuft = true; Z.rest = 0; let zuletzt = performance.now(); $("#bot-zr-spiel").textContent = "⏸ Pause"; $("#bot-zr-spiel").setAttribute("aria-pressed", "true");
+    /* 1x spielt die ganze Rückrechnung in etwa einer Minute ab, 3x in 20 Sekunden, 10x in 6 Sekunden */
+    Z.takt = setInterval(() => { if (!$("#bot-zr-zeit") || BOT_ZR !== Z) { clearInterval(Z.takt); return; } if (document.hidden) { zuletzt = performance.now(); return; }
+      const t = performance.now(); Z.rest += (t - zuletzt) / 1000 * (n / 60) * Z.tempo; zuletzt = t; const s = Math.floor(Z.rest); if (!s) return; Z.rest -= s; Z.schritte = (Z.schritte || 0) + 1;
+      setze(Z.i + s); if (Z.i >= n - 1) halt(); }, 33); };
+  $("#bot-zr-spiel").onclick = () => Z.laeuft ? halt() : los();
+  $("#bot-zr").addEventListener("click", ev => { const b = ev.target.closest("[data-bot-tempo]"); if (!b) return; Z.tempo = +b.dataset.botTempo; $$("#bot-zr [data-bot-tempo]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+  $("#bot-zr-zeit").oninput = ev => { halt(); setze(+ev.target.value, true); };
+  stand();
+}
+
+// ---- 5 Entscheidungs-Kette und Fächer
+function botKette(){
+  const k = $("#bot-kette-karte"), K = BL.kette(BOT.regel), d = BL.depot(BOT.regel);
+  if (!K || !K.length) { k.hidden = true; return; }
+  k.hidden = false;
+  k.innerHTML = `<div class="bot-kopf"><h2>So entscheidet die Regel<small>Von links nach rechts – jede Stufe siebt aus.</small></h2></div>
+    <div class="bot-kette">${K.map((s, i) => `${i ? `<i aria-hidden="true">→</i>` : ""}<div class="${i === K.length - 1 ? "ziel" : ""}"><b>${esc(s.zahl)}</b><span>${esc(s.name)}</span></div>`).join("")}</div>
+    ${d && d.naechste ? `<p class="bot-hinweis">${botT(d.naechste.charAt(0).toUpperCase() + d.naechste.slice(1))}.</p>` : ""}`;
+}
+// Fächer: 2.000 mögliche Wege, gezogen aus den Wochen- bzw. Monatsrenditen der gewählten Regel in der Rückrechnung. In Häppchen gerechnet, damit die Seite
+// beim Ziehen des Reglers nicht stockt; der Zufall hat einen festen Startwert, damit dieselbe Einstellung dasselbe Bild gibt.
+function botFaecher(){
+  const k = $("#bot-faecher-karte"), r = BL.rueck(BOT.regel), d = BL.depot(BOT.regel);
+  const ren = r ? r.renditen : [];
+  if (ren.length < 30) { k.innerHTML = `<div class="bot-kopf"><h2>Fächer</h2></div><p class="bot-leer">Ohne Rückrechnung dieser Regel gibt es keinen Fächer.</p>`; return; }
+  const jeJahr = r.jeJahr, wort = r.takt === "woche" ? "Wochen" : "Monats";
+  const profi = MODUS === "profi"; if (!profi && ![1, 3, 5].includes(BOT.jahre)) BOT.jahre = 1;
+  const startwert = d?.wert ?? BL.startgeld();
+  k.innerHTML = `<div class="bot-kopf"><h2>Wenn die nächsten Jahre so liefen wie ${r.jahre}<small>So breit streuten die Ergebnisse früher: 2.000 Wege, gezogen aus den ${ren.length} ${wort}renditen dieser Regel in der Rückrechnung. Keine Prognose.</small></h2>
+      <div class="bot-f-regler">${profi ? `<label for="bot-f-jahre">Zeitraum</label><input type="range" id="bot-f-jahre" min="0.5" max="10" step="0.5" value="${BOT.jahre}"><output id="bot-f-aus"></output>`
+        : `<div class="segment" role="group" aria-label="Zeitraum">${[1, 3, 5].map(j => `<button type="button" data-bot-jahre="${j}" aria-pressed="${j === BOT.jahre}">${j} Jahr${j > 1 ? "e" : ""}</button>`).join("")}</div>`}</div></div>
+    <div class="bot-faecher"><canvas id="bot-faecher" role="img" aria-label="Fächer möglicher Verläufe"></canvas>
+      <div class="bot-f-zahlen" id="bot-f-zahlen"></div></div>
+    <p class="bot-hinweis">Dunkles Band: die mittlere Hälfte der Wege. Helles Band: 9 von 10 Wegen. Linie: der mittlere Weg. Mehr als die Vergangenheit steckt nicht drin – und die war für diese Regel besonders günstig.</p>`;
+  /* Beim Ziehen des Schiebers wird mit 400 Wegen gerechnet (flüssig auch auf langsamen Geräten), beim Loslassen mit allen 2.000 */
+  const rechne = async (pfade = 2000) => {
+    const lauf = ++BOT_FAECHER_LAUF, schritte = Math.max(2, Math.round(BOT.jahre * jeJahr)), aus = $("#bot-f-aus");
+    if (aus) aus.textContent = BOT.jahre === 1 ? "1 Jahr" : fmt(BOT.jahre, BOT.jahre % 1 ? 1 : 0) + " Jahre";
+    const t0 = performance.now(), e = await botFaecherRechnen(ren, schritte, lauf, pfade);
+    if (!e || lauf !== BOT_FAECHER_LAUF || !$("#bot-faecher")) return;
+    BOT.faecherMs = Math.round(performance.now() - t0);
+    botFaecherZeichnen($("#bot-faecher"), e, BOT.jahre);
+    $("#bot-f-zahlen").innerHTML = `<div><span>Wege, die im Plus enden</span><b>${fmt(e.plus * 100, 0)} von 100</b></div>
+      <div><span>Wege mit mehr als +10 %</span><b>${fmt(e.ueber10 * 100, 0)} von 100</b></div>
+      <div><span>Schnitt der schlechtesten 5 von 100</span><b class="${e.schlecht5 < 0 ? "neg" : ""}">${vz(e.schlecht5 * 100, 0, " %")}</b></div>
+      ${startwert ? `<div><span>Mittlerer Weg aus ${botGeld(startwert)}</span><b>${botGeld(startwert * e.q[2][e.q[2].length - 1])}</b></div>` : ""}`;
+  };
+  k.onclick = ev => { const b = ev.target.closest("[data-bot-jahre]"); if (!b) return; BOT.jahre = +b.dataset.botJahre; $$("#bot-faecher-karte [data-bot-jahre]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); rechne(); };
+  const regler = $("#bot-f-jahre"); if (regler) { regler.oninput = () => { BOT.jahre = +regler.value; rechne(400); }; regler.onchange = () => { BOT.jahre = +regler.value; rechne(2000); }; }
+  rechne();
+  new ResizeObserver(() => { if (BOT.faecherErg && $("#bot-faecher")) botFaecherZeichnen($("#bot-faecher"), BOT.faecherErg, BOT.jahre); }).observe($("#bot-faecher"));
+}
+async function botFaecherRechnen(ren, schritte, lauf, N = 2000){
+  const sp = Math.min(schritte, 60), B = sp + 1, W = new Float32Array(N * B), ziel = []; for (let c = 1; c <= sp; c++) ziel[c] = Math.round(c * schritte / sp);
+  let s = 20261130; const zuf = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  let t0 = performance.now();
+  for (let p = 0; p < N; p++) {
+    let v = 1, c = 1; W[p * B] = 1;
+    for (let i = 1; i <= schritte; i++) { v *= 1 + ren[(zuf() * ren.length) | 0]; if (i === ziel[c]) { W[p * B + c] = v; c++; } }
+    if (p % 200 === 199 && performance.now() - t0 > 9) { await new Promise(requestAnimationFrame); if (lauf !== BOT_FAECHER_LAUF) return null; t0 = performance.now(); }
+  }
+  const stellen = [.05, .25, .5, .75, .95], q = stellen.map(() => new Array(B)), spalte = new Float32Array(N);
+  for (let c = 0; c < B; c++) { for (let p = 0; p < N; p++) spalte[p] = W[p * B + c]; spalte.sort(); stellen.forEach((st, j) => { q[j][c] = spalte[Math.min(N - 1, Math.floor(st * N))]; }); }
+  let plus = 0, u10 = 0; for (let p = 0; p < N; p++) { if (spalte[p] > 1) plus++; if (spalte[p] > 1.1) u10++; }
+  const m = Math.floor(N * .05); let sum = 0; for (let p = 0; p < m; p++) sum += spalte[p];
+  return BOT.faecherErg = {q, plus:plus / N, ueber10:u10 / N, schlecht5:sum / m - 1, schritte, pfade:N};
+}
+function botFaecherZeichnen(cv, e, jahre){
+  const d = devicePixelRatio || 1, b = cv.clientWidth, h = cv.clientHeight; if (!b || !h) return;
+  cv.width = Math.round(b * d); cv.height = Math.round(h * d); const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0);
+  const rand = {l:50, r:58, o:12, u:26}, n = e.q[0].length, lo = Math.min(...e.q[0]), hi = Math.max(...e.q[4]), sp = (hi - lo) || 1, yMin = lo - sp * .05, yMax = hi + sp * .05;
+  const X = i => rand.l + (b - rand.l - rand.r) * i / (n - 1), Y = v => rand.o + (h - rand.o - rand.u) * (1 - (v - yMin) / (yMax - yMin));
+  const f = {text:botFarbe("--text"), text2:botFarbe("--text2"), muted:botFarbe("--muted"), line:botFarbe("--line2"), kegel:botFarbe("--kegel"), schrift:getComputedStyle(document.body).fontFamily};
+  c.font = "11px " + f.schrift; c.textBaseline = "middle";
+  /* waagerechte Hilfslinien in runden Prozent-Schritten */
+  const spanne = (yMax - yMin) * 100, stufe = [5, 10, 20, 25, 50, 100, 200, 500, 1000].find(x => spanne / x <= 6) || 2000;
+  c.strokeStyle = f.line; c.fillStyle = f.muted; c.textAlign = "right"; c.lineWidth = 1;
+  for (let p = Math.ceil((yMin - 1) * 100 / stufe) * stufe; p <= (yMax - 1) * 100; p += stufe) { const y = Math.round(Y(1 + p / 100)) + .5; c.globalAlpha = p === 0 ? .9 : .4; c.beginPath(); c.moveTo(rand.l, y); c.lineTo(b - rand.r, y); c.stroke(); c.globalAlpha = 1; c.fillText((p > 0 ? "+" : "") + p + " %", rand.l - 6, y); }
+  const band = (unten, oben, alpha) => { c.beginPath(); for (let i = 0; i < n; i++) c.lineTo(X(i), Y(e.q[oben][i])); for (let i = n - 1; i >= 0; i--) c.lineTo(X(i), Y(e.q[unten][i])); c.closePath(); c.fillStyle = f.kegel; c.globalAlpha = alpha; c.fill(); c.globalAlpha = 1; };
+  band(0, 4, .2); band(1, 3, .32);
+  c.strokeStyle = f.kegel; c.lineWidth = 2; c.lineJoin = "round"; c.beginPath(); for (let i = 0; i < n; i++) c.lineTo(X(i), Y(e.q[2][i])); c.stroke();
+  /* Beschriftung am rechten Rand und Zeitachse */
+  c.textAlign = "left"; [[4, f.text2], [2, f.text], [0, f.text2]].forEach(([j, farbe]) => { const v = e.q[j][n - 1]; c.fillStyle = farbe; c.fillText(vz((v - 1) * 100, 0, " %"), b - rand.r + 6, Y(v)); });
+  c.fillStyle = f.muted; c.textAlign = "center"; const marken = jahre <= 1 ? [0, .25, .5, .75, 1] : jahre <= 3 ? [0, 1 / jahre, 2 / jahre, 1].filter((x, i, a) => x <= 1 && a.indexOf(x) === i) : [0, .2, .4, .6, .8, 1];
+  marken.forEach((a, i) => { const j = a * jahre, text = j === 0 ? "heute" : j < 1 ? Math.round(j * 12) + " Mon." : fmt(j, j % 1 ? 1 : 0) + (j === 1 ? " Jahr" : " Jahre"); c.textAlign = i === 0 ? "left" : i === marken.length - 1 ? "right" : "center"; c.fillText(text, rand.l + (b - rand.l - rand.r) * a, h - rand.u + 14); });
+}
+// ---- 6 Unterer Bereich: drei Unter-Reiter
+function botUnten(){
+  const k = $("#bot-unten"), reiter = [["depot", "Depot & Signale"], ["makro", "Makro & Arbeitsmarkt"], ["rueck", "Rückrechnung & Journal"]];
+  k.innerHTML = `<div class="bot-unter-nav" role="tablist" aria-label="Einzelheiten">${reiter.map(([u, t]) => `<button type="button" role="tab" data-bot-unter="${u}" aria-selected="${u === BOT.unter}">${t}</button>`).join("")}</div>
+    <div class="bot-unter-inhalt" id="bot-unter-inhalt" role="tabpanel"></div>`;
+  k.querySelector(".bot-unter-nav").onclick = ev => { const b = ev.target.closest("[data-bot-unter]"); if (!b || b.dataset.botUnter === BOT.unter) return; BOT.unter = b.dataset.botUnter; sichere("bot_unter", BOT.unter);
+    $$("#bot-unten [data-bot-unter]").forEach(x => x.setAttribute("aria-selected", String(x === b))); botUnterInhalt(); };
+  botUnterInhalt();
+}
+function botUnterInhalt(){
+  const el = $("#bot-unter-inhalt"); if (!el) return;
+  el.onclick = null;
+  ({depot:botUnterDepot, makro:botUnterMakro, rueck:botUnterRueck})[BOT.unter](el);
+}
+// a) Depot & Signale: offizielles Bot-Depot oder das eigene Testdepot (nur in diesem Browser)
+function botUnterDepot(el){
+  const d = BL.depot(BOT.regel), test = BOT.depotArt === "test", profi = MODUS === "profi";
+  const kopf = `<div class="bot-werkzeug"><div class="segment" role="group" aria-label="Welches Depot"><button type="button" data-bot-depotart="bot" aria-pressed="${!test}">Bot-Depot</button><button type="button" data-bot-depotart="test" aria-pressed="${test}">Mein Testdepot</button></div>
+    <span class="klein">${test ? "Dein eigenes Probe-Depot: nur in diesem Browser gespeichert, getrennt vom Bot." : "Das offizielle Papier-Depot der gewählten Regel – hier bucht nur die Regel."}</span></div>`;
+  if (test) { el.innerHTML = kopf + botTestHtml(); }
+  else if (!d) { el.innerHTML = kopf + `<p class="bot-leer">Für diese Regel gibt es noch keinen Depot-Stand.</p>`; }
+  else {
+    const P = d.positionen, A = d.auftraege, ab = BL.abweichungen(), T = d.abgeschlossen;
+    el.innerHTML = kopf + `<h3>Geplante Aufträge${A.length && d.ausfuehrungAm ? ` <span class="klein" style="font-weight:400">· Ausführung zur Börsen-Eröffnung, ${d.ausfuehrungGeschaetzt ? "voraussichtlich " : ""}am ${botTag(d.ausfuehrungAm)}</span>` : ""}</h3>
+      ${d.naechste ? `<p class="text" style="padding-bottom:4px">${botT(d.naechste.charAt(0).toUpperCase() + d.naechste.slice(1))}.</p>` : ""}
+      ${A.length ? `<div class="tab-scroll"><table class="wtab"><thead><tr><th class="links">Auftrag</th><th class="links">Wert</th><th>Anteil heute → Ziel</th><th>rund</th><th class="links">Warum</th></tr></thead><tbody>
+        ${A.map(a => `<tr><td class="links"><b class="${a.art === "Kauf" ? "pos" : "neg"}">${esc(a.art)}</b></td><td class="links"><b>${esc(a.name)}</b><small>${esc(a.kuerzel)}</small></td><td>${fmt(a.ist, 0)} % → ${fmt(a.ziel, 0)} %</td><td>${botGeld(a.betrag)}</td><td class="warum grund">${botT(a.grund)}</td></tr>`).join("")}</tbody></table></div>
+        ${d.klumpenPlan ? `<p class="bot-klumpen">${botT(d.klumpenPlan)}</p>` : ""}`
+        : `<p class="bot-leer">Für die nächste Ausführung ist nichts geplant${d.marktlage ? " – " + esc(d.marktlage) : ""}.</p>`}
+      <h3>Offene Positionen</h3>
+      ${P.length ? `<div class="tab-scroll"><table class="wtab"><thead><tr><th class="links">Wert</th><th>Einstieg</th><th>Kurs</th><th>Gewinn</th><th>seit</th><th>Anteil</th><th class="links">Warum</th></tr></thead><tbody>
+        ${P.map(p => `<tr><td class="links"><b>${esc(p.name)}</b><small>${esc(p.kuerzel)}${p.kursnaht ? ` · Kurs wird geprüft – keine Aufträge${p.kursTag ? ", Stand vom " + botTag(p.kursTag) : ""}` : ""}</small></td><td>${fmt(p.einstiegKurs, 2)}<small>${botTag(p.einstiegTag)}</small></td><td>${fmt(p.kurs, 2)}</td>
+          <td class="${p.prozent > 0 ? "pos" : p.prozent < 0 ? "neg" : ""}">${vz(p.prozent, 1, " %")}<small>${p.ergebnis == null ? "" : vz(p.ergebnis, 0)}</small></td><td>${p.tage == null ? "–" : p.tage + (p.tage === 1 ? " Tag" : " Tagen")}</td>
+          <td>${p.anteil == null ? "–" : fmt(p.anteil, 0, " %")}</td><td class="warum">${p.warum ? `<details class="mehr"><summary>Warum?</summary>${botT(p.warum)}</details>` : ""}</td></tr>`).join("")}
+          <tr><td class="links">Cash</td><td></td><td></td><td></td><td></td><td>${d.quote == null ? "–" : fmt(100 - d.quote, 0, " %")}</td><td class="warum">${botGeld(d.bar)}</td></tr></tbody></table></div>
+        ${d.klumpen ? `<p class="bot-klumpen">${botT(d.klumpen)}</p>` : ""}`
+        : `<p class="bot-leer">Noch keine Positionen – das Depot hält ${botGeld(d.bar)} Cash${A.length ? "; die ersten Käufe stehen oben unter „Geplante Aufträge“" : ""}.</p>`}
+      ${T.length ? `<h3>Abgeschlossene Trades</h3><div class="tab-scroll"><table class="wtab"><thead><tr><th class="links">Wert</th><th>gekauft</th><th>verkauft</th><th>Ergebnis</th><th>Tage</th><th class="links">Grund des Verkaufs</th></tr></thead><tbody>
+        ${T.map(t => `<tr><td class="links"><b>${esc(t.name)}</b><small>${esc(t.kuerzel)}</small></td><td>${botTag(t.kaufTag)}</td><td>${botTag(t.verkaufTag)}</td><td class="${t.prozent > 0 ? "pos" : t.prozent < 0 ? "neg" : ""}">${vz(t.prozent, 1, " %")}<small>${vz(t.ergebnis, 0)}</small></td><td>${t.tage ?? "–"}</td><td class="warum">${botT(t.grund)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      <p class="text">${BL.ausfuehrung() ? esc(BL.ausfuehrung()) + " " : ""}Jede Buchung wird unveränderlich mitgeschrieben.${profi && d.kosten != null ? ` Bisher ${d.auftraegeGesamt ?? 0} Aufträge, Kosten zusammen ${botGeld(d.kosten, 2)}.` : ""}</p>
+      ${ab.length ? `<details class="mehr"><summary>Was das Papier-Depot anders macht als die Rückrechnung (${ab.length})</summary><ul>${ab.map(x => `<li><b>${esc(x.kurz)}:</b> ${botT(x.text)}</li>`).join("")}</ul></details>` : ""}`;
+  }
+  el.onclick = ev => {
+    const a = ev.target.closest("[data-bot-depotart]"); if (a) { BOT.depotArt = a.dataset.botDepotart; botUnterDepot(el); return; }
+    const kauf = ev.target.closest("[data-bot-kauf]"); if (kauf) { botTestKauf(kauf.dataset.botKauf, +($("#bot-test-anteil")?.value || 10)); return; }
+    const vk = ev.target.closest("[data-bot-verkauf]"); if (vk) { botTestVerkauf(vk.dataset.botVerkauf); return; }
+    const ex = ev.target.closest("[data-bot-export]"); if (ex) { botTestExport(ex.dataset.botExport); return; }
+    if (ev.target.closest("#bot-test-neu")) { if (confirm("Mein Testdepot wirklich zurücksetzen? Alle eigenen Probe-Käufe werden gelöscht.")) { BOT_TEST = null; sichere("bot_testdepot", null); botUnterDepot(el); } }
+  };
+}
+// Mein Testdepot: eigenes Probe-Depot nur im Browser. Kauf und Verkauf zum letzten Schlusskurs aus den Daten des Bots (derselbe Kurs, mit dem der Bot rechnet), ohne Kosten; das Startgeld ist dasselbe wie beim Bot.
+let BOT_TEST = lade("bot_testdepot", null);
+function botTest(){
+  if (!BOT_TEST || typeof BOT_TEST !== "object" || !Array.isArray(BOT_TEST.pos)) { const g = BL.startgeld(); if (g == null) return null; BOT_TEST = {start:g, bar:g, pos:[], buch:[]}; }
+  return BOT_TEST;
+}
+function botTestStand(){
+  const T = botTest(); if (!T) return null;
+  const U = BL.universum() || [], pos = T.pos.map(p => { const u = U.find(x => x.id === p.id), kurs = u && u.kurs != null ? u.kurs : p.kurs; return {...p, kursJetzt:kurs, wert:p.stueck * kurs, prozent:(kurs / p.kurs - 1) * 100, bekannt:!!(u && u.kurs != null)}; });
+  return {T, pos, wert:T.bar + pos.reduce((a, p) => a + p.wert, 0)};
+}
+const botKursTag = id => (BL.universum() || []).find(x => x.id === id)?.kursTag || null;
+function botTestHtml(){
+  const S = botTestStand(), U = (BL.universum() || []).filter(p => p.kurs != null && p.rang != null).sort((a, b) => a.rang - b.rang);
+  if (!S) return `<p class="bot-leer">Das Testdepot braucht die Daten des Bots (Startgeld und die Liste der Werte). Sie fehlen noch.</p>`;
+  const {T, pos, wert} = S;
+  return `<div class="bot-werkzeug"><span><b>${botGeld(wert)}</b> Wert · <b>${botGeld(T.bar)}</b> Cash · ${vz((wert / T.start - 1) * 100, 1, " %")} seit deinem Start mit ${botGeld(T.start)}</span>
+      <span class="rechts"></span><button type="button" class="knopf leise" data-bot-export="json">Export JSON</button><button type="button" class="knopf leise" data-bot-export="csv">Export CSV</button><button type="button" class="knopf leise" id="bot-test-neu">Zurücksetzen</button></div>
+    <h3>Meine Positionen</h3>
+    ${pos.length ? `<div class="tab-scroll"><table class="wtab"><thead><tr><th class="links">Wert</th><th>Gekauft</th><th>Kurs</th><th>Gewinn</th><th>Wert</th><th></th></tr></thead><tbody>
+      ${pos.map(p => `<tr><td class="links"><b>${esc(p.name)}</b><small>${esc(p.kuerzel || p.id)}</small></td><td>${fmt(p.kurs, 2)}<small>${botTag(p.tag)}</small></td><td>${fmt(p.kursJetzt, 2)}${p.bekannt ? "" : `<small>kein neuer Kurs</small>`}</td>
+        <td class="${p.prozent > 0 ? "pos" : p.prozent < 0 ? "neg" : ""}">${vz(p.prozent, 1, " %")}</td><td>${botGeld(p.wert)}</td><td><button type="button" class="linkknopf" data-bot-verkauf="${esc(p.id)}">Verkaufen</button></td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="bot-leer">Noch nichts gekauft. Unten einen Wert wählen – gebucht wird zum letzten Schlusskurs aus den Daten des Bots.</p>`}
+    <h3>Kaufen <span class="klein" style="font-weight:400">· die 15 Werte mit dem stärksten Trend; jeden anderen über den Radar (Punkt antippen → „Ins eigene Testdepot“)</span></h3>
+    ${U.length ? `<div class="bot-werkzeug" style="padding-top:0"><label for="bot-test-anteil" class="klein">Je Kauf</label><select id="bot-test-anteil">${[5, 10, 20].map(a => `<option value="${a}"${a === 10 ? " selected" : ""}>${a} % vom Startgeld (${botGeld(T.start * a / 100)})</option>`).join("")}</select></div>
+      <div class="tab-scroll"><table class="wtab"><thead><tr><th>Rang</th><th class="links">Wert</th><th>Schlusskurs</th><th class="links">Status beim Bot</th><th></th></tr></thead><tbody>
+      ${U.slice(0, 15).map(p => `<tr><td>${p.rang}</td><td class="links"><b>${esc(p.name)}</b><small>${esc(p.kuerzel)}</small></td><td>${fmt(p.kurs, 2)}<small>${botTag(botKursTag(p.id))}</small></td><td class="links"><span class="bot-status" style="--zf:${(BOT_STATUS[p.status] || BOT_STATUS.beobachten)[1]};font-weight:500">${(BOT_STATUS[p.status] || BOT_STATUS.beobachten)[0]}</span></td>
+        <td><button type="button" class="linkknopf" data-bot-kauf="${esc(p.id)}">Kaufen</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="bot-leer">In den Daten des Bots stehen gerade keine Kurse.</p>`}
+    <p class="text">Das Testdepot rechnet ohne Kosten, in US-Dollar wie der Bot, zum Schlusskurs des Stichtags – wie eine Strichliste. Es ist nur in diesem Browser gespeichert und hat mit dem Bot-Depot nichts zu tun.</p>`;
+}
+function botTestKauf(id, anteil = 10){
+  const T = botTest(), p = (BL.universum() || []).find(x => x.id === id); if (!T || !p || p.kurs == null) return false;
+  const betrag = Math.min(T.bar, T.start * anteil / 100); if (betrag < 1) { alert("Im Testdepot ist kein Cash mehr. Erst etwas verkaufen oder das Testdepot zurücksetzen."); return false; }
+  const stueck = betrag / p.kurs, tag = botKursTag(id) || BL.stand()?.tag || null, alt = T.pos.find(x => x.id === id);
+  if (alt) { alt.kurs = (alt.kurs * alt.stueck + betrag) / (alt.stueck + stueck); alt.stueck += stueck; } else T.pos.push({id, kuerzel:p.kuerzel || id, name:p.name, stueck, kurs:p.kurs, tag});
+  T.bar -= betrag; T.buch.push({tag, art:"Kauf", id, name:p.name, kurs:p.kurs, stueck, betrag}); sichere("bot_testdepot", T);
+  if (BOT.unter === "depot" && BOT.depotArt === "test") botUnterInhalt();
+  return true;
+}
+function botTestKaufFrage(id){
+  const p = (BL.universum() || []).find(x => x.id === id), T = botTest(); if (!p || !T || p.kurs == null) return;
+  if (!confirm(`„${p.name}“ ins eigene Testdepot legen?\n\n10 % vom Startgeld (${botGeld(T.start * .1)}) zum letzten Schlusskurs ${fmt(p.kurs, 2)} $${p.kursTag ? " vom " + botTag(p.kursTag) : ""}. Das ist nur dein Probe-Depot in diesem Browser – kein echtes Geld, kein Auftrag.`)) return;
+  if (botTestKauf(id, 10)) { BOT.unter = "depot"; BOT.depotArt = "test"; sichere("bot_unter", BOT.unter); botUnten(); $("#bot-unten").scrollIntoView({block:"start", behavior:botRuhig() ? "auto" : "smooth"}); }
+}
+function botTestVerkauf(id){
+  const S = botTestStand(); if (!S) return; const p = S.pos.find(x => x.id === id); if (!p) return;
+  S.T.bar += p.wert; S.T.pos = S.T.pos.filter(x => x.id !== id); S.T.buch.push({tag:botKursTag(id) || BL.stand()?.tag || null, art:"Verkauf", id, name:p.name, kurs:p.kursJetzt, stueck:p.stueck, betrag:p.wert}); sichere("bot_testdepot", S.T); botUnterInhalt();
+}
+function botTestExport(art){
+  const S = botTestStand(); if (!S) return;
+  const zahl = x => String(Math.round(x * 10000) / 10000).replace(".", ",");
+  const text = art === "json" ? JSON.stringify({hinweis:"Eigenes Probe-Depot aus dem Tool – kein echtes Geld", stand:BL.stand()?.tag || null, startgeld:S.T.start, cash:S.T.bar, wert:S.wert, positionen:S.pos.map(p => ({id:p.id, name:p.name, stueck:p.stueck, kaufkurs:p.kurs, kurs:p.kursJetzt, wert:p.wert})), buchungen:S.T.buch}, null, 1)
+    : ["Tag;Art;Kürzel;Name;Kurs;Stück;Betrag", ...S.T.buch.map(b => [b.tag || "", b.art, b.id, '"' + String(b.name).replace(/"/g, '""') + '"', zahl(b.kurs), zahl(b.stueck), zahl(b.betrag)].join(";"))].join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([art === "csv" ? "﻿" + text : text], {type:art === "json" ? "application/json" : "text/csv;charset=utf-8"}));
+  a.download = `bot-testdepot-${BL.stand()?.tag || "stand"}.${art}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  BOT.letzterExport = {art, name:a.download, zeichen:text.length, anfang:text.slice(0, 160)};
+}
+// b) Makro & Arbeitsmarkt: Kennzahlen mit Trendpfeil und Mini-Linie, darunter „So lief der Markt früher in dieser Lage“. Daraus wurde keine handelbare Regel – das steht dabei.
+function botUnterMakro(el){
+  const M = BL.makro(), profi = MODUS === "profi";
+  if (!M) { el.innerHTML = `<p class="bot-leer">Die Makro-Daten fehlen noch.</p>`; return; }
+  const K = M.kennzahlen.filter(x => profi || x.wichtig), L = M.lagen.filter(x => profi || x.gilt), pfeil = {1:"↗", 0:"→", "-1":"↘"}, sahm = M.kennzahlen.find(x => x.sahm)?.sahm, P = M.pruefung;
+  el.innerHTML = `${M.satz ? `<p class="bot-ehrlich" style="margin-top:var(--s3)">${esc(M.satz)}</p>` : ""}
+    <div class="bot-makro">${K.map((x, i) => `<div class="bot-mk"${x.text ? ` title="${esc(x.text)}"` : ""}><span>${esc(x.name)}</span><b>${esc(x.wert)}</b>${x.trend != null ? `<em>${pfeil[x.trend] || ""} ${esc(x.trendText)}</em>` : ""}${x.reihe && x.reihe.length > 2 ? `<canvas data-bot-mk="${i}" role="img" aria-label="Verlauf: ${esc(x.name)}"></canvas>` : ""}</div>`).join("")}
+      ${sahm ? `<div class="bot-mk" title="${esc(sahm.erklaerung || "")}"><span>Sahm-Wert (Warnzeichen am Arbeitsmarkt)</span><b>${fmt(sahm.wert, 2)}</b><em>Schwelle ${fmt(sahm.schwelle, 1)} · ${sahm.ausgeloest ? "ausgelöst" : "nicht ausgelöst"}</em></div>` : ""}</div>
+    <h3>So lief der Markt früher in dieser Lage${M.stand ? ` <span class="klein" style="font-weight:400">· „gilt heute“ nach dem Stand von ${esc(monatDe(M.stand))}</span>` : ""}</h3>
+    ${L.length ? `<div class="tab-scroll"><table class="wtab"><thead><tr><th class="links">Lage</th><th>gilt heute</th><th>Fälle</th><th>12 Monate danach</th><th>Normalfall</th>${profi ? `<th>Unterschied (90-%-Spanne)</th>` : ""}<th class="links">verlässlich?</th></tr></thead><tbody>
+      ${L.map(x => `<tr><td class="links warum"${x.text ? ` title="${esc(x.text)}"` : ""}><b>${esc(x.name)}</b>${profi ? "" : `<small>${esc(x.text || "")}</small>`}</td><td>${x.gilt == null ? "–" : x.gilt ? "<b>ja</b>" : "nein"}</td><td>${x.phasen ?? "–"}<small class="eng">Phasen${x.monate != null ? ` · ${x.monate} Monate` : ""}</small></td>
+        <td class="${x.ergebnis > 0 ? "pos" : x.ergebnis < 0 ? "neg" : ""}">${vz(x.ergebnis, 1, " %")}</td><td>${vz(x.normal, 1, " %")}</td>${profi ? `<td>${vz(x.unterschied, 1)}<small>${x.spanne ? vz(x.spanne[0], 1) + " bis " + vz(x.spanne[1], 1) : ""}</small></td>` : ""}<td class="links">${x.verlaesslich == null ? "–" : x.verlaesslich ? "ja" : "nein"}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="bot-leer">${M.lagen.length ? "Heute gilt keine der geprüften Lagen." : "Die Auswertung der Lagen fehlt noch."}</p>`}
+    <p class="text">${M.markt ? "Gemessen am " + esc(M.markt) + ". " : ""}„Fälle“ sind voneinander unabhängige Phasen – die ehrlichere Zahl als die Monate.${profi ? "" : " In „Profi“ stehen alle Kennzahlen und alle " + M.lagen.length + " Lagen."}${M.hinweis ? " " + esc(M.hinweis) : ""}${M.luecke ? " " + esc(M.luecke) : ""}</p>
+    ${M.lesehilfe.length ? `<details class="mehr"${profi ? " open" : ""}><summary>Was die Prüfung der Lagen ergab</summary><ul>${M.lesehilfe.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
+    ${profi && P && Array.isArray(P.stufe1) && P.stufe1.length ? `<h3>Prüfung der Vorhersage-Modelle <span class="klein" style="font-weight:400">· Güte über 0 hieße: besser als die Grundquote</span></h3>
+      <div class="tab-scroll"><table class="wtab"><thead><tr><th class="links">Vorhersage</th><th class="links">Modell</th><th>Güte</th><th>90-%-Spanne</th><th>Phasen</th><th class="links">besser als die Grundquote?</th></tr></thead><tbody>
+      ${P.stufe1.map(z => `<tr><td class="links warum">${esc(String(z.vorhersage).replace(/hoeher/g, "höher"))}</td><td class="links">${esc(z.modell)}</td><td>${fmt(z.guete, 3)}</td><td>${z.spanne_90 ? fmt(z.spanne_90[0], 2) + " bis " + fmt(z.spanne_90[1], 2) : "–"}</td><td>${z.phasen ?? "–"}</td><td class="links">${z.besser_als_grundquote ? "ja" : "nein"}</td></tr>`).join("")}</tbody></table></div>
+      <p class="text">„Kern“ ist das Vorhersage-Modell mit fünf Grundgrößen (gelernt ab 1955) – darauf stützen sich die Aussagen. „Kern+“ nimmt zusätzlich die Industrieproduktion und die Erstanträge auf Arbeitslosenhilfe dazu (ab 1967) und steht nur zur Gegenprobe dabei.</p>` : ""}`;
+  K.forEach((x, i) => { const cv = el.querySelector(`[data-bot-mk="${i}"]`); if (cv) botLinien(cv, [[x.reihe, botFarbe("--akzent"), 1.4]], {punkt:true}); });
+}
+// c) Rückrechnung & Journal: Monats-Renditen als Gitter, Kennzahlen neben Nasdaq-100 und S&P 500, alle Einschränkungen, filterbares Journal (stückweise)
+function botUnterRueck(el){
+  const r = BL.rueck(BOT.regel), d = BL.depot(BOT.regel), profi = MODUS === "profi";
+  if (!r) { el.innerHTML = `<p class="bot-leer">Die Rückrechnung für diese Regel fehlt noch.</p>`; return; }
+  const mx = Math.max(1, ...r.monate.flatMap(j => j.m.filter(v => v != null).map(Math.abs)));
+  const zelle = v => v == null ? `<span></span>` : `<span class="z" style="--zf:var(${v >= 0 ? "--pos" : "--neg"});--st:${Math.round(8 + 52 * Math.min(1, Math.abs(v) / Math.min(mx, 15)))}%" title="${vz(v, 1, " %")}">${Math.round(v) || 0}</span>`;
+  const K = r.kenn.filter(x => profi || x.einfach), T = r.treffer, E = r.einschraenkungen;
+  const JS = ((d && d.journal) || []).map(x => ({...x, quelle:"start", name:x.name || (x.kuerzel ? BL.name(x.kuerzel) : "")}));
+  const J = [...r.journal.map(x => ({...x, quelle:"rueck", name:BL.name(x.kuerzel)})), ...JS].sort((a, b) => a.tag < b.tag ? 1 : a.tag > b.tag ? -1 : 0);
+  /* Vorgabe: „seit Start“, sobald es dort Käufe oder Verkäufe gibt, sonst die Rückrechnung; gemischt bleibt als dritte Auswahl */
+  if (!BOT.journalF.gewaehlt) BOT.journalF.quelle = JS.some(x => x.art === "Kauf" || x.art === "Verkauf") ? "start" : "rueck";
+  const F3 = BOT.journalF, such = norm(F3.wert), JF = J.filter(x => (F3.quelle === "alle" || x.quelle === F3.quelle) && (F3.art === "alle" || x.art === F3.art) && (!such || norm(x.name + " " + (x.kuerzel || "") + " " + (x.quelle === "start" ? x.grund : "")).includes(such)));
+  el.innerHTML = `<p class="bot-ehrlich" style="margin-top:var(--s3)"><b>Rückrechnung – so wäre es gelaufen. Kein Beweis für die Zukunft.</b>${BL.urteilSatz(BOT.regel) ? " " + esc(BL.urteilSatz(BOT.regel)) : ""}</p>
+    ${r.monate.length ? `<h3>Rendite je Monat in Prozent <span class="klein" style="font-weight:400">· ${botTag(r.von)} bis ${botTag(r.bis)}</span></h3>
+      <div class="bot-monate" role="table" aria-label="Rendite je Monat"><span class="kopf"></span>${["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"].map(m => `<span class="kopf">${m}</span>`).join("")}<span class="kopf">Jahr</span>
+        ${r.monate.map(j => `<span class="jahr">${j.jahr}</span>${j.m.map(zelle).join("")}<span class="summe ${j.summe > 0 ? "pos" : j.summe < 0 ? "neg" : ""}">${j.summe == null ? "" : vz(j.summe, 0)}</span>`).join("")}</div>` : ""}
+    <h3>Kennzahlen neben Nasdaq-100 und S&amp;P 500 <span class="klein" style="font-weight:400">· Kaufen und Halten im selben Zeitraum</span></h3>
+    <div class="bot-zwei"><div class="tab-scroll"><table class="wtab"><thead><tr><th class="links"></th><th>Regel</th><th>Nasdaq-100</th><th>S&amp;P 500</th></tr></thead><tbody>
+      ${K.map(x => `<tr><td class="links warum">${esc(x.name)}</td><td><b>${esc(x.regel)}</b></td><td>${esc(x.ndx)}</td><td>${esc(x.spx)}</td></tr>`).join("")}</tbody></table>
+      ${T ? `<p class="text" style="padding-top:8px">Abgeschlossene Positionen im Plus: ${T.gewinner ?? "–"} von ${T.von} (${fmt(T.prozent, 0, " %")})${T.pf != null ? ` · Gewinn zu Verlust ${fmt(T.pf, 2)} : 1` : ""}${T.offen ? ` · ${T.offen} am Ende noch offen` : ""}. ${esc(T.hinweis)}</p>` : ""}</div>
+      ${E.length ? `<div class="bot-einschr"><b>Einschränkungen dieser Rechnung</b><ul>${E.map(x => `<li>${botT(x.text)}${x.quelle ? ` <small>(${esc(x.quelle)})</small>` : ""}</li>`).join("")}</ul></div>` : ""}</div>
+    <h3>Journal <span class="klein" style="font-weight:400">· ${JF.length.toLocaleString("de-DE")} von ${J.length.toLocaleString("de-DE")} Buchungen</span></h3>
+    <div class="bot-werkzeug" style="padding-top:0"><select id="bot-j-quelle" aria-label="Quelle"><option value="start">seit Start</option><option value="rueck">Rückrechnung</option><option value="alle">beides gemischt</option></select>
+      <select id="bot-j-art" aria-label="Art"><option value="alle">alle Buchungen</option><option value="Kauf">nur Kauf</option><option value="Verkauf">nur Verkauf</option></select>
+      <input type="search" id="bot-j-wert" placeholder="Wert filtern …" aria-label="Wert filtern" value="${esc(F3.wert)}"></div>
+    ${JF.length ? `<div class="tab-scroll"><table class="wtab"><thead><tr><th class="links">Tag</th><th class="links">Art</th><th class="links">Wert</th><th>Kurs</th><th>Betrag</th><th class="links">Begründung</th></tr></thead><tbody>
+      ${JF.slice(0, BOT.journalN).map(x => `<tr${x.breit ? ` class="bot-j-breit"` : ""}><td class="links">${botTag(x.tag)}${F3.quelle === "alle" ? `<small>${x.quelle === "rueck" ? "Rückrechnung" : "seit Start"}</small>` : ""}</td><td class="links"><b class="${x.art === "Kauf" ? "pos" : x.art === "Verkauf" ? "neg" : ""}">${esc(x.art)}</b></td>${x.breit ? `<td class="warum" colspan="4">${botT(x.grund)}</td>`
+        : `<td class="links">${esc(x.name)}<small>${esc(x.kuerzel || "")}</small></td><td>${x.kurs == null ? "" : fmt(x.kurs, 2)}</td><td>${x.betrag == null ? "" : botGeld(x.betrag)}${x.kosten != null ? `<small class="eng">Kosten ${fmt(x.kosten, 2)} $</small>` : ""}</td><td class="warum">${botT(x.grund)}</td>`}</tr>`).join("")}</tbody></table></div>
+      ${JF.length > BOT.journalN ? `<button type="button" class="knopf leise bot-mehr-knopf" id="bot-j-mehr">Weitere ${Math.min(40, JF.length - BOT.journalN)} laden</button>` : ""}` : `<p class="bot-leer">Keine Buchung für diesen Filter.</p>`}`;
+  $("#bot-j-quelle").value = F3.quelle; $("#bot-j-art").value = F3.art;
+  const neu = () => { BOT.journalN = 40; const y = $("#haupt").scrollTop; botUnterRueck(el); $("#haupt").scrollTop = y; };
+  el.onclick = ev => { if (ev.target.closest("#bot-j-mehr")) { BOT.journalN += 40; const y = $("#haupt").scrollTop; botUnterRueck(el); $("#haupt").scrollTop = y; } };
+  $("#bot-j-quelle").onchange = ev => { F3.quelle = ev.target.value; F3.gewaehlt = true; neu(); };
+  $("#bot-j-art").onchange = ev => { F3.art = ev.target.value; neu(); };
+  $("#bot-j-wert").onchange = ev => { F3.wert = ev.target.value; neu(); };
+}
+
+// ---- 7 Brücke aus der Wert-Ansicht: dezente Pille neben „Merken“, nur wenn der Wert im Bot-Universum ist und die Signale des Bots schon da sind
+function botPille(id){
+  const p = BL.pille(id); if (!p) return "";
+  return `<button type="button" class="bot-pille" data-bot-sprung="${esc(id)}" title="Zum Reiter „Bot“: dieser Wert im Markt-Radar der Regel „Stärkste 5“">${esc(p)}</button>`;
+}
+function botPilleNach(){ const el = $("#bot-pille-platz"); if (el && AKTIV) el.innerHTML = botPille(AKTIV); }
+document.addEventListener("click", ev => { const b = ev.target.closest?.("[data-bot-sprung]"); if (b) { zeigeBot({regel:"staerkste5", hervor:b.dataset.botSprung}); ansicht("haupt"); } });
+/* ==== BOT-REITER ENDE ==== */
 start();
 </script>
 </body>
