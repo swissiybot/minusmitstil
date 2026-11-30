@@ -8391,8 +8391,21 @@ const BL = {
       naechste, heute:!!E?.heute, ausfuehrungAm:E?.ausfuehrung_am || null, ausfuehrungGeschaetzt:!!E?.ausfuehrung_geschaetzt, marktlage:S?.marktlage?.text || null, klumpen:D.klumpen_warnung?.text || S?.klumpen_warnung?.text || null, klumpenPlan:S?.klumpen_warnung_nach_plan?.text || null,
       verlauf:D.verlauf ? {t:D.verlauf.t, v:D.verlauf.depot, ndx:D.verlauf.qqq, spx:D.verlauf.spy} : null,
       marken:Object.entries(tage).map(([s, n]) => ({t:s.split("|")[0], art:s.split("|")[1], text:n > 1 ? String(n) : ""})),
-      journal:(D.journal || []).map(j => { const m = /^(Kauf|Verkauf) ([\d.,]+) Stück (\S+) zu ([\d.,]+) = ([\d.,]+) \(Kosten ([\d.,]+)\) – (.+?)\.?$/.exec(j.text || ""), z = t => +t.replace(/\./g, "").replace(",", ".");
-        return m && m[1] === j.art ? {tag:j.tag, art:j.art, kuerzel:m[3], stueck:z(m[2]), kurs:z(m[4]), betrag:z(m[5]), kosten:z(m[6]), grund:m[7]} : {tag:j.tag, art:j.art, grund:j.text, breit:true}; })};
+      journal:(D.journal || []).map(j => BL.journalZeile(j))};
+  },
+  /* Eine Journal-Zeile „seit Start“: Spalten aus den Feldern der Datei. Fehlt ein Feld (ältere Datei), wird der Text im festen Muster zerlegt;
+     passt auch das nicht, bleibt der Text unverändert über die volle Breite stehen. */
+  journalZeile(j){
+    const z = t => +t.replace(/\./g, "").replace(",", ".");
+    if (j.art === "Kauf" || j.art === "Verkauf") {
+      if (j.kuerzel && j.kurs != null && j.betrag != null) return {tag:j.tag, art:j.art, kuerzel:j.kuerzel, name:j.name || "", stueck:j.stueck ?? null, kurs:j.kurs, betrag:j.betrag, kosten:j.kosten ?? null, grund:j.grund || ""};
+      const m = /^(Kauf|Verkauf) ([\d.,]+) Stück (\S+) zu ([\d.,]+) = ([\d.,]+) \(Kosten ([\d.,]+)\) – (.+?)\.?$/.exec(j.text || "");
+      if (m && m[1] === j.art) return {tag:j.tag, art:j.art, kuerzel:m[3], stueck:z(m[2]), kurs:z(m[4]), betrag:z(m[5]), kosten:z(m[6]), grund:m[7]};
+    }
+    if (Array.isArray(j.ziel) && j.entscheidung_vom) { const ziel = j.ziel.length ? "Ziel " + j.ziel.map(x => `${x.name || x.kuerzel} ${fmt(x.anteil_prozent, 0)} %`).join(", ") : "Ziel: alles Cash";
+      return {tag:j.tag, art:j.art, breit:true, grund:`${j.uebernahme ? "Übernahme des Stands" : "Entscheidung"} vom ${botTag(j.entscheidung_vom)}: ${ziel}.${j.schalter_an != null ? ` Schalter ${j.schalter_an ? "an" : "aus"}.` : ""}`}; }
+    if (j.art === "Start" && j.betrag != null) return {tag:j.tag, art:j.art, breit:true, grund:`Start mit ${botGeld(j.betrag)} Modellgeld in Cash.`};
+    return {tag:j.tag, art:j.art, grund:j.text || "", breit:true};
   },
   abweichungen(){ return BOT.d?.depot?.abweichungen || []; },
   universum(){
@@ -8997,7 +9010,7 @@ function botUnterRueck(el){
   const mx = Math.max(1, ...r.monate.flatMap(j => j.m.filter(v => v != null).map(Math.abs)));
   const zelle = v => v == null ? `<span></span>` : `<span class="z" style="--zf:var(${v >= 0 ? "--pos" : "--neg"});--st:${Math.round(8 + 52 * Math.min(1, Math.abs(v) / Math.min(mx, 15)))}%" title="${vz(v, 1, " %")}">${Math.round(v) || 0}</span>`;
   const K = r.kenn.filter(x => profi || x.einfach), T = r.treffer, E = r.einschraenkungen;
-  const JS = ((d && d.journal) || []).map(x => ({...x, quelle:"start", name:x.kuerzel ? BL.name(x.kuerzel) : ""}));
+  const JS = ((d && d.journal) || []).map(x => ({...x, quelle:"start", name:x.name || (x.kuerzel ? BL.name(x.kuerzel) : "")}));
   const J = [...r.journal.map(x => ({...x, quelle:"rueck", name:BL.name(x.kuerzel)})), ...JS].sort((a, b) => a.tag < b.tag ? 1 : a.tag > b.tag ? -1 : 0);
   /* Vorgabe: „seit Start“, sobald es dort Käufe oder Verkäufe gibt, sonst die Rückrechnung; gemischt bleibt als dritte Auswahl */
   if (!BOT.journalF.gewaehlt) BOT.journalF.quelle = JS.some(x => x.art === "Kauf" || x.art === "Verkauf") ? "start" : "rueck";
