@@ -21,8 +21,14 @@ ihrer Vorgaengerin (bot_tagebuch_pruefung.py prueft die Kette). Der Stand von he
     Tages (Entscheidung nur mit Daten bis zum Vortag, Ausfuehrung zur Eroeffnung des Tages selbst).
   - Verarbeitet werden nur ABGESCHLOSSENE Handelstage (Datum vor dem heutigen Datum in New York).
 
+START: Der Starttag ist KEIN eigener Entscheidungstag (ein frei gewaehlter Tag waere eine neue, ungetestete Variante). Das
+Depot uebernimmt zur ersten Eroeffnung nach dem Start die Ziel-Gewichte, die die Regel an ihrem letzten REGULAEREN
+Entscheidungstag (letzter Wochen- bzw. Monatsschluss bis zum Starttag) festgelegt haette; danach gelten nur noch regulaere
+Entscheidungstage. Fuer „Staerkste 5“ wird die Auswahl dafuer 52 Wochen lang vorgerechnet (nur die Auswahl, kein Depot),
+damit auch Werte auf Platz 6 bis 10 dabei sind, die die Regel zu diesem Zeitpunkt noch gehalten haette.
+
 ABWEICHUNGEN von der Rueckrechnungs-Fassung (siehe ABWEICHUNGEN unten; stehen auch in den Daten der Seite):
-  Start-Entscheidung am Starttag, eine Aktiengattung je Firma, Ausbuchen nach 5 Handelstagen ohne Kurs, Warten auf
+  Uebernahme des Stands beim Start, eine Aktiengattung je Firma, Ausbuchen nach 5 Handelstagen ohne Kurs, Warten auf
   vollstaendige Kurse (hoechstens 3 Handelstage), heutige Nasdaq-100-Liste statt rekonstruierter Mitgliedschaft.
 """
 import datetime as dt
@@ -48,6 +54,7 @@ KOSTEN = bot.KOSTEN
 KALENDER_AB = "1999-03-10"          # wie in der Forschungsrunde (gleiche Zahlen bis auf die letzte Stelle)
 OHNE_KURS_TAGE = 5                  # so viele Handelstage in Folge ohne Kurs -> Position wird zum letzten bekannten Kurs ausgebucht
 WARTE_TAGE = 3                      # so lange wird hoechstens auf vollstaendige Kurse eines Tages gewartet
+VORLAUF_WOCHEN = 52                 # „Staerkste 5“: so lange wird die Auswahl vor dem Start vorgerechnet (Rang-Hysterese braucht Vorgeschichte)
 INDEX, HEBEL2X = "QQQ", "QLD"
 REGELN = {
     "staerkste5": {"name": "Stärkste 5", "familie": "A-beides", "takt": "woche",
@@ -58,8 +65,9 @@ REGELN = {
                "kurz": "Stehen QQQ und SPY über ihrer 40-Wochen-Linie: QQQ – sonst Cash. Monatlich geprüft."},
 }
 ABWEICHUNGEN = [
-    {"kurz": "Start-Entscheidung", "text": "Der Starttag gilt für alle drei Regeln als Entscheidungstag (Umsetzung zur nächsten Eröffnung). "
-     "Die Rückrechnung begann an einem Tag, der ohnehin Wochen- und Monatsende war."},
+    {"kurz": "Start: Übernahme des Stands", "text": "Der Starttag ist kein eigener Entscheidungstag. Das Depot übernimmt zur ersten Eröffnung nach dem Start die "
+     "Ziel-Gewichte vom letzten regulären Wochen- bzw. Monatsschluss; danach gelten nur reguläre Entscheidungstage. Für „Stärkste 5“ wird die Auswahl dafür "
+     f"{VORLAUF_WOCHEN} Wochen vorgerechnet (mit der heutigen Werteliste). Die Rückrechnung begann an einem Tag, der ohnehin Wochen- und Monatsende war."},
     {"kurz": "Eine Aktiengattung je Firma", "text": "GOOG und GOOGL zählen als eine Firma; nur die zuerst gelistete Gattung nimmt teil. "
      "In der Rückrechnung konnten beide gleichzeitig im Depot liegen."},
     {"kurz": "Werte ohne Kurs", "text": f"Hat ein gehaltener Wert {OHNE_KURS_TAGE} Handelstage in Folge keinen Kurs (eine volle Handelswoche – länger als jeder "
@@ -200,9 +208,30 @@ def ziel(regel: str, k: Kurse, i: int, auswahl: list[str], folge: list[str], n: 
     return {"gewichte": w, "auswahl": [], "rein": {s: grund for s in w}, "raus": {s: grund for s in (INDEX, HEBEL2X) if s not in w}, "schalter": sch}
 
 
-def entscheidungstag(regel: str, k: Kurse, i: int, start_i: int, start_entscheidung: bool = True) -> bool:
-    flag = k.ist_we if REGELN[regel]["takt"] == "woche" else k.ist_me
-    return bool(flag[i]) or (start_entscheidung and i == start_i)
+def entscheidungstag(regel: str, k: Kurse, i: int) -> bool:
+    """Regulaerer Entscheidungstag: letzter Handelstag der Woche bzw. des Monats (sicher, sobald ein spaeterer Handelstag in den Kursen steht)."""
+    return bool((k.ist_we if REGELN[regel]["takt"] == "woche" else k.ist_me)[i])
+
+
+def uebernahme(regel: str, k: Kurse, start_i: int, folge: list[str]) -> dict:
+    """Start: Ziel-Gewichte vom letzten regulaeren Entscheidungstag bis einschliesslich Starttag. Bei „Staerkste 5“ wird die Auswahl
+    VORLAUF_WOCHEN lang Woche fuer Woche vorgerechnet (Rang-Hysterese), ohne Depot und ohne Buchungen."""
+    d = start_i
+    while d > 0 and not entscheidungstag(regel, k, d):
+        d -= 1
+    auswahl: list[str] = []
+    if regel == "staerkste5":
+        for j in np.flatnonzero(k.ist_we[:d]):
+            if j >= d - VORLAUF_WOCHEN * 5 - 4:
+                auswahl = ziel(regel, k, int(j), auswahl, folge)["auswahl"]
+    z = ziel(regel, k, d, auswahl, folge)
+    text = f"Start: Übernahme des Stands vom {k.tag(d)}"
+    if regel == "staerkste5":
+        platz = {s: r + 1 for r, (s, _) in enumerate(k.rangliste(d, folge(d) if callable(folge) else folge))}
+        rein = {s: f"{text} – damals Platz {platz[s]}" for s in z["auswahl"]}
+    else:
+        rein = {s: f"{text} – damals Trend-Schalter an" for s in z["gewichte"]}
+    return z | {"tag_i": d, "rein": rein}
 
 
 # ================================================================= Ein Handelstag
@@ -244,9 +273,10 @@ def tagesschritt(regel: str, alt: dict, k: Kurse, i: int, start_i: int, folge: l
                 del q[s], pos[s]
         auftraege.append({"art": "Kauf" if menge > 0 else "Verkauf", "kuerzel": s, "kurs": kurs, "stueck": abs(menge), "betrag": betrag, "kosten": geb, "grund": grund})
 
-    # 1) War der Vortag Entscheidungstag? Dann Ziel-Gewichte (Wissen bis Vortag) zur heutigen Eroeffnung umsetzen
-    if entscheidungstag(regel, k, v, start_i, korrekturen):
-        z = ziel(regel, k, v, auswahl, folge)
+    # 1) War der Vortag Entscheidungstag (oder der Starttag: Uebernahme)? Dann Ziel-Gewichte (Wissen bis Vortag) zur heutigen Eroeffnung umsetzen
+    start = korrekturen and v == start_i
+    if start or entscheidungstag(regel, k, v):
+        z = uebernahme(regel, k, v, folge) if start else ziel(regel, k, v, auswahl, folge)
         auswahl, soll_w = z["auswahl"], z["gewichte"]
         kurs = {s: k.O[i, col[s]] for s in set(q) | set(soll_w)}
         handelbar = sorted(s for s, x in kurs.items() if np.isfinite(x))
@@ -272,7 +302,7 @@ def tagesschritt(regel: str, alt: dict, k: Kurse, i: int, start_i: int, folge: l
         nicht = sorted(s for s in set(q) | set(soll_w) if s not in handelbar)
         if nicht:
             hinweise.append("Ohne Eröffnungskurs, nicht gehandelt: " + ", ".join(nicht))
-        entscheidung = {"tag": k.tag(v), "ziel": {s: round(w, 6) for s, w in soll_w.items()}, "schalter": z["schalter"]}
+        entscheidung = {"tag": k.tag(z["tag_i"] if start else v), "ziel": {s: round(w, 6) for s, w in soll_w.items()}, "schalter": z["schalter"]} | ({"uebernahme": True} if start else {})
     # 2) Werte ohne Kurs ausbuchen
     if korrekturen:
         for s in sorted(q):
@@ -296,7 +326,9 @@ def vollstaendig(alt: dict, k: Kurse, i: int, start_i: int, folge: list[str]) ->
     werte = {"QQQ", "SPY"}
     for regel, d in alt["regeln"].items():
         werte |= {p["kuerzel"] for p in d["positionen"] if k.fehlt[i - 1, k.spalte[p["kuerzel"]]] == 0}
-        if entscheidungstag(regel, k, i - 1, start_i):
+        if i - 1 == start_i:
+            werte |= set(uebernahme(regel, k, i - 1, folge)["gewichte"])
+        elif entscheidungstag(regel, k, i - 1):
             werte |= set(ziel(regel, k, i - 1, d["auswahl"], folge)["gewichte"])
     return all(np.isfinite(k.O[i, k.spalte[s]]) and np.isfinite(k.C[i, k.spalte[s]]) for s in werte)
 

@@ -30,9 +30,13 @@ r2 = lambda x: None if x is None or not np.isfinite(x) else round(float(x), 2)
 EINSCHRAENKUNGEN = {
     "staerkste5": [
         ("Die Prüfzeit war nicht unberührt: Dass „nur Momentum“ 2015–2026 gut aussah, war vorher bekannt – diese Regel ist am stärksten vorbelastet.", "Vorab-Festlegung"),
-        ("Bis Ende 2024 lag die Regel etwa gleichauf mit QQQ ({a_bis_2024} % gegen {q_bis_2024} % pro Jahr); der Vorsprung entstand erst 2025/2026.", "Nachrechnung aus dieser Kurve; so auch die unabhängige Gegenprüfung"),
+        ("Bis Ende 2024 lag die Regel gleichauf mit QQQ ({a_bis_2024} % gegen {q_bis_2024} % pro Jahr); der Vorsprung entstand erst 2025/2026.", "Nachrechnung aus dieser Kurve; so auch die unabhängige Gegenprüfung (20,76 gegen 20,79 %)"),
         ("Der Gewinn hängt an wenigen Werten: Die drei besten (EWY, NVDA, TSLA) liefern 47,5 % des Gesamtgewinns, die besten zehn 88,6 %.", "Härtetest"),
-        ("Ohne die drei größten Gewinner bleiben 16,6 % pro Jahr – unter QQQ.", "unabhängige Gegenprüfung"),
+        ("Ohne die drei größten Gewinner (EWY, NVDA, TSLA) bleiben 16,64 % pro Jahr – unter QQQ.", "unabhängige Gegenprüfung"),
+        ("Der Vorsprung ist statistisch nicht von Zufall zu unterscheiden (t-Wert 0,73); besser als QQQ in 5 von 10 Jahren.", "unabhängige Gegenprüfung"),
+        ("Im zweiten Quartal 2026 lag faktisch 70 % in einer Wette auf Speicherchips (35 % Südkorea-ETF EWY plus 35 % WDC/STX/MU); die Branchengrenze erkennt das nicht.", "unabhängige Gegenprüfung"),
+        ("Anderer Wochentag der Entscheidung: 19,4 bis 24,6 % pro Jahr.", "unabhängige Gegenprüfung"),
+        ("Steuern sind nicht gerechnet – bei rund 3,4-fachem Umschlag pro Jahr.", "unabhängige Gegenprüfung"),
         ("Es trägt nur die Fassung mit 5 Werten: Mit 10 Werten erreichen nur 3 von 12 Einstellungen das Nebenziel, mit 20 keine. Die mittlere Rendite aller 36 Nachbar-Einstellungen liegt mit 17,1 % unter QQQ.", "Härtetest"),
         ("Der größte Rückgang (−33,1 %) liegt nur knapp unter dem von QQQ (−35,1 %) und lief am Ende der Prüfzeit noch.", "Prüf-Lauf"),
         ("Nicht voll investiert: im Schnitt rund 21 % Cash, weil 5 Werte mit höchstens 15 % je Einzelaktie keine 100 % ergeben.", "Prüf-Lauf"),
@@ -43,7 +47,11 @@ EINSCHRAENKUNGEN = {
     "hebel": [
         ("Der Vorsprung kommt aus dem Hebel in einem Jahrzehnt, in dem QQQ 18,7 % pro Jahr machte. Dauerhaft halb QLD, halb QQQ ohne Schalter hätte 24,1 % gebracht – bei −50,9 % Rückgang. Der Schalter liefert den Schutz, nicht die Mehrrendite.", "Härtetest"),
         ("Seit 2023 weit hinter QQQ: +59,8 % gegen +133,4 %.", "Härtetest"),
-        ("Hängt am Entscheidungstag: In 6 von 11 Varianten des Entscheidungstags durchgefallen.", "unabhängige Gegenprüfung"),
+        ("Hängt am Entscheidungstag: In 6 von 11 Varianten des Entscheidungstags durchgefallen; je nach Tag 17,7 bis 23,7 % pro Jahr, größter Rückgang −22,6 bis −40,9 %.", "unabhängige Gegenprüfung"),
+        ("Eine einzige knappe Entscheidung (31.05.2019, S&P 500 nur 0,14 % über der Linie) macht 1,7 Punkte pro Jahr aus.", "unabhängige Gegenprüfung"),
+        ("Bei jedem Start ab Ende 2018 gleichauf oder hinter QQQ.", "unabhängige Gegenprüfung"),
+        ("Der Vorsprung ist statistisch nicht von Zufall zu unterscheiden (t-Wert 0,37).", "unabhängige Gegenprüfung"),
+        ("Steuern sind nicht gerechnet.", "unabhängige Gegenprüfung"),
         ("Nur das reine Trend-Signal trägt: Von 10 Nachbar-Einstellungen schlagen nur die 2 mit dem reinen Trend-Signal QQQ.", "Härtetest"),
         ("Schlechtester Monat −17,5 % (November 2026, am Ende der Prüfzeit noch nicht abgeschlossen); die Regel prüft nur zum Monatsende.", "Härtetest"),
         ("QLD ist ein US-Produkt in Dollar und für Privatanleger in der EU meist nicht kaufbar; ein europäisches Gegenstück, Wechselkurs und Steuern sind nicht gerechnet.", "Datenlage"),
@@ -54,6 +62,8 @@ EINSCHRAENKUNGEN = {
         ("Dafür kleinerer Rückgang (−19,9 % gegen −35,1 %) und etwas höherer Sharpe (0,82 gegen 0,76). Es ist ein Schutz-Depot, kein Renditebringer.", "Prüf-Lauf"),
         ("Im Markt war es rund 81 % der Zeit; in starken Phasen nach einem Ausstieg läuft es hinterher (2023: +27,7 % gegen +54,9 %).", "Prüf-Lauf"),
         ("Die Regel prüft nur zum Monatsende: Einbrüche innerhalb eines Monats trägt sie voll mit.", "Regel"),
+        ("Steuern sind nicht gerechnet.", "Datenlage"),
+        ("Für diese Regel gab es keine eigene unabhängige Gegenprüfung.", "Datenlage"),
     ],
 }
 

@@ -82,30 +82,25 @@ def klumpen(symbole: list[str], info: dict) -> dict | None:
 
 
 # ================================================================= bot_signale.json
-def _entscheidung(k: D.Kurse, regel: str, i: int, start_i: int) -> dict:
-    """Ist der Stichtag Entscheidungstag? Sicher, wenn ein spaeterer Handelstag schon in der Kursdatei steht oder es der Starttag ist;
+def _entscheidung(k: D.Kurse, regel: str, i: int) -> dict:
+    """Ist der Stichtag ein regulaerer Entscheidungstag? Sicher, wenn ein spaeterer Handelstag schon in der Kursdatei steht;
     sonst nach dem Kalender geschaetzt (ein Boersenfeiertag kann das verschieben)."""
     woche = D.REGELN[regel]["takt"] == "woche"
     tag = k.kal[i]
-    naechster = tag + pd.offsets.BDay(1)
-    geschaetzt = (naechster.to_period("W-FRI") != tag.to_period("W-FRI")) if woche else (naechster.month != tag.month)
-    if i == start_i:
-        heute, sicher, grund = True, True, "Start-Entscheidung am Starttag"
-    elif i < len(k.kal) - 1:
-        heute, sicher, grund = bool((k.ist_we if woche else k.ist_me)[i]), True, "Wochenschluss" if woche else "Monatsschluss"
-    else:
-        heute, sicher, grund = bool(geschaetzt), False, ("Wochenschluss" if woche else "Monatsschluss") + " (nach Kalender geschätzt)"
     schluss = lambda d: ((d + pd.offsets.BDay(1)).to_period("W-FRI") != d.to_period("W-FRI")) if woche else ((d + pd.offsets.BDay(1)).month != d.month)
+    sicher = i < len(k.kal) - 1
+    heute = bool((k.ist_we if woche else k.ist_me)[i]) if sicher else bool(schluss(tag))
     d = tag + pd.offsets.BDay(1)                     # naechster Wochen- bzw. Monatsschluss nach dem Stichtag (nach Kalender)
     for _ in range(40):
         if schluss(d):
             break
         d = d + pd.offsets.BDay(1)
-    return {"heute": heute, "sicher": sicher, "anlass": grund if heute else None, "naechste": d.strftime("%Y-%m-%d"), "naechste_geschaetzt": True}
+    return {"heute": heute, "sicher": sicher, "anlass": (("Wochenschluss" if woche else "Monatsschluss") + ("" if sicher else " (nach Kalender geschätzt)")) if heute else None,
+            "naechste": d.strftime("%Y-%m-%d"), "naechste_geschaetzt": True}
 
 
-def _plan(regel: str, depot: dict, k: D.Kurse, i: int, folge: list[str]) -> tuple[list[dict], dict]:
-    z = D.ziel(regel, k, i, depot["auswahl"], folge)
+def _plan(regel: str, depot: dict, k: D.Kurse, i: int, folge: list[str], start: bool = False) -> tuple[list[dict], dict]:
+    z = D.uebernahme(regel, k, i, folge) if start else D.ziel(regel, k, i, depot["auswahl"], folge)
     ist = {p["kuerzel"]: p["wert"] / depot["wert"] for p in depot["positionen"]}
     plan = []
     for s in sorted(set(ist) | set(z["gewichte"])):
@@ -134,8 +129,11 @@ def signale(k: D.Kurse, folge: list[str], gesperrt: list[dict], stand: dict, pro
            "regeln": {}}
     for regel, meta in D.REGELN.items():
         depot = stand["regeln"][regel]
-        ent = _entscheidung(k, regel, i, start_i)
-        plan, z = _plan(regel, depot, k, i, folge) if ent["heute"] else ([], None)
+        ent = _entscheidung(k, regel, i)
+        start = i == start_i                         # Starttag: zur naechsten Eroeffnung wird der Stand des letzten regulaeren Entscheidungstags uebernommen
+        plan, z = _plan(regel, depot, k, i, folge, start) if (start or ent["heute"]) else ([], None)
+        ent |= {"start_uebernahme": start, "uebernahme_vom": k.tag(z["tag_i"]) if start else None,
+                "uebernahme_vorlaeufig": bool(start and not ent["sicher"])}
         eintrag = {"name": meta["name"], "kurz": meta["kurz"], "takt": meta["takt"], "entscheidung": ent, "geplante_auftraege": plan,
                    "marktlage": ({"schalter_an": sch["an"], "abstand_qqq_prozent": r2(sch["abstand_qqq"], 1), "abstand_spy_prozent": r2(sch["abstand_spy"], 1),
                                   "text": ("Schalter an: QQQ und SPY über der 40-Wochen-Linie" if sch["an"] else "Schalter aus: QQQ oder SPY unter der 40-Wochen-Linie")}
@@ -150,7 +148,7 @@ def signale(k: D.Kurse, folge: list[str], gesperrt: list[dict], stand: dict, pro
     gehalten = {p["kuerzel"]: p for p in depot["positionen"]}
     rang = k.rangliste(i, folge)
     platz = {s: r + 1 for r, (s, _) in enumerate(rang)}
-    wuerde = D.ziel("staerkste5", k, i, depot["auswahl"], folge)
+    wuerde = D.uebernahme("staerkste5", k, i, folge) if i == start_i else D.ziel("staerkste5", k, i, depot["auswahl"], folge)
     n, radar = len(rang), []
     zaehler = {"universum": len(folge) + len(gesperrt), "mit_kursgeschichte": 0, "rang_berechnet": n, "top5": min(5, n), "im_depot": len(gehalten)}
     for s in folge:
@@ -220,7 +218,8 @@ def depot_datei(tage: list[dict], k: D.Kurse, probe: bool = False) -> dict:
             if r.get("entscheidung"):
                 e = r["entscheidung"]
                 ziel = ", ".join(f"{s} {w * 100:.0f} %" for s, w in e["ziel"].items()) or "alles Cash"
-                journal.append({"tag": t["tag"], "art": "Entscheidung", "text": f"Entscheidung vom {e['tag']}: Ziel {ziel}." +
+                journal.append({"tag": t["tag"], "art": "Start" if e.get("uebernahme") else "Entscheidung",
+                                "text": (f"Start: Übernahme des Stands vom {e['tag']}: Ziel {ziel}." if e.get("uebernahme") else f"Entscheidung vom {e['tag']}: Ziel {ziel}.") +
                                 (f" Trend-Schalter {'an' if e['schalter']['an'] else 'aus'}." if e.get("schalter") else "")})
             for a in r["auftraege"]:
                 journal.append({"tag": t["tag"], "art": a["art"], "text": f"{a['art']} {de(a['stueck'], 4)} Stück {a['kuerzel']} zu {de(a['kurs'])} = {de(a['betrag'], 0)} "

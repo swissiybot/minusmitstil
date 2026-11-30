@@ -6,9 +6,9 @@ Tagebuch `daten/bot_tagebuch/` (`bot_depot.py`).
 
 | Datei | Inhalt | ändert sich | Größe (Stand 30.11.2026) |
 |---|---|---|---|
-| `daten/bot_signale.json` | Stand heute: Schalter, Radar, geplante Aufträge | jeder Lauf | 39 kB |
+| `daten/bot_signale.json` | Stand heute: Schalter, Radar, geplante Aufträge | jeder Lauf | 40 kB |
 | `daten/bot_depot.json` | die drei Papier-Depots seit dem Start | jeder Lauf (wächst um rund 80 kB pro Jahr) | 4 kB am Tag 0, 21 kB nach 57 Handelstagen |
-| `daten/bot_rueckrechnung.json` | eingefrorene Rückrechnung 30.12.2016–20.11.2026 | **nie** (Kopie von `studien/bot_rueckrechnung.json`) | 247 kB |
+| `daten/bot_rueckrechnung.json` | eingefrorene Rückrechnung 30.12.2016–20.11.2026 | **nie** (Kopie von `studien/bot_rueckrechnung.json`) | 248 kB |
 | `daten/bot_makro.json` | Makro-Reihen und 15 Lagen | jeder Lauf (nur „heute“; die Geschichte ist fest) | 27 kB |
 | `daten/bot_news.json` | – | **wird nicht geliefert** (siehe unten) | – |
 
@@ -42,16 +42,20 @@ schalter
 regeln.<regel>
   name, kurz, takt    Anzeigename, ein Satz, "woche" oder "monat"
   entscheidung
-    heute             true = der Stichtag ist Entscheidungstag (dann gibt es geplante Aufträge)
+    heute             true = der Stichtag ist ein regulärer Entscheidungstag (Wochen- bzw. Monatsschluss)
     sicher            false = nur nach Kalender geschätzt (ein Börsenfeiertag kann es verschieben)
-    anlass            "Wochenschluss" / "Monatsschluss" / "Start-Entscheidung am Starttag" (+ Zusatz) oder null
+    anlass            "Wochenschluss" / "Monatsschluss" (+ " (nach Kalender geschätzt)") oder null
     naechste          Datum des nächsten Wochen- bzw. Monatsschlusses nach Kalender
     naechste_geschaetzt  immer true (Feiertage sind nicht berücksichtigt)
+    start_uebernahme  true nur am Starttag: zur nächsten Eröffnung wird der Stand des letzten regulären
+                      Entscheidungstags übernommen (der Starttag selbst ist KEIN Entscheidungstag)
+    uebernahme_vom    Datum dieses Entscheidungstags, sonst null
+    uebernahme_vorlaeufig  true, solange noch kein späterer Handelstag vorliegt (dann kann sich der Tag noch ändern)
   marktlage
     schalter_an       true/false; bei „staerkste5“ null (kein Schalter)
     abstand_qqq_prozent, abstand_spy_prozent   nur bei „hebel“ und „schutz“
     text              Klartext
-  geplante_auftraege  Liste, leer wenn heute keine Entscheidung ansteht; je Eintrag:
+  geplante_auftraege  Liste; gefüllt, wenn `heute` oder `start_uebernahme` gilt, sonst leer; je Eintrag:
     art               "Kauf" / "Verkauf"
     kuerzel, name
     ist_anteil        heutiger Anteil am Depot in %
@@ -122,6 +126,13 @@ regeln.<regel>
 ```
 
 Am Tag 0 hat jedes Depot genau einen Verlaufs-Punkt, keine Positionen, keine Trades, eine Journal-Zeile („Start“).
+Am ersten Handelstag danach folgt eine zweite Journal-Zeile mit `art: "Start"`: „Start: Übernahme des Stands vom <Tag>: Ziel …“,
+dazu die Käufe mit dem Grund „Start: Übernahme des Stands vom <Tag> – damals Platz n“ bzw. „… damals Trend-Schalter an“.
+
+**Start-Regel:** Der Starttag ist kein eigener Entscheidungstag. Jedes Depot übernimmt zur ersten Eröffnung nach dem Start die
+Ziel-Gewichte seines letzten regulären Entscheidungstags (letzter Wochenschluss bei „staerkste5“, letzter Monatsschluss bei
+„hebel“ und „schutz“). Das kann heißen: Der Schalter steht heute auf „aus“, das Depot kauft trotzdem – weil die Regel seit dem
+letzten Monatsschluss investiert ist und erst am nächsten Monatsschluss neu entscheidet.
 
 ## `bot_rueckrechnung.json` (eingefroren)
 
@@ -202,11 +213,11 @@ Geprüft am 30.11.2026, ehrlich nicht robust:
   Sitzungstermine der Notenbank ließen sich von deren Seite lesen (nur als Webseite, ohne feste Schnittstelle).
   Quartalszahlen-Termine gäbe es nur über Yahoo – unzuverlässig.
 
-Ein halber Kalender wäre irreführend. Entscheidung offen (siehe Rückmeldung): weglassen, oder nur die
-Notenbank-Sitzungen liefern.
+Ein halber Kalender wäre irreführend. Entschieden: ganz weglassen – keine Datei, kein Abruf in der Pipeline.
 
 ## Wo die Dateien lokal liegen (zum Bauen der Oberfläche)
 
 - Echte Fassung „Tag 0“: `…/scratchpad/bot/ausgabe/` (Start am letzten lokalen Kursstand 20.11.2026, noch keine Positionen).
 - Probe mit gefüllten Depots: `…/scratchpad/bot/ausgabe_probe/` (dieselbe Rechnung, Start 01.09.2026, `probe: true`).
-- Lokal fehlt bei etwa 75 Werten die Ampel, weil die lokale Rangliste die Themen-ETFs noch nicht kennt – online sind sie da.
+- Die Ampel in den lokalen Dateien stammt aus der veröffentlichten Rangliste (nur gelesen). 10 der 177 Werte haben dort keine
+  Ampel (junge Aktien: MRNA, SNDK, ALAB, ARM, NBIS, GEHC, CRWV, CEG, HONA, SPCX) – das Feld ist dann `null`.
