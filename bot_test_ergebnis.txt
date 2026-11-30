@@ -1,0 +1,18 @@
+[OK    ] 1 Gleichlauf staerkste5: 454 Handelstage als Einzelläufe 2025-01-31 bis 2026-11-20: Endwert Vorwärts-Maschine 189,613.13, Forschungs-Rechnung 189,613.13, größte Abweichung 1.1e-15
+[OK    ] 1 Gleichlauf hebel: 454 Handelstage als Einzelläufe 2025-01-31 bis 2026-11-20: Endwert Vorwärts-Maschine 85,655.72, Forschungs-Rechnung 85,655.72, größte Abweichung 2.0e-15
+[OK    ] 1 Gleichlauf schutz: 454 Handelstage als Einzelläufe 2025-01-31 bis 2026-11-20: Endwert Vorwärts-Maschine 94,332.91, Forschungs-Rechnung 94,332.91, größte Abweichung 2.9e-15
+         Einordnung staerkste5: mit Korrekturen des Vorwärts-Betriebs (Start-Übernahme, eine Gattung je Firma, Ausbuchen ohne Kurs, HEUTIGE Mitgliederliste) Endwert 193,794.70 gegen 189,613.13 in der Rückrechnungs-Fassung (+2.21 %)
+         Einordnung hebel: mit Korrekturen des Vorwärts-Betriebs (Start-Übernahme, eine Gattung je Firma, Ausbuchen ohne Kurs, HEUTIGE Mitgliederliste) Endwert 85,655.72 gegen 85,655.72 in der Rückrechnungs-Fassung (+0.00 %)
+         Einordnung schutz: mit Korrekturen des Vorwärts-Betriebs (Start-Übernahme, eine Gattung je Firma, Ausbuchen ohne Kurs, HEUTIGE Mitgliederliste) Endwert 94,332.91 gegen 94,332.91 in der Rückrechnungs-Fassung (+0.00 %)
+[OK    ] 2 Idempotenz: 179 Tagebuch-Dateien, drei weitere Läufe am selben Tag: 0 neue Buchungen, Prüfsumme des Ordners unverändert
+[OK    ] 3 Nachholen: ein Lauf holt 178 ausgefallene Handelstage nach; alle 179 Tagesstände stimmen mit den täglichen Läufen überein (Endwerte staerkste5 109,325.81, hebel 79,071.11, schutz 87,127.12)
+[OK    ] 4 Kein Zukunftswissen: Kurse an 3 Stichtagen abgeschnitten und neu gerechnet: 969 Tagesstände (alle drei Regeln) exakt gleich wie mit vollständigen Kursen
+[OK    ] 5 Tagebuch-Schutz: unverändertes Tagebuch: 0 Fehler; veraendert: 1 Fehler gemeldet, geloescht: 1 Fehler gemeldet, eingeschoben: 1 Fehler gemeldet; Überschreiben/Rückdatieren 3 von 3 Mal verweigert, Tagebuch danach unverändert
+[OK    ] 6 Werte ohne Kurs: EWY ab dem Folgetag ohne Kurs: ausgebucht am 5. Handelstag ohne Kurs zum letzten bekannten Kurs, danach nicht mehr im Depot
+[OK    ] 7 Warten auf Kurse: EWY ohne Kurs am 2026-05-18: Lauf am selben und am 2. Folgetag bucht nichts (wartet), der Lauf am 3. Folgetag bucht 4 Tage nach
+[OK    ] 8 Start-Übernahme: Start 2026-03-10 (Dienstag): Stärkste 5 übernimmt den Stand vom 2026-03-06 (letzter Wochenschluss), Hebel und Schutz vom 2026-02-27 (letzter Monatsschluss); danach entscheidet Schutz nur noch nach Monatsschlüssen
+[OK    ] 10 Split und Ausschüttung zwischen zwei Läufen: EWY Split 10:1 und QQQ Ausschüttung 0,4 % nach dem 2026-05-15: kurse.py lädt EWY komplett neu und rechnet QQQ um (Faktor 0.996000); Depotwerte am 2026-05-18 weichen höchstens 1.0e-08 vom Lauf ohne Ereignis ab (Stärkste 5 137,443.39, Hebel 100,790.98, Schutz 100,862.57); Stück EWY 27.34 -> 273.40; Rangfolge aller 174 Werte gleich der frischen Komplett-Ladung; Tagebuch-Prüfung 0 Fehler. Ohne Heilung stünde EWY auf Platz 148 statt 8
+[OK    ] 11 Sperre bei ungeklärtem Kurssprung: EWY 7 Handelstage gesperrt: 0 Aufträge, nicht ausgebucht, Wert bleibt beim Stand vom 2026-05-15 (48,900.15), 2 Hinweise im Tagebuch; nach der Heilung am 2026-05-28 Wert 56,432.29 = erwartet 56,432.29 (Stand vom 2026-05-15 mal echte Kursentwicklung), Tagebuch-Prüfung besteht
+[OK    ] 9 Eine Gattung je Firma: gesperrt: GOOG; GOOGL nimmt teil; Universum 176 Werte
+
+13 von 13 Tests bestanden, 15 s

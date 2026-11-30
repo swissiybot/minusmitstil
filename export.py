@@ -106,6 +106,26 @@ def schreiben(datei, obj):
 SITE = E.BASIS / "site"
 
 
+def bot_teil():
+    """Bot (Papier-Depot): Tagebuch fortschreiben und die Bot-Dateien der Seite schreiben. Ein Fehler hier darf die restliche Seite
+    NIE stoppen: Er wird gemeldet, und die zuletzt veröffentlichten Bot-Dateien bleiben stehen (bot_export.rueckfall)."""
+    t0 = time.time()
+    try:
+        import bot_export
+    except Exception as ex:
+        print(f"::warning::Bot-Teil nicht ladbar ({ex.__class__.__name__}: {ex}) – Seite ohne Bot-Dateien", file=sys.stderr)
+        return
+    try:
+        bot_export.schreiben(SITE / "daten")
+        print(f"Bot-Teil: {time.time() - t0:.1f} s")
+    except Exception as ex:
+        print(f"::warning::Bot-Teil gescheitert ({ex.__class__.__name__}: {ex}) – die zuletzt veröffentlichten Bot-Dateien bleiben stehen", file=sys.stderr)
+        try:
+            print("Bot-Rückfall: " + bot_export.rueckfall(SITE / "daten"))
+        except Exception as ex2:
+            print(f"::warning::Bot-Rückfall gescheitert ({ex2.__class__.__name__}: {ex2})", file=sys.stderr)
+
+
 def main():
     t0 = time.time()
     alle_laden()
@@ -184,6 +204,7 @@ def main():
         funde += [f"{d.name}{x}" for x in pruefe(json.loads(d.read_text()))]
     if funde:
         raise SystemExit(f"ABBRUCH: Kursfelder in den Online-Dateien gefunden: {funde[:10]}")
+    bot_teil()
     print(f"Export: {n} Werte, {groesse / 1e6:.0f} MB, {fehler} Fehler, {time.time() - t0:.0f} s – " + ("mit Kursen (Variante a)" if KURSE_OEFFENTLICH else "geprüft: keine Kursfelder"))
     if lauf:
         print(f"Kursdownload: {lauf.get('geladen')} von {lauf.get('gesamt')} geladen, {lauf.get('ohne_daten')} ohne Daten"

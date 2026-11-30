@@ -4,6 +4,11 @@ name: Dashboard aktualisieren
 
 on:
   workflow_dispatch:
+    inputs:
+      kurse_komplett:
+        description: "Einmalig ALLE Kurse komplett neu laden (heilt alte Kurssprünge nach Splits; der Lauf dauert dann rund doppelt so lang)"
+        type: boolean
+        default: false
   schedule:
     - cron: "15 13,15,17,19,21 * * 1-5"   # werktags während der US-Handelszeit, etwa alle 2 Stunden (UTC)
     - cron: "30 5 * * *"                  # täglich früh, auch am Wochenende (Krypto); legt den Tagebuch-Eintrag an
@@ -20,12 +25,13 @@ concurrency:
 env:
   TZ: Europe/Berlin
   KURSE_NEU_LADEN: "1"        # auch Werte nachladen, die heute schon geladen wurden
+  KURSE_KOMPLETT: ${{ inputs.kurse_komplett && '1' || '' }}   # nur beim Start von Hand mit Häkchen; Zeitplan-Läufe: leer
   KURSE_ABBRUCH_NACH: "5"     # Yahoo sperrt? Nach 5 leeren Stapeln aufhören und den alten Stand nutzen
 
 jobs:
   bauen:
     runs-on: ubuntu-latest
-    timeout-minutes: 120   # mit der wöchentlichen Prüfung der Vorhersage (rund 15 Minuten) reichten 90 nicht: Lauf 45194809323 brach beim Veröffentlichen ab
+    timeout-minutes: ${{ inputs.kurse_komplett && 240 || 120 }}   # Komplett-Laden aller Kurse braucht länger; sonst 120: mit der wöchentlichen Prüfung der Vorhersage (rund 15 Minuten) reichten 90 nicht: Lauf 45194809323 brach beim Veröffentlichen ab
     environment:
       name: github-pages   # wie bisher (Einstellungen der Umgebung gelten für den ganzen Lauf); veröffentlicht wird im zweiten Job
     steps:
@@ -239,6 +245,25 @@ jobs:
             git pull --rebase origin main && git push origin HEAD:main
           else
             echo "Kein neuer Tagebuch-Eintrag."
+          fi
+
+      - name: Bot-Tagebuch sichern (Papier-Depot; nur neue Handelstage, bestehende Einträge nie ändern)
+        continue-on-error: true   # die Seite wird trotzdem veröffentlicht
+        run: |
+          # Das Tagebuch hat der Schritt „Statischer Export“ fortgeschrieben (export.py -> bot_export -> bot_depot). Erst prüfen
+          # (Kette der Prüfsummen, Rechnung, nichts Altes verändert), dann sichern – wie beim Signal-Tagebuch.
+          python bot_tagebuch_pruefung.py || { echo "::error::Bot-Tagebuch besteht die Prüfung nicht – wird nicht gesichert"; exit 1; }
+          if [ -n "$(git status --porcelain daten/bot_tagebuch)" ]; then
+            if git status --porcelain daten/bot_tagebuch | grep -v '^??'; then
+              echo "::error::Bestehender Eintrag im Bot-Tagebuch wurde verändert – wird nicht gesichert"; exit 1
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add daten/bot_tagebuch
+            git commit -m "Bot-Tagebuch $(date +%F)"
+            git pull --rebase origin main && git push origin HEAD:main
+          else
+            echo "Kein neuer Eintrag im Bot-Tagebuch."
           fi
 
       - name: Aktuelle Kurse dazulegen (kurse_jetzt.json und feiner Tagesverlauf – damit der volle Lauf die frischen Kurse nicht zurückdreht)

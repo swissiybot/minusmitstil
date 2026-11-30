@@ -18,6 +18,12 @@ import einstellungen as E
 FRED = E.DATEN / "fred"
 FRED_REIHEN = {"T10Y2Y": "Zinskurve 10 Jahre minus 2 Jahre (US-Staatsanleihen)",
                "TB3MS": "US-Geldmarkt 3 Monate (Treasury Bill)"}
+# Makro-Reihen fuer den Bot (Papier-Depot): Anzeige im Reiter „Bot“ und „gilt heute“ der 15 Lagen (bot_export.py, bot_makro.py).
+# Keine Regel des Papier-Depots haengt an ihnen – faellt eine aus, bleibt nur ein Feld leer.
+BOT_REIHEN = {"UNRATE": "Arbeitslosenquote USA", "ICSA": "Erstanträge auf Arbeitslosenhilfe (wöchentlich)", "PAYEMS": "Beschäftigte USA",
+              "DGS10": "10-jährige US-Rendite (täglich)", "GS10": "10-jährige US-Rendite (monatlich)", "FEDFUNDS": "US-Leitzins (monatlich)",
+              "BAMLH0A0HYM2": "Aufschlag Hochzinsanleihen (nur drei Jahre)", "BAA": "Rendite Firmenanleihen BAA", "AAA": "Rendite Firmenanleihen AAA",
+              "INDPRO": "Industrieproduktion USA", "USREC": "Rezessionen laut NBER (nur zur Beschreibung)"}
 START_BREITE = pd.Timestamp("1985-01-04")   # Freitag
 
 
@@ -216,7 +222,7 @@ def schreiben(breite: Breite | None, anzahl_aktien: int = 0):
 
 if __name__ == "__main__":
     import hebel_nachbau   # Tagesgeldzinsen für die nachgebaute Vorgeschichte der Hebel-Produkte
-    alle = {**FRED_REIHEN, **hebel_nachbau.FRED_REIHEN}
+    alle = {**FRED_REIHEN, **hebel_nachbau.FRED_REIHEN, **BOT_REIHEN}
     ok = [r for r in alle if fred_laden(r)]
     fehlt = [r for r in alle if r not in ok]
     print(f"FRED: {len(ok)} Reihen aktuell" + (f", fehlen: {', '.join(fehlt)}" if fehlt else ""))

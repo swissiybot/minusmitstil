@@ -1,0 +1,672 @@
+{
+ "eingefroren": true,
+ "quelle": "bot_makro.py, ein Lauf am 29.11.2026 nach Vorab-Festlegung (bot_makro_vorab.md); alle Tabellen in bot_makro_ergebnis.txt",
+ "markt": "S&P 500 mit Dividenden, Monatsende zu Monatsende",
+ "einheit": "Renditen und Anteile in Prozent; Unterschied = 12-Monats-Rendite in der Lage minus alle Monate desselben Zeitraums",
+ "urteil": "Diese Lagen haben in der Prüfung KEINE handelbare Regel ergeben: Die daraus gelernten Markt-Vorhersagen waren nicht besser als die Grundquote, und die darauf gebaute Regel hat „kaufen und halten“ nicht verlässlich geschlagen.",
+ "lesehilfe": [
+  "Von 15 Lagen wich nur „Inflation steigend“ verlässlich ab (Spanne schließt 0 aus und beide Hälften der Geschichte zeigen gleich). Bei 15 geprüften Lagen ist etwa ein Zufallstreffer zu erwarten.",
+  "Arbeitsmarkt-Signale kommen zu spät: Bei Eintritt der Sahm-Regel war der Markt in den 6 Monaten davor schon gefallen und stieg danach überdurchschnittlich.",
+  "Hinter jeder Zeile stehen wenige unabhängige Phasen – die Zahl der Monate täuscht."
+ ],
+ "lagen": [
+  {
+   "schluessel": "L1",
+   "name": "Zinskurve invertiert",
+   "erklaerung": "Die 10-jährige US-Rendite liegt unter dem 3-Monats-Zins.",
+   "name_in_pruefung": "L1 Zinskurve invertiert",
+   "seit": "1953-04",
+   "bis": "2025-11",
+   "monate": 97,
+   "phasen": 9,
+   "rendite12_lage": 8.9,
+   "rendite12_alle": 12.6,
+   "unterschied": -3.7,
+   "spanne_90": [
+    -12.1,
+    2.8
+   ],
+   "hoeher12_lage": 67.0,
+   "hoeher12_alle": 79.0,
+   "rueckgang20_lage": 27.0,
+   "rueckgang20_alle": 11.0,
+   "davor6_lage": 3.8,
+   "davor6_alle": 6.0,
+   "eintritt": {
+    "phasen": 9,
+    "davor6": 5.5,
+    "danach6": 1.9,
+    "danach12": 2.9
+   },
+   "haelften": {
+    "bis_1989": -7.7,
+    "ab_1990": 1.0
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L2",
+   "name": "Sahm-Regel ausgelöst",
+   "erklaerung": "Der 3-Monats-Schnitt der Arbeitslosenquote liegt mindestens 0,5 Punkte über seinem Tief der 12 Monate davor.",
+   "name_in_pruefung": "L2 Sahm >= 0,5",
+   "seit": "1949-04",
+   "bis": "2025-10",
+   "monate": 222,
+   "phasen": 15,
+   "rendite12_lage": 17.6,
+   "rendite12_alle": 13.0,
+   "unterschied": 4.6,
+   "spanne_90": [
+    0.2,
+    8.9
+   ],
+   "hoeher12_lage": 83.0,
+   "hoeher12_alle": 80.0,
+   "rueckgang20_lage": 12.0,
+   "rueckgang20_alle": 10.0,
+   "davor6_lage": 7.0,
+   "davor6_alle": 6.3,
+   "eintritt": {
+    "phasen": 15,
+    "davor6": -3.9,
+    "danach6": 10.2,
+    "danach12": 20.4
+   },
+   "haelften": {
+    "bis_1989": 8.5,
+    "ab_1990": -1.6
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L3",
+   "name": "Erstanträge deutlich steigend",
+   "erklaerung": "Die Erstanträge auf Arbeitslosenhilfe liegen mindestens 15 % über dem Stand vor 26 Wochen.",
+   "name_in_pruefung": "L3 Erstantraege +15 % in 26 Wochen",
+   "seit": "1967-08",
+   "bis": "2025-11",
+   "monate": 80,
+   "phasen": 14,
+   "rendite12_lage": 17.7,
+   "rendite12_alle": 12.0,
+   "unterschied": 5.6,
+   "spanne_90": [
+    -1.2,
+    11.8
+   ],
+   "hoeher12_lage": 76.0,
+   "hoeher12_alle": 79.0,
+   "rueckgang20_lage": 29.0,
+   "rueckgang20_alle": 12.0,
+   "davor6_lage": -3.8,
+   "davor6_alle": 5.8,
+   "eintritt": {
+    "phasen": 14,
+    "davor6": 1.3,
+    "danach6": 2.0,
+    "danach12": 12.1
+   },
+   "haelften": {
+    "bis_1989": 7.8,
+    "ab_1990": 3.3
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L4",
+   "name": "Leitzins deutlich gestiegen",
+   "erklaerung": "Der US-Leitzins ist in 6 Monaten um mindestens 1 Punkt gestiegen.",
+   "name_in_pruefung": "L4 Leitzins +1 Punkt in 6 Monaten",
+   "seit": "1955-01",
+   "bis": "2025-11",
+   "monate": 134,
+   "phasen": 16,
+   "rendite12_lage": 10.6,
+   "rendite12_alle": 11.9,
+   "unterschied": -1.4,
+   "spanne_90": [
+    -6.8,
+    4.1
+   ],
+   "hoeher12_lage": 72.0,
+   "hoeher12_alle": 78.0,
+   "rueckgang20_lage": 13.0,
+   "rueckgang20_alle": 11.0,
+   "davor6_lage": 2.7,
+   "davor6_alle": 5.9,
+   "eintritt": {
+    "phasen": 16,
+    "davor6": 2.8,
+    "danach6": 3.8,
+    "danach12": 12.5
+   },
+   "haelften": {
+    "bis_1989": -4.1,
+    "ab_1990": 6.8
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L5",
+   "name": "Leitzins deutlich gesunken",
+   "erklaerung": "Der US-Leitzins ist in 6 Monaten um mindestens 1 Punkt gesunken.",
+   "name_in_pruefung": "L5 Leitzins -1 Punkt in 6 Monaten",
+   "seit": "1955-01",
+   "bis": "2025-11",
+   "monate": 131,
+   "phasen": 17,
+   "rendite12_lage": 13.7,
+   "rendite12_alle": 11.9,
+   "unterschied": 1.8,
+   "spanne_90": [
+    -4.6,
+    7.9
+   ],
+   "hoeher12_lage": 79.0,
+   "hoeher12_alle": 78.0,
+   "rueckgang20_lage": 21.0,
+   "rueckgang20_alle": 11.0,
+   "davor6_lage": 5.7,
+   "davor6_alle": 5.9,
+   "eintritt": {
+    "phasen": 17,
+    "davor6": 1.6,
+    "danach6": 7.5,
+    "danach12": 16.1
+   },
+   "haelften": {
+    "bis_1989": 8.9,
+    "ab_1990": -9.7
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L6",
+   "name": "10-jährige Rendite schnell gestiegen",
+   "erklaerung": "Die 10-jährige US-Rendite ist in 3 Monaten um mindestens 0,75 Punkte gestiegen.",
+   "name_in_pruefung": "L6 10-jaehrige +0,75 in 3 Monaten",
+   "seit": "1953-07",
+   "bis": "2025-11",
+   "monate": 53,
+   "phasen": 19,
+   "rendite12_lage": 13.2,
+   "rendite12_alle": 12.6,
+   "unterschied": 0.6,
+   "spanne_90": [
+    -3.6,
+    6.4
+   ],
+   "hoeher12_lage": 79.0,
+   "hoeher12_alle": 79.0,
+   "rueckgang20_lage": 8.0,
+   "rueckgang20_alle": 11.0,
+   "davor6_lage": 6.4,
+   "davor6_alle": 6.1,
+   "eintritt": {
+    "phasen": 19,
+    "davor6": 7.0,
+    "danach6": 7.5,
+    "danach12": 16.3
+   },
+   "haelften": {
+    "bis_1989": -1.0,
+    "ab_1990": 3.3
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L7",
+   "name": "Kreditaufschlag über seinem 12-Monats-Schnitt",
+   "erklaerung": "Der Abstand zwischen schwächeren (BAA) und besten (AAA) Firmenanleihen liegt über seinem Schnitt der 12 Monate davor.",
+   "name_in_pruefung": "L7 Kreditaufschlag ueber 12-M-Schnitt",
+   "seit": "1927-12",
+   "bis": "2025-11",
+   "monate": 523,
+   "phasen": 35,
+   "rendite12_lage": 12.4,
+   "rendite12_alle": 12.2,
+   "unterschied": 0.2,
+   "spanne_90": [
+    -2.1,
+    2.7
+   ],
+   "hoeher12_lage": 75.0,
+   "hoeher12_alle": 75.0,
+   "rueckgang20_lage": 19.0,
+   "rueckgang20_alle": 15.0,
+   "davor6_lage": 0.6,
+   "davor6_alle": 5.9,
+   "eintritt": {
+    "phasen": 35,
+    "davor6": 0.4,
+    "danach6": 6.3,
+    "danach12": 12.7
+   },
+   "haelften": {
+    "bis_1989": 1.7,
+    "ab_1990": -2.2
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L8",
+   "name": "Inflation steigend",
+   "erklaerung": "Die Jahresrate der Verbraucherpreise liegt mindestens 1 Punkt höher als vor 12 Monaten.",
+   "name_in_pruefung": "L8 Inflation +1 Punkt gegen Vorjahr",
+   "seit": "1949-02",
+   "bis": "2025-10",
+   "monate": 247,
+   "phasen": 22,
+   "rendite12_lage": 7.9,
+   "rendite12_alle": 13.0,
+   "unterschied": -5.1,
+   "spanne_90": [
+    -9.1,
+    -1.2
+   ],
+   "hoeher12_lage": 70.0,
+   "hoeher12_alle": 80.0,
+   "rueckgang20_lage": 19.0,
+   "rueckgang20_alle": 10.0,
+   "davor6_lage": 2.3,
+   "davor6_alle": 6.2,
+   "eintritt": {
+    "phasen": 22,
+    "davor6": 4.5,
+    "danach6": 5.4,
+    "danach12": 10.7
+   },
+   "haelften": {
+    "bis_1989": -4.0,
+    "ab_1990": -7.0
+   },
+   "verlaesslich": true
+  },
+  {
+   "schluessel": "L9",
+   "name": "S&P 500 unter seiner 10-Monats-Linie",
+   "erklaerung": "Der S&P 500 schließt am Monatsende unter dem Schnitt seiner letzten 10 Monatsschlüsse.",
+   "name_in_pruefung": "L9 S&P 500 unter 10-Monats-Linie",
+   "seit": "1928-09",
+   "bis": "2025-11",
+   "monate": 321,
+   "phasen": 43,
+   "rendite12_lage": 11.4,
+   "rendite12_alle": 11.9,
+   "unterschied": -0.4,
+   "spanne_90": [
+    -4.6,
+    4.0
+   ],
+   "hoeher12_lage": 69.0,
+   "hoeher12_alle": 75.0,
+   "rueckgang20_lage": 28.0,
+   "rueckgang20_alle": 15.0,
+   "davor6_lage": -9.6,
+   "davor6_alle": 5.8,
+   "eintritt": {
+    "phasen": 43,
+    "davor6": -4.2,
+    "danach6": 9.1,
+    "danach12": 12.0
+   },
+   "haelften": {
+    "bis_1989": 1.0,
+    "ab_1990": -3.6
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L10",
+   "name": "Modell: steigende Arbeitslosigkeit unwahrscheinlich",
+   "erklaerung": "Das Vorhersage-Modell gibt unter 15 % dafür, dass die Arbeitslosenquote in 12 Monaten 0,5 Punkte höher liegt.",
+   "name_in_pruefung": "L10 Vorhersage A niedrig (<15 %)",
+   "seit": "1970-01",
+   "bis": "2025-10",
+   "monate": 330,
+   "phasen": 10,
+   "rendite12_lage": 13.9,
+   "rendite12_alle": 12.6,
+   "unterschied": 1.3,
+   "spanne_90": [
+    -1.2,
+    4.2
+   ],
+   "hoeher12_lage": 84.0,
+   "hoeher12_alle": 81.0,
+   "rueckgang20_lage": 8.0,
+   "rueckgang20_alle": 12.0,
+   "davor6_lage": 6.9,
+   "davor6_alle": 5.9,
+   "eintritt": {
+    "phasen": 10,
+    "davor6": 6.5,
+    "danach6": -0.2,
+    "danach12": 9.8
+   },
+   "haelften": {
+    "bis_1989": 4.1,
+    "ab_1990": 0.2
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L11",
+   "name": "Modell: steigende Arbeitslosigkeit möglich",
+   "erklaerung": "Das Vorhersage-Modell gibt 15 bis 40 % dafür, dass die Arbeitslosenquote in 12 Monaten 0,5 Punkte höher liegt.",
+   "name_in_pruefung": "L11 Vorhersage A mittel (15–40 %)",
+   "seit": "1970-01",
+   "bis": "2025-10",
+   "monate": 187,
+   "phasen": 21,
+   "rendite12_lage": 10.8,
+   "rendite12_alle": 12.6,
+   "unterschied": -1.9,
+   "spanne_90": [
+    -5.9,
+    1.9
+   ],
+   "hoeher12_lage": 80.0,
+   "hoeher12_alle": 81.0,
+   "rueckgang20_lage": 18.0,
+   "rueckgang20_alle": 12.0,
+   "davor6_lage": 4.4,
+   "davor6_alle": 5.9,
+   "eintritt": {
+    "phasen": 21,
+    "davor6": 6.8,
+    "danach6": 6.1,
+    "danach12": 12.6
+   },
+   "haelften": {
+    "bis_1989": 0.2,
+    "ab_1990": -2.6
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L12",
+   "name": "Modell: steigende Arbeitslosigkeit wahrscheinlich",
+   "erklaerung": "Das Vorhersage-Modell gibt mindestens 40 % dafür, dass die Arbeitslosenquote in 12 Monaten 0,5 Punkte höher liegt.",
+   "name_in_pruefung": "L12 Vorhersage A hoch (>=40 %)",
+   "seit": "1970-01",
+   "bis": "2025-10",
+   "monate": 153,
+   "phasen": 10,
+   "rendite12_lage": 12.1,
+   "rendite12_alle": 12.6,
+   "unterschied": -0.5,
+   "spanne_90": [
+    -6.4,
+    4.9
+   ],
+   "hoeher12_lage": 75.0,
+   "hoeher12_alle": 81.0,
+   "rueckgang20_lage": 12.0,
+   "rueckgang20_alle": 12.0,
+   "davor6_lage": 5.7,
+   "davor6_alle": 5.9,
+   "eintritt": {
+    "phasen": 10,
+    "davor6": 3.1,
+    "danach6": 7.8,
+    "danach12": 20.2
+   },
+   "haelften": {
+    "bis_1989": -4.3,
+    "ab_1990": 5.1
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L13",
+   "name": "Modell: Zinssenkung unwahrscheinlich",
+   "erklaerung": "Das Vorhersage-Modell gibt unter 15 % dafür, dass der Leitzins in 12 Monaten 0,5 Punkte tiefer liegt.",
+   "name_in_pruefung": "L13 Vorhersage B2 niedrig (<15 %)",
+   "seit": "1970-01",
+   "bis": "2025-10",
+   "monate": 108,
+   "phasen": 12,
+   "rendite12_lage": 14.5,
+   "rendite12_alle": 12.6,
+   "unterschied": 1.8,
+   "spanne_90": [
+    -3.6,
+    7.0
+   ],
+   "hoeher12_lage": 85.0,
+   "hoeher12_alle": 81.0,
+   "rueckgang20_lage": 2.0,
+   "rueckgang20_alle": 12.0,
+   "davor6_lage": 9.5,
+   "davor6_alle": 5.9,
+   "eintritt": {
+    "phasen": 12,
+    "davor6": 10.5,
+    "danach6": 5.6,
+    "danach12": 12.6
+   },
+   "haelften": {
+    "bis_1989": 1.9,
+    "ab_1990": 1.0
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L14",
+   "name": "Modell: Zinssenkung möglich",
+   "erklaerung": "Das Vorhersage-Modell gibt 15 bis 40 % dafür, dass der Leitzins in 12 Monaten 0,5 Punkte tiefer liegt.",
+   "name_in_pruefung": "L14 Vorhersage B2 mittel (15–40 %)",
+   "seit": "1970-01",
+   "bis": "2025-10",
+   "monate": 363,
+   "phasen": 15,
+   "rendite12_lage": 12.2,
+   "rendite12_alle": 12.6,
+   "unterschied": -0.5,
+   "spanne_90": [
+    -2.6,
+    1.5
+   ],
+   "hoeher12_lage": 81.0,
+   "hoeher12_alle": 81.0,
+   "rueckgang20_lage": 12.0,
+   "rueckgang20_alle": 12.0,
+   "davor6_lage": 7.0,
+   "davor6_alle": 5.9,
+   "eintritt": {
+    "phasen": 15,
+    "davor6": 6.8,
+    "danach6": 9.2,
+    "danach12": 13.1
+   },
+   "haelften": {
+    "bis_1989": -1.6,
+    "ab_1990": -0.0
+   },
+   "verlaesslich": false
+  },
+  {
+   "schluessel": "L15",
+   "name": "Modell: Zinssenkung wahrscheinlich",
+   "erklaerung": "Das Vorhersage-Modell gibt mindestens 40 % dafür, dass der Leitzins in 12 Monaten 0,5 Punkte tiefer liegt.",
+   "name_in_pruefung": "L15 Vorhersage B2 hoch (>=40 %)",
+   "seit": "1970-01",
+   "bis": "2025-10",
+   "monate": 199,
+   "phasen": 16,
+   "rendite12_lage": 12.5,
+   "rendite12_alle": 12.6,
+   "unterschied": -0.1,
+   "spanne_90": [
+    -4.2,
+    3.4
+   ],
+   "hoeher12_lage": 77.0,
+   "hoeher12_alle": 81.0,
+   "rueckgang20_lage": 17.0,
+   "rueckgang20_alle": 12.0,
+   "davor6_lage": 2.1,
+   "davor6_alle": 5.9,
+   "eintritt": {
+    "phasen": 16,
+    "davor6": -2.6,
+    "danach6": 6.3,
+    "danach12": 8.5
+   },
+   "haelften": {
+    "bis_1989": -0.1,
+    "ab_1990": -0.2
+   },
+   "verlaesslich": false
+  }
+ ],
+ "stufe1": [
+  {
+   "vorhersage": "A  Arbeitslosenquote +0,5 in 12 Monaten",
+   "modell": "Kern",
+   "guete": 0.076,
+   "spanne_90": [
+    -0.109,
+    0.248
+   ],
+   "phasen": 10,
+   "besser_als_grundquote": false
+  },
+  {
+   "vorhersage": "A  Arbeitslosenquote +0,5 in 12 Monaten",
+   "modell": "Kern+",
+   "guete": 0.117,
+   "spanne_90": [
+    -0.084,
+    0.32
+   ],
+   "phasen": 6,
+   "besser_als_grundquote": false
+  },
+  {
+   "vorhersage": "B1 Leitzins in 6 Monaten 0,5 tiefer",
+   "modell": "Kern",
+   "guete": -0.048,
+   "spanne_90": [
+    -0.154,
+    0.052
+   ],
+   "phasen": 20,
+   "besser_als_grundquote": false
+  },
+  {
+   "vorhersage": "B1 Leitzins in 6 Monaten 0,5 tiefer",
+   "modell": "Kern+",
+   "guete": -0.054,
+   "spanne_90": [
+    -0.311,
+    0.131
+   ],
+   "phasen": 13,
+   "besser_als_grundquote": false
+  },
+  {
+   "vorhersage": "B2 Leitzins in 12 Monaten 0,5 tiefer",
+   "modell": "Kern",
+   "guete": 0.012,
+   "spanne_90": [
+    -0.121,
+    0.136
+   ],
+   "phasen": 12,
+   "besser_als_grundquote": false
+  },
+  {
+   "vorhersage": "B2 Leitzins in 12 Monaten 0,5 tiefer",
+   "modell": "Kern+",
+   "guete": 0.016,
+   "spanne_90": [
+    -0.179,
+    0.191
+   ],
+   "phasen": 8,
+   "besser_als_grundquote": false
+  },
+  {
+   "vorhersage": "B3 Leitzins in 6 Monaten 0,5 hoeher",
+   "modell": "Kern",
+   "guete": -0.098,
+   "spanne_90": [
+    -0.236,
+    0.027
+   ],
+   "phasen": 17,
+   "besser_als_grundquote": false
+  },
+  {
+   "vorhersage": "B3 Leitzins in 6 Monaten 0,5 hoeher",
+   "modell": "Kern+",
+   "guete": 0.042,
+   "spanne_90": [
+    -0.083,
+    0.177
+   ],
+   "phasen": 10,
+   "besser_als_grundquote": false
+  },
+  {
+   "vorhersage": "B4 Leitzins in 12 Monaten 0,5 hoeher",
+   "modell": "Kern",
+   "guete": -0.125,
+   "spanne_90": [
+    -0.243,
+    -0.004
+   ],
+   "phasen": 9,
+   "besser_als_grundquote": false
+  },
+  {
+   "vorhersage": "B4 Leitzins in 12 Monaten 0,5 hoeher",
+   "modell": "Kern+",
+   "guete": -0.025,
+   "spanne_90": [
+    -0.202,
+    0.144
+   ],
+   "phasen": 7,
+   "besser_als_grundquote": false
+  }
+ ],
+ "stufe3": {
+  "zeitraum": [
+   "1970-02-02",
+   "2026-11-20"
+  ],
+  "zeilen": [
+   {
+    "name": "kaufen und halten",
+    "rendite_pa": 11.05,
+    "max_rueckgang": -55.3,
+    "sharpe": 0.47,
+    "zeit_im_markt": 100.0
+   },
+   {
+    "name": "Trend-Regel 10 Monate",
+    "rendite_pa": 10.12,
+    "max_rueckgang": -33.0,
+    "sharpe": 0.51,
+    "zeit_im_markt": 76.0
+   },
+   {
+    "name": "V1 Makro direkt",
+    "rendite_pa": 11.23,
+    "max_rueckgang": -55.3,
+    "sharpe": 0.53,
+    "zeit_im_markt": 82.0
+   },
+   {
+    "name": "V3 Makro-bestaetigter Trend",
+    "rendite_pa": 11.01,
+    "max_rueckgang": -55.3,
+    "sharpe": 0.49,
+    "zeit_im_markt": 95.0
+   }
+  ]
+ }
+}
