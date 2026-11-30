@@ -260,16 +260,20 @@ def depot_datei(tage: list[dict], k: D.Kurse, probe: bool = False) -> dict:
         for t in tage:
             r = t["regeln"][regel]
             if t["tag"] == stand["start"]:
-                journal.append({"tag": t["tag"], "art": "Start", "text": f"Start mit {de(stand['startkapital'], 0)} Modell-Kapital in Cash."})
+                journal.append({"tag": t["tag"], "art": "Start", "text": f"Start mit {de(stand['startkapital'], 0)} Modell-Kapital in Cash.", "betrag": stand["startkapital"]})
             if r.get("entscheidung"):
                 e = r["entscheidung"]
                 ziel = ", ".join(f"{s} {w * 100:.0f} %" for s, w in e["ziel"].items()) or "alles Cash"
                 journal.append({"tag": t["tag"], "art": "Start" if e.get("uebernahme") else "Entscheidung",
                                 "text": (f"Start: Übernahme des Stands vom {e['tag']}: Ziel {ziel}." if e.get("uebernahme") else f"Entscheidung vom {e['tag']}: Ziel {ziel}.") +
-                                (f" Trend-Schalter {'an' if e['schalter']['an'] else 'aus'}." if e.get("schalter") else "")})
+                                (f" Trend-Schalter {'an' if e['schalter']['an'] else 'aus'}." if e.get("schalter") else ""),
+                                "entscheidung_vom": e["tag"], "uebernahme": bool(e.get("uebernahme")), "schalter_an": e["schalter"]["an"] if e.get("schalter") else None,
+                                "ziel": [{"kuerzel": s, "name": k.info.get(s, {}).get("name", s), "anteil_prozent": r2(w * 100, 1)} for s, w in e["ziel"].items()]})
             for a in r["auftraege"]:
                 journal.append({"tag": t["tag"], "art": a["art"], "text": f"{a['art']} {de(a['stueck'], 4)} Stück {a['kuerzel']} zu {de(a['kurs'])} = {de(a['betrag'], 0)} "
-                                                                     f"(Kosten {de(a['kosten'])}) – {a['grund']}."})
+                                                                     f"(Kosten {de(a['kosten'])}) – {a['grund']}.",
+                                "kuerzel": a["kuerzel"], "name": a.get("name") or k.info.get(a["kuerzel"], {}).get("name", a["kuerzel"]), "stueck": r2(a["stueck"], 4),
+                                "kurs": r2(a["kurs"], 4), "betrag": r2(a["betrag"]), "kosten": r2(a["kosten"]), "grund": a["grund"]})
             for h in r["hinweise"]:
                 journal.append({"tag": t["tag"], "art": "Hinweis", "text": h})
         pos = [{"kuerzel": p["kuerzel"], "name": k.info.get(p["kuerzel"], {}).get("name", p["kuerzel"]), "art": ART_TEXT.get(k.info.get(p["kuerzel"], {}).get("art"), ""),

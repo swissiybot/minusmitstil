@@ -142,8 +142,14 @@ regeln.<regel>
   profit_faktor           null ohne abgeschlossene Trades oder ohne Verlust-Trade
   kosten_gesamt, auftraege_gesamt
   klumpen_warnung         nur „staerkste5“, sonst null
-  journal             Liste, neueste zuerst; je Eintrag { tag, art, text };
-                      art = "Start" / "Entscheidung" / "Kauf" / "Verkauf" / "Hinweis"
+  journal             Liste, neueste zuerst; jeder Eintrag hat tag, art, text – und je nach art eigene Felder
+                      (nichts muss aus dem Text zerlegt werden):
+    art "Kauf" / "Verkauf"   kuerzel, name, stueck, kurs, betrag (Stück × Kurs), kosten, grund
+    art "Entscheidung"       entscheidung_vom (Entscheidungstag), uebernahme (false), schalter_an (true/false; null bei
+                             „staerkste5“), ziel[] { kuerzel, name, anteil_prozent } (leer = alles Cash)
+    art "Start"              erste Zeile: betrag (Startkapital). Zweite Zeile (Übernahme am ersten Handelstag danach):
+                             dieselben Felder wie „Entscheidung“, mit uebernahme = true
+    art "Hinweis"            nur text
 ```
 
 Am Tag 0 hat jedes Depot genau einen Verlaufs-Punkt, keine Positionen, keine Trades, eine Journal-Zeile („Start“).
@@ -154,6 +160,10 @@ dazu die Käufe mit dem Grund „Start: Übernahme des Stands vom <Tag> – dama
 Ziel-Gewichte seines letzten regulären Entscheidungstags (letzter Wochenschluss bei „staerkste5“, letzter Monatsschluss bei
 „hebel“ und „schutz“). Das kann heißen: Der Schalter steht heute auf „aus“, das Depot kauft trotzdem – weil die Regel seit dem
 letzten Monatsschluss investiert ist und erst am nächsten Monatsschluss neu entscheidet.
+
+Das Tagebuch selbst (`daten/bot_tagebuch/JJJJ-MM-TT.json`, liest die Seite nicht) hält dieselben Buchungen dauerhaft
+maschinenlesbar: je Regel `auftraege[]` { art, kuerzel, name, kurs, stueck, betrag, kosten, grund }, `abgeschlossen[]`,
+`entscheidung` { tag, ziel, schalter, uebernahme } und `hinweise[]` – ungerundet.
 
 ## `bot_rueckrechnung.json` (eingefroren)
 

@@ -14,7 +14,8 @@ zum Eroeffnungskurs des naechsten Handelstags, 0,10 % Kosten je Kauf und Verkauf
 Folgemonat). Auftraege unter 1 Prozentpunkt des Depots entfallen (ausser Komplettverkauf).
 
 TAGEBUCH (daten/bot_tagebuch/JJJJ-MM-TT.json): je verarbeitetem Handelstag EINE Datei mit dem Stand aller drei Depots nach
-Boersenschluss und allen Buchungen des Tages. Dateien werden nur neu angelegt, nie geaendert; jede nennt die Pruefsumme
+Boersenschluss und allen Buchungen des Tages – maschinenlesbar: je Regel „auftraege“ (art, kuerzel, name, kurs, stueck, betrag,
+kosten, grund), „abgeschlossen“ (fertige Positionen), „entscheidung“ (tag, ziel, schalter, uebernahme) und „hinweise“. Dateien werden nur neu angelegt, nie geaendert; jede nennt die Pruefsumme
 ihrer Vorgaengerin (bot_tagebuch_pruefung.py prueft die Kette). Der Stand von heute ist immer die juengste Datei.
   - Wiederholte Laeufe am selben Tag buchen nichts doppelt: fuer einen Tag mit Datei wird nichts mehr gerechnet.
   - Ausgefallene Laeufe werden nachgeholt: jeder fehlende Handelstag wird einzeln gerechnet, mit den Kursen genau dieses
@@ -265,8 +266,8 @@ def tagesschritt(regel: str, alt: dict, k: Kurse, i: int, start_i: int, folge: l
         fertig.append({"kuerzel": s, "kauf_tag": p["einstieg_tag"], "verkauf_tag": k.tag(i), "kaufkurs": p["einstieg_kurs"], "verkaufskurs": p["kurs"],
                        "eingesetzt": p["gekauft"], "ergebnis": p["erloest"] + erloes - p["gekauft"], "prozent": ((p["erloest"] + erloes) / p["gekauft"] - 1) * 100,
                        "tage": int((pd.Timestamp(k.tag(i)) - pd.Timestamp(p["einstieg_tag"])).days), "grund": "Kursende (Kursreihe nicht mehr vorhanden)"})
-        auftraege.append({"art": "Verkauf", "kuerzel": s, "kurs": p["kurs"], "stueck": p["stueck"], "betrag": p["wert"], "kosten": p["wert"] * kosten,
-                          "grund": "Kursende (Kursreihe nicht mehr vorhanden)"})
+        auftraege.append({"art": "Verkauf", "kuerzel": s, "name": k.info.get(s, {}).get("name", s), "kurs": p["kurs"], "stueck": p["stueck"], "betrag": p["wert"],
+                          "kosten": p["wert"] * kosten, "grund": "Kursende (Kursreihe nicht mehr vorhanden)"})
         hinweise.append(f"{s}: Kursreihe nicht mehr vorhanden – zum letzten gebuchten Kurs ausgebucht")
     def basis(s, p):
         """Schlusskurs des Tages, mit dem die Position zuletzt bewertet wurde – im HEUTIGEN Bereinigungsstand der Kursdatei."""
@@ -301,7 +302,8 @@ def tagesschritt(regel: str, alt: dict, k: Kurse, i: int, start_i: int, folge: l
                                "eingesetzt": p["gekauft"], "ergebnis": p["erloest"] - p["gekauft"], "prozent": (p["erloest"] / p["gekauft"] - 1) * 100,
                                "tage": int(k.tagnr[i] - k.tagnr[k.index_von(p["einstieg_tag"])]), "grund": grund})
                 del q[s], pos[s]
-        auftraege.append({"art": "Kauf" if menge > 0 else "Verkauf", "kuerzel": s, "kurs": kurs, "stueck": abs(menge), "betrag": betrag, "kosten": geb, "grund": grund})
+        auftraege.append({"art": "Kauf" if menge > 0 else "Verkauf", "kuerzel": s, "name": k.info.get(s, {}).get("name", s), "kurs": kurs, "stueck": abs(menge),
+                          "betrag": betrag, "kosten": geb, "grund": grund})
 
     # 1) War der Vortag Entscheidungstag (oder der Starttag: Uebernahme)? Dann Ziel-Gewichte (Wissen bis Vortag) zur heutigen Eroeffnung umsetzen
     start = korrekturen and v == start_i
