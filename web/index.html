@@ -2072,7 +2072,7 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
 .bot-quote{display:flex;height:8px;margin-top:8px;border-radius:6px;overflow:hidden;background:var(--panel3)}
 .bot-quote i{display:block;height:100%;background:var(--akzent)}
 /* 3 Markt-Radar und Schalter-Anzeige: gleich hohe Bühne, damit beim Regelwechsel nichts springt */
-.bot-buehne{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:0;height:460px;border-top:1px solid var(--line)}
+.bot-buehne{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:0;height:500px;border-top:1px solid var(--line)}
 .bot-radar-feld{position:relative;min-width:0;min-height:0}
 .bot-radar-feld canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:crosshair}
 .bot-akte{display:flex;flex-direction:column;gap:8px;min-width:0;padding:var(--s3) var(--s4);border-left:1px solid var(--line);overflow-y:auto;font-size:12.5px;line-height:1.45;color:var(--text2)}
@@ -2092,7 +2092,7 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
 .bot-chips button{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);background:var(--glas-leicht);color:var(--text);font-size:12px}
 .bot-chips button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--zf,var(--neutral))}
 .bot-chips button:hover,.bot-chips button[aria-pressed="true"]{border-color:var(--akzent)}
-.bot-schalter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--abst);align-content:center;min-height:460px;padding:var(--s4);border-top:1px solid var(--line)}
+.bot-schalter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--abst);align-content:center;min-height:534px;padding:var(--s3) var(--s4);border-top:1px solid var(--line)}
 .bot-schalter>.bot-sch-gesamt,.bot-schalter>.bot-sch-zeit{grid-column:1/-1}
 .bot-sch{padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r2);background:var(--glas-leicht);min-width:0}
 .bot-sch h3{margin:0 0 4px;font-size:14px;font-weight:650}
@@ -2153,6 +2153,7 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
 .bot-unter-inhalt .wtab td small{display:block;font-size:11px;color:var(--muted);white-space:normal}
 .bot-unter-inhalt .wtab td.links,.bot-unter-inhalt .wtab th.links{text-align:left}
 .bot-unter-inhalt .wtab td.links,.bot-unter-inhalt .wtab td.warum{font-family:var(--f-ui)}
+.bot-unter-inhalt .wtab .linkknopf{font-family:var(--f-ui)}
 .bot-unter-inhalt .wtab td.warum{white-space:normal;text-align:left;min-width:180px;color:var(--text2)}
 .bot-werkzeug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:var(--s3) var(--s4) 0}
 .bot-werkzeug .knopf{height:32px;padding:0 12px;font-size:12.5px}
@@ -8367,7 +8368,7 @@ const BL = {
     const tage = {}; (D.journal || []).forEach(j => { if (j.art === "Kauf" || j.art === "Verkauf") { const s = j.tag + "|" + j.art; tage[s] = (tage[s] || 0) + 1; } });
     return {wert:D.wert, bar:D.cash, startgeld:this.startgeld(), prozent:D.rendite_seit_start_prozent, ndx:D.qqq_seit_start_prozent, spx:D.spy_seit_start_prozent, rueckgang:D.groesster_rueckgang_prozent, quote:D.aktienquote_prozent,
       treffer:D.trefferquote_prozent, pf:D.profit_faktor, trades:T.length, gewinner:T.filter(t => t.ergebnis_betrag > 0).length, kosten:D.kosten_gesamt, auftraegeGesamt:D.auftraege_gesamt,
-      positionen:(D.positionen || []).map(p => ({id:p.kuerzel, kuerzel:p.kuerzel, name:p.name, einstiegTag:p.einstieg_tag, einstiegKurs:p.einstieg_kurs, kurs:p.kurs, wert:p.wert, prozent:p.gewinn_prozent, ergebnis:p.gewinn_betrag, tage:p.haltedauer_tage, anteil:p.anteil_prozent,
+      positionen:(D.positionen || []).map(p => ({id:p.kuerzel, kuerzel:p.kuerzel, name:p.name, einstiegTag:p.einstieg_tag, einstiegKurs:p.einstieg_kurs, kurs:p.kurs, wert:p.wert, prozent:p.gewinn_prozent, ergebnis:p.gewinn_betrag, tage:p.haltedauer_tage, anteil:p.anteil_prozent, kursTag:p.kurs_datum || null, kursnaht:!!p.gesperrt_kursnaht,
         warum:U.find(u => u.id === p.kuerzel)?.warum || S?.marktlage?.text || ""})),
       abgeschlossen:T.map(t => ({kuerzel:t.kuerzel, name:t.name, kaufTag:t.kauf_tag, verkaufTag:t.verkauf_tag, prozent:t.ergebnis_prozent, ergebnis:t.ergebnis_betrag, tage:t.haltedauer_tage, grund:t.grund})),
       auftraege:(S?.geplante_auftraege || []).map(a => ({art:a.art, id:a.kuerzel, kuerzel:a.kuerzel, name:a.name, ist:a.ist_anteil, ziel:a.ziel_anteil, betrag:a.betrag, grund:a.grund})),
@@ -8648,7 +8649,7 @@ function botRadarStart(feld, U, schwelle){
     R.zuletzt = t; R.an();
   };
   /* Die Schleife läuft nur, wenn das Bild sichtbar ist; ohne Bewegung (Einstellung des Geräts) wird nur bei Bedarf gezeichnet */
-  R.an = () => { if (R.raf || !R.sichtbar || document.hidden || SEITE !== "bot") return; if (botRuhig() && performance.now() > R.bis) { R.zeichnen(); return; } R.raf = requestAnimationFrame(schritt); };
+  R.an = () => { if (!cv.isConnected) { R.weg(); if (BOT_RADAR === R) BOT_RADAR = null; return; } if (R.raf || !R.sichtbar || document.hidden || SEITE !== "bot") return; if (botRuhig() && performance.now() > R.bis) { R.zeichnen(); return; } R.raf = requestAnimationFrame(schritt); };
   const groesse = () => { const b = feld.clientWidth, h = feld.clientHeight; if (!b || !h) return; const d = devicePixelRatio || 1; R.b = b; R.h = h; cv.width = Math.round(b * d); cv.height = Math.round(h * d); farben();
     const alt = P.some(p => p.x != null); R.ziele(); if (alt) P.forEach(p => { p.x = p.zx; p.y = p.zy; }); R.zeichnen(); };
   const treffer = (ev, weit) => { const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top; let best = null, bd = 1e9;
@@ -8870,7 +8871,7 @@ function botUnterDepot(el){
         : `<p class="bot-leer">Für die nächste Ausführung ist nichts geplant${d.marktlage ? " – " + esc(d.marktlage) : ""}.</p>`}
       <h3>Offene Positionen</h3>
       ${P.length ? `<div class="tab-scroll"><table class="wtab"><thead><tr><th class="links">Wert</th><th>Einstieg</th><th>Kurs</th><th>Gewinn</th><th>seit</th><th>Anteil</th><th class="links">Warum</th></tr></thead><tbody>
-        ${P.map(p => `<tr><td class="links"><b>${esc(p.name)}</b><small>${esc(p.kuerzel)}</small></td><td>${fmt(p.einstiegKurs, 2)}<small>${botTag(p.einstiegTag)}</small></td><td>${fmt(p.kurs, 2)}</td>
+        ${P.map(p => `<tr><td class="links"><b>${esc(p.name)}</b><small>${esc(p.kuerzel)}${p.kursnaht ? ` · Kurs wird geprüft – keine Aufträge${p.kursTag ? ", Stand vom " + botTag(p.kursTag) : ""}` : ""}</small></td><td>${fmt(p.einstiegKurs, 2)}<small>${botTag(p.einstiegTag)}</small></td><td>${fmt(p.kurs, 2)}</td>
           <td class="${p.prozent > 0 ? "pos" : p.prozent < 0 ? "neg" : ""}">${vz(p.prozent, 1, " %")}<small>${p.ergebnis == null ? "" : vz(p.ergebnis, 0)}</small></td><td>${p.tage == null ? "–" : p.tage + (p.tage === 1 ? " Tag" : " Tagen")}</td>
           <td>${p.anteil == null ? "–" : fmt(p.anteil, 0, " %")}</td><td class="warum">${p.warum ? `<details class="mehr"><summary>Warum?</summary>${botT(p.warum)}</details>` : ""}</td></tr>`).join("")}
           <tr><td class="links">Cash</td><td></td><td></td><td></td><td></td><td>${d.quote == null ? "–" : fmt(100 - d.quote, 0, " %")}</td><td class="warum">${botGeld(d.bar)}</td></tr></tbody></table></div>
