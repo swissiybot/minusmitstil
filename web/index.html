@@ -8450,7 +8450,7 @@ const BL = {
     const U = this.universum() || [], T = D.abgeschlossene_trades || [], E = S?.entscheidung;
     const pruef = E && E.naechste ? `voraussichtlich am ${botTag(E.naechste)}${E.naechste_geschaetzt ? " (nach Kalender, Feiertage nicht berücksichtigt)" : ""}` : "";
     const termine = !E ? [] : [E.start_uebernahme ? ["Start des Depots", `Zur nächsten Börsen-Eröffnung kauft das Depot, was die Regel nach dem Stand vom <b>${botTag(E.uebernahme_vom)}</b> halten würde.${E.uebernahme_vorlaeufig ? " Das ist vorläufig, bis der Kauf gebucht ist." : ""}`]
-      : E.heute ? ["Heute", `Entscheidungstag${E.anlass ? " (" + esc(E.anlass) + ")" : ""} – die Regel prüft neu.`] : null, pruef ? ["Nächste Prüfung", pruef] : null].filter(Boolean);
+      : E.heute ? ["Heute", `Entscheidungstag${E.anlass ? " (" + esc(E.anlass) + ")" : ""} – die Regel prüft neu.`] : null, (S?.geplante_auftraege || []).length ? ["Wann steht das hier?", "Der Bot bucht einen Börsentag erst, wenn er zu Ende ist. Käufe und Verkäufe stehen deshalb erst <b>am Morgen danach</b> hier. Bis dahin zeigt das Depot den alten Stand."] : null, pruef ? ["Nächste Prüfung", pruef] : null].filter(Boolean);
     const tage = {}; (D.journal || []).forEach(j => { if (j.art === "Kauf" || j.art === "Verkauf") { const s = j.tag + "|" + j.art; tage[s] = (tage[s] || 0) + 1; } });
     return {wert:D.wert, bar:D.cash, startgeld:this.startgeld(), prozent:D.rendite_seit_start_prozent, ndx:D.qqq_seit_start_prozent, spx:D.spy_seit_start_prozent, rueckgang:D.groesster_rueckgang_prozent, quote:D.aktienquote_prozent,
       treffer:D.trefferquote_prozent, pf:D.profit_faktor, trades:T.length, gewinner:T.filter(t => t.ergebnis_betrag > 0).length, kosten:D.kosten_gesamt, auftraegeGesamt:D.auftraege_gesamt,
@@ -8635,7 +8635,7 @@ function botKacheln(){
       <div class="k-u">So weit fiel der Depot-Wert zwischenzeitlich unter seinen höchsten Stand.</div></div>
     <div class="karte bot-kachel"><div class="k-l">Investiert</div><div class="k-w">${d.quote == null ? "–" : fmt(d.quote, 0, " %")}</div>
       <div class="bot-quote" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, d.quote || 0))}%"></i></div>
-      <div class="k-u">des Geldes sind angelegt · Cash: <b>${botGeld(d.bar)}</b></div>${nPlan ? `<div class="k-u"${BL.ausfuehrung() ? ` title="${esc(BL.ausfuehrung())}"` : ""}><b>${nPlan} ${nPlan === 1 ? "Auftrag" : "Aufträge"} geplant</b>${wann}</div>` : ""}</div>`;
+      <div class="k-u">des Geldes sind angelegt · Cash: <b>${botGeld(d.bar)}</b></div>${nPlan ? `<div class="k-u"${BL.ausfuehrung() ? ` title="${esc(BL.ausfuehrung())}"` : ""}><b>${nPlan} ${nPlan === 1 ? "Auftrag" : "Aufträge"} geplant</b>${wann}. Hier zu sehen am Morgen danach.</div>` : ""}</div>`;
 }
 
 // ---- 3 Bühne: Markt-Radar (Stärkste 5) oder Schalter-Anzeige (die beiden Schalter-Regeln) – gleich hoch
