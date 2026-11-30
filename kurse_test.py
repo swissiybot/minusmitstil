@@ -152,6 +152,48 @@ def ohne_netz():
           f"umgerechnet: {sorted(pr['umskaliert'])}, komplett neu: {sorted(pr['komplett_neu'])}, größte Abweichung {max(max(v) for v in ab.values()):.1e}")
 
 
+def ganzer_lauf():
+    """kurse.main() von vorn bis hinten in einem Wegwerf-Ordner (Yahoo nachgestellt): Kursdatei schreiben, nachladen, heilen, kurse_lauf.json."""
+    import json
+    import shutil
+    import tempfile
+    import time
+    from pathlib import Path
+    import einstellungen as E
+    end = {s: reihe(seed=i + 20) for i, s in enumerate(["AA", "BB", "CC", "DD"])}
+    n = len(end["AA"])
+    er = {"AA": [], "BB": [(n - 6, 0.996, 1.0)], "CC": [(n - 6, 1 / 10, 1 / 10)], "DD": [(n - 6, 1 / 2, 1 / 2)]}
+    tmp = Path(tempfile.mkdtemp(prefix="kurse_test_"))
+    alt = (E.DATEN, kurse.DATEI, time.sleep)
+    try:
+        E.DATEN, kurse.DATEI, time.sleep = tmp, tmp / "kurse.parquet", lambda s: None
+        kurse._SPEICHER = {s: stand(end[s], er[s], n - 12) for s in end}
+        kurse.speichern_alle()                                   # die Kursdatei, wie sie der vorige Lauf hinterlassen hat
+        kurse._SPEICHER = None
+        heute = stand(end["AA"], [], n - 1).index[-1]
+
+        def abruf(symbole, zeitraum):
+            if zeitraum == "max" and "DD" in symbole:
+                symbole = [s for s in symbole if s != "DD"]      # DD laesst sich nicht komplett laden
+            teile = {s: (stand(end[s], er[s], n - 1).iloc[-FENSTER:] if zeitraum == "1mo" else stand(end[s], er[s], n - 1)) for s in symbole}
+            return pd.concat(teile, axis=1)
+        kurse.ABRUF = abruf
+        kurse.main(list(end))
+        lauf_ = json.loads((tmp / "kurse_lauf.json").read_text())
+        kurse._SPEICHER = None
+        datei = kurse.alle_laden()
+        ab = {s: abweichung(datei[s], gespeichert(stand(end[s], er[s], n - 1))) for s in ("AA", "BB", "CC")}
+        dd_alt = gespeichert(stand(end["DD"], er["DD"], n - 12))
+        melde("ganzer Lauf kurse.main() im Wegwerf-Ordner", lauf_["umskaliert"] == 1 and lauf_["komplett_neu"] == 1 and lauf_["naht_offen"] == ["DD"]
+              and all(max(v) < 5e-7 for v in ab.values()) and datei["DD"].equals(dd_alt),
+              f"kurse_lauf.json: umskaliert {lauf_['umskaliert']}, komplett_neu {lauf_['komplett_neu']}, naht_offen {lauf_['naht_offen']}; Kursdatei danach: AA/BB/CC wie frisch geladen "
+              f"(Abweichung {max(max(v) for v in ab.values()):.1e}), DD unverändert auf altem Stand ({len(datei['DD'])} Zeilen)")
+    finally:
+        E.DATEN, kurse.DATEI, time.sleep = alt
+        kurse._SPEICHER, kurse.ABRUF = None, None
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def echt():
     """Fuenf Werte mit bekanntem Split: Geschichte auf den Stand VOR dem Split zurueckschneiden (alte Bereinigung), dann nachladen."""
     import pyarrow.parquet as pq
@@ -213,6 +255,7 @@ def echt():
 
 if __name__ == "__main__":
     ohne_netz()
+    ganzer_lauf()
     if "--echt" in sys.argv:
         echt()
     print(f"\n{sum(ERGEBNIS)} von {len(ERGEBNIS)} Tests bestanden")
