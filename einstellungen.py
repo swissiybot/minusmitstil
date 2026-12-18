@@ -65,7 +65,40 @@ THEMEN_ETFS = [
     _T("EMB", "Schwellenländer-Anleihen", "Anleihen"), _T("TIP", "Inflationsgeschützte US-Anleihen", "Anleihen"), _T("BNDX", "Anleihen weltweit ohne USA", "Anleihen"),
     _T("SLV", "Silber (ETF)", "Rohstoff"), _T("GLD", "Gold (ETF)", "Rohstoff"),
 ]
-ETFS = ETFS + THEMEN_ETFS
+# Erweiterung der ETF-Liste am 18.12.2026 (Marc: „auf jeden Fall mal mehr ETF rein“): Regionen, Länder, Branchen, Themen, Stil und
+# Anleihen. Jeder Wert wurde an diesem Tag gegen Yahoo Finance geprüft (Kürzel, Fondsname, Kurse bis zum 18.12.2026).
+# „bot_aus“: Diese Werte nehmen an den Bot-Regeln NICHT teil. Die Regel „Stärkste 5“ ist seit dem 29.11.2026 eingefroren und läuft
+# seit dem 27.11.2026 als Papier-Depot mit; ihre Auswahl an Werten gehört zur Regel. Neue ETFs würden sie nachträglich verändern
+# (bot.universum, bot_depot.universum). In Liste, Ampel, Heatmap und Depot erscheinen sie ganz normal.
+_N = lambda i, n, b: {**_T(i, n, b), "bot_aus": True}
+NEUE_ETFS = [
+    _N("VTI", "Gesamter US-Aktienmarkt", "Region"), _N("VXUS", "Welt ohne USA", "Region"), _N("EZU", "Eurozone (MSCI)", "Region"),
+    _N("EMXC", "Schwellenländer ohne China", "Region"), _N("AAXJ", "Asien ohne Japan", "Region"), _N("ILF", "Lateinamerika", "Region"),
+    _N("IJR", "Small Caps USA (S&P 600)", "Faktor"), _N("VBR", "Small Caps USA, günstig bewertet", "Faktor"), _N("MGK", "Größte Wachstumsfirmen USA", "Faktor"),
+    _N("QQQE", "Nasdaq-100 gleichgewichtet", "Faktor"), _N("SCHD", "Dividenden-Qualität (USA)", "Faktor"), _N("NOBL", "Dividenden-Aristokraten (S&P 500)", "Faktor"),
+    _N("COWZ", "Hoher freier Geldzufluss (USA)", "Faktor"), _N("MOAT", "Starke Marktstellung (USA)", "Faktor"), _N("IDV", "Hohe Dividende weltweit ohne USA", "Faktor"),
+    _N("EWQ", "Frankreich", "Land"), _N("EWI", "Italien", "Land"), _N("EWP", "Spanien", "Land"),
+    _N("EWN", "Niederlande", "Land"), _N("EWD", "Schweden", "Land"), _N("EWW", "Mexiko", "Land"),
+    _N("EWH", "Hongkong", "Land"), _N("EWS", "Singapur", "Land"), _N("EZA", "Südafrika", "Land"),
+    _N("TUR", "Türkei", "Land"), _N("EPOL", "Polen", "Land"), _N("EIDO", "Indonesien", "Land"),
+    _N("VNM", "Vietnam", "Land"), _N("THD", "Thailand", "Land"), _N("EWM", "Malaysia", "Land"),
+    _N("KSA", "Saudi-Arabien", "Land"), _N("ARGT", "Argentinien", "Land"), _N("GREK", "Griechenland", "Land"),
+    _N("ECH", "Chile", "Land"), _N("EIS", "Israel", "Land"), _N("XLC", "Kommunikation (S&P 500)", "Branche"),
+    _N("XLRE", "Immobilien (S&P 500)", "Branche"), _N("KRE", "Regionalbanken USA", "Branche"), _N("KIE", "Versicherungen USA", "Branche"),
+    _N("XOP", "Öl- und Gasförderer USA", "Branche"), _N("OIH", "Ölfeld-Ausrüster", "Branche"), _N("IHI", "Medizintechnik USA", "Branche"),
+    _N("PPH", "Pharma", "Branche"), _N("ITB", "Hausbau USA", "Branche"), _N("XRT", "Einzelhandel USA", "Branche"),
+    _N("IYT", "Transport USA", "Branche"), _N("JETS", "Fluggesellschaften", "Branche"), _N("XME", "Metalle & Bergbau USA", "Branche"),
+    _N("GDXJ", "Kleine Goldminen", "Branche"), _N("SIL", "Silberminen", "Branche"), _N("FDN", "Internet-Firmen USA", "Branche"),
+    _N("PAVE", "Infrastruktur-Ausbau USA", "Thema"), _N("AIQ", "Künstliche Intelligenz", "Thema"), _N("ROBO", "Robotik & Automatisierung", "Thema"),
+    _N("FINX", "Fintech", "Thema"), _N("BLOK", "Blockchain-Firmen", "Thema"), _N("ESPO", "Videospiele & E-Sport", "Thema"),
+    _N("ARKG", "Genomik (ARK)", "Thema"), _N("DRIV", "Elektroautos & autonomes Fahren", "Thema"), _N("NLR", "Kernenergie & Uran", "Thema"),
+    _N("FAN", "Windenergie", "Thema"), _N("GRID", "Stromnetze", "Thema"), _N("MOO", "Agrarwirtschaft", "Thema"),
+    _N("WOOD", "Holz & Forstwirtschaft", "Thema"), _N("UFO", "Raumfahrt", "Thema"), _N("QTUM", "Quantencomputer", "Thema"),
+    _N("SRVR", "Rechenzentren & Funkmasten", "Thema"), _N("IPO", "Börsenneulinge USA", "Thema"), _N("BIL", "US-Schatzwechsel 1-3 Monate", "Anleihen"),
+    _N("VCSH", "Unternehmensanleihen USA, kurze Laufzeit", "Anleihen"), _N("FLOT", "Anleihen mit variablem Zins", "Anleihen"), _N("CWB", "Wandelanleihen USA", "Anleihen"),
+    _N("PFF", "Vorzugsaktien USA", "Anleihen"), _N("IGOV", "Staatsanleihen Industrieländer ohne USA", "Anleihen"), _N("EMLC", "Schwellenländer-Anleihen in Landeswährung", "Anleihen"),
+]
+ETFS = ETFS + THEMEN_ETFS + NEUE_ETFS
 
 # Hebel-Produkte mit TÄGLICHEM 2-fachem Hebel, ohne Knock-out (Wunsch Marc 24.11.2026: „2x … ohne Knockout, z. B. Amundi
 # NASDAQ 100 ETF 2x“). Nur 2x und nur „long“: keine 3x/5x, keine Short-Produkte, keine Knock-out-Zertifikate, keine

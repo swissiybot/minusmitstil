@@ -90,7 +90,7 @@ ABWEICHUNGEN = [
 def universum() -> tuple[dict, list[str], list[dict]]:
     """Werte der Regel „Staerkste 5“: ungehebelte US-ETFs der Werteliste, Rohstoff-Korb, Bitcoin, heutige Nasdaq-100-Mitglieder.
     Rueckgabe: info {Kuerzel: name, branche, art}, Reihenfolge, gesperrte Werte (zweite Aktiengattung)."""
-    etfs = [e for e in E.ETFS if not e.get("hebel") and e.get("branche") != E.HEBEL_BRANCHE and not e["etf"].endswith(bot.FREMD_LISTING)]
+    etfs = [e for e in E.ETFS if not e.get("hebel") and not e.get("bot_aus") and e.get("branche") != E.HEBEL_BRANCHE and not e["etf"].endswith(bot.FREMD_LISTING)]
     info = {e["etf"]: {"name": e["name"], "branche": e.get("branche", "Index"), "art": "etf"} for e in etfs}
     for r in E.ROHSTOFFE:
         if r["art"] == "etf":

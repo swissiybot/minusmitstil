@@ -226,7 +226,7 @@ def rohdaten(kalender_ab: str = KALENDER_AB, breite_ab: str = "2004-06-01", bis:
     n100 = json.loads((DATEN / "nasdaq100.json").read_text())["mitglieder"]
     f = ZUSATZ / "nasdaq100_historie.csv"
     hist = pd.read_csv(f).fillna("") if f.exists() else None
-    etfs = [e for e in E.ETFS if not e.get("hebel") and e.get("branche") != E.HEBEL_BRANCHE and not e["etf"].endswith(FREMD_LISTING)]
+    etfs = [e for e in E.ETFS if not e.get("hebel") and not e.get("bot_aus") and e.get("branche") != E.HEBEL_BRANCHE and not e["etf"].endswith(FREMD_LISTING)]
     info = {e["etf"]: {"name": e["name"], "branche": e.get("branche", "Index"), "art": "etf", "etf": e} for e in etfs}
     for r in E.ROHSTOFFE:
         if r["art"] == "etf":
