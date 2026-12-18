@@ -4142,6 +4142,7 @@ const ERKLAERUNG_TITEL = {
   etf_kosten: {titel:"Laufende Kosten", text:"Was der Fonds pro Jahr für Verwaltung und Betrieb kostet, in Prozent des angelegten Geldes (laut letztem Jahresbericht). Das Geld wird nicht abgebucht, sondern täglich dem Fondsvermögen entnommen – es steckt also schon in der Kursentwicklung und in der Ø Jahresrendite. Kosten für Kauf und Depot bei der Bank kommen dazu."},
   dividenden: {titel:"Ausschüttungen (Dividenden)", text:"Ausschüttungsrendite: die Ausschüttungen der letzten 12 Monate geteilt durch den heutigen Kurs. Wachstum: um wie viel die Ausschüttung je Anteil über fünf volle Kalenderjahre pro Jahr gestiegen ist. Die Balken zeigen die Summe je Kalenderjahr, das laufende Jahr ist noch nicht vollständig. In der Ø Jahresrendite und im Chart sind die Ausschüttungen schon eingerechnet – sie kommen nicht obendrauf."},
   vh: {titel:"Vorhersage – wie geprüft?", text:"Je Kalenderjahr wird nur aus dem gerechnet, was vor diesem Jahr schon feststand; dann wird jeder Monat des Jahres vorhergesagt und später mit dem echten Ergebnis verglichen. Gemessen wird der mittlere quadratische Abstand zwischen Wahrscheinlichkeit und Ergebnis (Brier-Wert). Ein aufwendigeres Modell wird nur angewendet, wenn sein Vorteil mit höchstens 5 von 100 Irrtumswahrscheinlichkeit feststeht (Streichprobe über Blöcke ganzer Kalenderjahre, die mindestens doppelt so lang sind wie der Vorhersage-Zeitraum). Einzelheiten und alle Zahlen: im Aufklapper darunter."},
+  rendite_euro_pfund: {titel:"In Euro gerechnet", text:"Dieselbe Ø Jahresrendite, aber für einen Anleger, der in Euro rechnet. Dieser Wert wird in London in Pfund gehandelt: Der Zuwachs wird mit der Veränderung des Wechselkurses Pfund/Euro über denselben Zeitraum verrechnet (Kurse der US-Notenbank). Stammt der Anfang der Kursreihe von einem US-Fonds in Dollar, gilt für dieses Stück der Wechselkurs Dollar/Euro."},
   rendite_euro: {titel:"In Euro gerechnet", text:"Dieselbe Ø Jahresrendite, aber für einen Anleger, der in Euro rechnet: Zuwachs in Dollar mal Veränderung des Wechselkurses Dollar/Euro über denselben Zeitraum (Kurse der Europäischen Zentralbank bzw. der US-Notenbank). Ist der Dollar gegenüber dem Euro gestiegen, liegt die Euro-Rendite höher, sonst niedriger."},
   kpi_guenstig: {titel:"Günstig ab …", text:"Der Kurs, unter dem die Ampel heute „günstig“ (60) bzw. „historisch sehr günstig“ (80) zeigen würde, und wie weit der Kurs bis dahin noch fallen müsste. Die Grenze kommt aus der eigenen Geschichte des Werts und wandert jede Woche mit der 200-Wochen-Linie. Alle Stufen stehen in der Karte „Ab welchem Kurs ist es günstig, ab wann teuer?“."},
 };
@@ -4832,6 +4833,29 @@ function inflWert(I, land, t){   // Indexstand des Monats von t (bzw. letzter be
   const m = I?.reihen?.[land]?.m; if (!m?.length) return null; const mon = new Date(t * 1000).toISOString().slice(0, 7);
   if (mon < m[0][0]) return null; for (let i = m.length - 1; i >= 0; i--) if (m[i][0] <= mon) return m[i][1]; return null;
 }
+const PFUND_KURSE = new Set(["VWRL.L", "ISF.L", "^FTSE"]);   // notieren in London in Pfund bzw. Pence (bei Yahoo geprüft am 18.12.2026). Andere Londoner Werte bleiben ohne Umrechnung: dort gibt es auch Dollar- und Euro-Notierungen.
+let FXP = undefined;
+async function pfundLaden(){   // Dollar je Pfund (daten/gbpusd.json aus waehrung.py), gleicher Aufbau wie der Euro-Kurs
+  if (FXP !== undefined) return FXP;
+  const d = await holeJson("daten/gbpusd.json");
+  if (!d?.d?.length) return (FXP = null);
+  const t0 = Date.parse(d.tag0) / 1000;
+  return (FXP = {t:d.d.map(x => t0 + x * 86400), k:d.k, stand:d.stand, quelle:d.quelle});
+}
+function dollarJePfund(t){   // letzter bekannter Kurs bis t
+  let lo = 0, hi = FXP.t.length - 1, r = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (FXP.t[m] <= t + 43200) { r = m; lo = m + 1; } else hi = m - 1; }
+  return r < 0 ? null : FXP.k[r];
+}
+function euroFaktorPfund(w, t0, t1){   // Kursreihe aus Stücken in Pfund und Dollar (FTSE All-World: bis 2012 ein US-ETF als Vorlauf): jedes Stück mit seinem eigenen Wechselkurs in Euro umrechnen; null, sobald ein Stück nicht sicher zuzuordnen ist
+  const seg = (w.segmente || []).map(s => ({t: Date.parse(s.ab) / 1000, wg: PFUND_KURSE.has(s.symbol) ? "GBP" : /^[A-Z]+$/.test(s.symbol) ? "USD" : null}));
+  if (!seg.length || seg.some(s => !s.wg || !isFinite(s.t))) return null;
+  const euroJe = (wg, t) => { const e = dollarJeEuro(t); if (!e) return null; if (wg === "USD") return 1 / e; const p = dollarJePfund(t); return p ? p / e : null; };
+  let f = 1;
+  for (let i = 0; i < seg.length; i++) { const a = Math.max(seg[i].t, t0), b = Math.min(i + 1 < seg.length ? seg[i + 1].t : Infinity, t1); if (b <= a) continue;
+    const x0 = euroJe(seg[i].wg, a), x1 = euroJe(seg[i].wg, b); if (!x0 || !x1) return null; f *= x1 / x0; }
+  return f;
+}
 async function renditeEuroInit(id, w){   // dieselbe Ø Jahresrendite in Euro (Dollar-Zuwachs mal Wechselkurs-Veränderung) und nach Inflation (deutsche Verbraucherpreise)
   const da = () => AKTIV === id && $("#rendite-euro");
   if (!da() || w.cagr20 == null || !w.cagr_jahre || !w.datum) return;
@@ -4840,6 +4864,9 @@ async function renditeEuroInit(id, w){   // dieselbe Ø Jahresrendite in Euro (D
     const k0 = FX ? dollarJeEuro(t0) : null, k1 = FX ? dollarJeEuro(t1) : null;
     if (k0 && k1) { eur = ((1 + w.cagr20 / 100) * Math.pow(k0 / k1, 1 / w.cagr_jahre) - 1) * 100; html += `<div class="kv"><span data-e="rendite_euro">In Euro gerechnet</span><b class="${klasse(eur)}">${fmt(eur,1," %")}</b></div>`; } }
   else if (wg === "EUR") eur = w.cagr20;
+  else if (PFUND_KURSE.has(String(w.symbol))) { try { await fxLaden(); await pfundLaden(); } catch(_) {} if (!da()) return;
+    const f = FX && FXP ? euroFaktorPfund(w, t0, t1) : null;
+    if (f) { eur = ((1 + w.cagr20 / 100) * Math.pow(f, 1 / w.cagr_jahre) - 1) * 100; html += `<div class="kv"><span data-e="rendite_euro_pfund">In Euro gerechnet</span><b class="${klasse(eur)}">${fmt(eur,1," %")}</b></div>`; } }
   if (eur != null) { const I = await inflationLaden(); if (!da()) return; const i0 = inflWert(I, "de", t0), i1 = inflWert(I, "de", t1);
     if (i0 && i1) { const real = ((1 + eur / 100) / Math.pow(i1 / i0, 1 / w.cagr_jahre) - 1) * 100; html += `<div class="kv"><span data-e="rendite_real">Nach Inflation (Kaufkraft)</span><b class="${klasse(real)}">${fmt(real,1," %")}</b></div>`; } }
   $("#rendite-euro").innerHTML = html;
