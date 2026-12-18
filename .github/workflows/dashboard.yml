@@ -112,7 +112,7 @@ jobs:
       - name: Zinsen (FRED)
         run: python umfeld.py   # vor dem Zwischenspeichern, damit FRED- und Shiller-Dateien im Cache landen
 
-      - name: Wechselkurse EUR/USD und GBP/USD (FRED, Yahoo) für den Umschalter $ / € und die Rendite in Euro
+      - name: Wechselkurs EUR/USD (FRED, Yahoo) für den Umschalter $ / €
         continue-on-error: true
         run: python waehrung.py
 
@@ -209,6 +209,10 @@ jobs:
         with:
           path: daten/alarm_stand.json
           key: alarm-${{ github.run_id }}
+
+      - name: Ø Jahresrendite in Euro und nach Inflation für Werte in anderen Währungen (EZB-Referenzkurse, Yahoo)
+        continue-on-error: true
+        run: python rendite_euro.py
 
       - name: Statischer Export
         run: python export.py
