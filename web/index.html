@@ -2026,6 +2026,49 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
     .ot-mehr .kurz{display:inline}
   }
 }
+/* ---- 18.12.2026: weniger Text – Erklärungen einklappen */
+.u-zu{margin:-4px 0 16px;padding-top:0;border-top:0}
+.u-zu[open]>summary{margin-bottom:10px}
+.u-zu .schritte{margin-bottom:0}
+.hm-quelle{margin:12px 0 0}
+.hm-quelle .fussnote{margin-top:0;padding-top:0;border-top:0}
+.ot-unter-mehr{flex:0 1 auto;text-align:center}
+.ot-unter-mehr>summary{display:inline;cursor:pointer;list-style:none;color:var(--akzent);font-weight:600}
+.ot-unter-mehr>summary::-webkit-details-marker{display:none}
+.ot-unter-mehr>summary::after{content:" ▸"}
+.ot-unter-mehr[open]>summary::after{content:" ▾"}
+.ot-unter-mehr[open]{flex:1 0 100%}
+.ot-unter-mehr>div{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+/* rechte Spalte ohne Fallen-Karte: die Stufen-Karte nimmt den übrigen Platz, damit die Spalte weiter bündig mit dem Chart endet */
+@container haupt (min-width:800px){
+  .ot-rail:not(:has(.ot-falle))>#ot-stufen{flex:1 0 auto;display:flex;flex-direction:column}
+  .ot-rail:not(:has(.ot-falle))>#ot-stufen .ot-l{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-around}
+}
+/* ---- 18.12.2026: ETF-Gruppen, Kachel-Reihe, Depot in drei Schritten, Karten nebeneinander */
+.etf-wahl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.etf-wahl[hidden]{display:none}
+.etf-wahl button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.etf-wahl button:hover{border-color:var(--akzent);color:var(--text)}
+.etf-wahl button[aria-pressed="true"]{border-color:var(--akzent);background:var(--akzent-weich);color:var(--text)}
+.etf-wahl .zahl{font-size:10.5px;font-weight:600;color:var(--muted)}
+.filter-etf{padding:0 10px 10px;margin:0;flex-shrink:0}
+#haupt .wetter{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container haupt (min-width:620px){#haupt .wetter{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container haupt (min-width:1320px){#haupt .wetter{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.dp-schritt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:24px 0 10px;font-size:18px;line-height:1.25}
+.dp-schritt .nr{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--akzent-weich);color:var(--akzent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--akzent) 45%,transparent);font-size:13px;font-weight:700;flex:none}
+.dp-schritt small{font-size:13px;font-weight:400;color:var(--muted)}
+.dp-zu{margin:0;padding:0;border-top:0}
+.dp-zu>summary .dp-zu-t{font-size:14px}
+.dp-fein{margin:0 14px 14px;padding-top:10px;border-top:1px solid var(--line)}
+.dp-fein[open]>summary{margin-bottom:12px}
+.dp-fein>.eingabe,.dp-fein>.dp-block{margin-left:-14px;margin-right:-14px}
+#d-alarm-zu[open]>summary{margin-bottom:6px}
+.dp-leer{margin:0;padding:14px 16px;border:1px dashed var(--line2);border-radius:var(--r)}
+@container haupt (min-width:900px){
+  .raster:has(>#zeitachse-karte):has(>#rechner-karte){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .raster:has(>#zeitachse-karte):has(>#rechner-karte)>.breit2{grid-column:auto}
+}
 /* ==== BOT-REITER ANFANG ==== */
 /* ---- Reiter „Bot“ (30.11.2026): drei fest eingefrorene Regeln als Papier-Depot. Nur vorhandene Farben und Abstände; hell und dunkel ziehen über die Variablen mit. */
 .kn-punkt.aus{background:var(--neg)}
@@ -2351,6 +2394,7 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
     <div class="filter-aktien filter-hebel" id="filter-hebel" hidden>
       <label class="schalter"><input id="hebel-eu" type="checkbox" role="switch" checked><i aria-hidden="true"></i><span data-e="f_hebel_eu" tabindex="0">nur in Europa handelbar</span></label>
     </div>
+    <div class="etf-wahl filter-etf" id="filter-etf" role="group" aria-label="ETF-Gruppe" hidden></div>
     <div class="listen-hinweis" id="listen-hinweis" role="note" hidden></div>
     <div class="liste-kopf" id="liste-kopf">
       <button data-s="name">Wert</button><button data-s="score" data-e="ampel">Ampel</button><button data-s="score" data-e="sparkline">1 Jahr</button>
@@ -3054,6 +3098,17 @@ function imReiter(w, r){
   return r === "uebersicht" ? UEBERSICHT_WERT(w) : r === "etf" ? w.gruppe === "ETF" && !istHebel(w) : r === "krypto" ? w.gruppe === "Krypto"
     : r === "rohstoffe" ? w.gruppe === "Rohstoffe" : r === "hebel" ? istHebel(w) && (!hebelEuFilter() || w.hebel?.eu === true) : r === "aktien" ? !SONDERGRUPPE(w) : FAV.has(w.id);
 }
+// ETF-Gruppen (18.12.2026): Knöpfe über der ETF-Liste und über den ETF-Kacheln der Übersicht. Die Gruppe ist das Feld „branche“ der ETFs
+// (einstellungen.py: Index, Region, Land, Branche, Thema, Faktor, Anleihen, Rohstoff). Nur Anzeige – an Ampel und Rechnung ändert das nichts.
+const ETF_GRUPPEN = [["Index","Breite Märkte"],["Region","Regionen"],["Land","Länder"],["Branche","Branchen"],["Thema","Themen"],["Faktor","Stil"],["Anleihen","Anleihen"],["Rohstoff","Rohstoffe"]];
+const etfGruppe = w => w.branche || "Index";
+const etfOhneHebel = () => ALLE.filter(w => w.gruppe === "ETF" && !istHebel(w));
+let ETF_GRUPPE = lade("etf_gruppe", "alle"), U_ETF_GRUPPE = lade("u_etf_gruppe", "Index");
+function etfKnoepfe(aktiv, mitAlle){
+  const etfs = etfOhneHebel();
+  return (mitAlle ? [["alle", "Alle", etfs.length]] : []).concat(ETF_GRUPPEN.map(([g, t]) => [g, t, etfs.filter(w => etfGruppe(w) === g).length]).filter(x => x[2]))
+    .map(([g, t, z]) => `<button type="button" data-g="${g}" aria-pressed="${g === aktiv}">${t}<span class="zahl">${z}</span></button>`).join("");
+}
 function reiterZahlen(){
   $("#listen-reiter").innerHTML = LISTEN_REITER.map(([k, t]) => `<button role="tab" data-r="${k}" aria-selected="${k === LISTE_REITER}">${t}<span class="zahl">${
     k === "aktien" ? "" : ALLE.filter(w => imReiter(w, k)).length || ""}</span></button>`).join("");
@@ -3095,11 +3150,16 @@ function gefiltert(){
   const mj = +$("#minj").value || 0, nq = $("#nurq").checked, mu = +$("#minu").value, nf = $("#nurf").checked;
   return ALLE.filter(w => imReiter(w, r)
     && (!q || w._such.includes(q))
+    && (r !== "etf" || ETF_GRUPPE === "alle" || etfGruppe(w) === ETF_GRUPPE)
     && (!aktien || (w.score != null && (w.jahre_daten || 0) >= mj && (!nq || w.qualitaet) && (!nf || !w.f?.falle) && (w.umsatz_usd || 0) >= mu)));
 }
 function listeNeu(){
   $("#filter-aktien").hidden = LISTE_REITER !== "aktien";
   { const fh = $("#filter-hebel"); if (fh) { fh.hidden = LISTE_REITER !== "hebel" || !hebelEuBekannt(); $("#hebel-eu").checked = HEBEL_EU; } }
+  { const fe = $("#filter-etf"); if (fe) { fe.hidden = LISTE_REITER !== "etf";
+      if (ETF_GRUPPE !== "alle" && !etfOhneHebel().some(w => etfGruppe(w) === ETF_GRUPPE)) ETF_GRUPPE = "alle";
+      if (!fe.hidden) { fe.innerHTML = etfKnoepfe(ETF_GRUPPE, true);
+        fe.querySelectorAll("button").forEach(b => b.onclick = () => { ETF_GRUPPE = b.dataset.g; sichere("etf_gruppe", ETF_GRUPPE); listeNeu(); $("#liste").scrollTop = 0; }); } } }
   const k = SORT.k, dir = SORT.k === "score_auf" ? 1 : SORT.dir;
   GEFILTERT = gefiltert().sort((a, b) => {
     const x = wert(a, k), y = wert(b, k);
@@ -3681,7 +3741,7 @@ function zeigeKarte(opt = {}){
       <canvas id="karte-cv" style="position:absolute;inset:0;width:100%;height:100%;cursor:pointer" role="img" aria-label="Heatmap aller gewählten Titel"></canvas>
       <div id="karte-tip" class="karte-tip" hidden></div>
     </div>
-    <div class="fussnote">Kursveränderung Schluss gegen Schluss (Tag: letzter Handelstag, Krypto auch am Wochenende), ohne Dividenden bei Indizes und Rohstoffen. Nasdaq-100-Mitglieder und Branchen (ICB): Wikipedia „List of NASDAQ-100 companies“ (CC BY-SA). Ampel = Lage gemessen an der eigenen Geschichte.${doppelt ? ` Von Firmen mit zwei Aktiengattungen (zum Beispiel Alphabet: GOOGL und GOOG) steht hier nur die meistgehandelte – ${doppelt === 1 ? "eine Gattung ist" : doppelt + " Gattungen sind"} deshalb ausgeblendet; Liste und Suche zeigen alle.` : ""} Keine Anlageberatung. ${STAND_TEXT}</div>`;
+    <details class="mehr u-zu hm-quelle"><summary>Woher kommen die Zahlen?</summary><div class="fussnote">Kursveränderung Schluss gegen Schluss (Tag: letzter Handelstag, Krypto auch am Wochenende), ohne Dividenden bei Indizes und Rohstoffen. Nasdaq-100-Mitglieder und Branchen (ICB): Wikipedia „List of NASDAQ-100 companies“ (CC BY-SA). Ampel = Lage gemessen an der eigenen Geschichte.${doppelt ? ` Von Firmen mit zwei Aktiengattungen (zum Beispiel Alphabet: GOOGL und GOOG) steht hier nur die meistgehandelte – ${doppelt === 1 ? "eine Gattung ist" : doppelt + " Gattungen sind"} deshalb ausgeblendet; Liste und Suche zeigen alle.` : ""} Keine Anlageberatung. ${STAND_TEXT}</div></details>`;
   wurzel.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { KARTE[b.dataset.k] = b.dataset.v; sichere("karte", KARTE); zeigeKarte(opt); });
   const groesse = w => istAktie(w) ? Math.max(nachMw && w.f?.mw > 0 ? w.f.mw * 1e6 : (w.umsatz_usd || 0) * 250, 1) : 1;
   // Gruppen: Aktien nach Branche / Ampel-Zone, die anderen nach ihrer Gruppe; bei „Alle“ feste Flächenanteile
@@ -3811,16 +3871,17 @@ function zeigeUebersicht(){
     <h1 class="seiten-titel">Marktüberblick</h1>
     <p class="seiten-unter">Wie günstig stehen die großen Märkte gemessen an ihrer <b>eigenen</b> Geschichte? Die Ampel (0–100) beschreibt die Lage – sie ist kein Kaufsignal.</p>
     <div class="kern" id="kern-uebersicht"></div>
+    <details class="mehr u-zu"><summary>So entsteht die Ampel – in drei Schritten</summary>
     <div class="schritte" data-e="ampel">
       <div class="schritt"><h4><span class="nr">1</span>Die Linie</h4>Für jeden Wert wird die <b>200-Wochen-Linie</b> berechnet: der Durchschnittskurs der letzten knapp 4 Jahre – sozusagen der „normale Preis“.</div>
       <div class="schritt"><h4><span class="nr">2</span>An und unter der Linie = günstig</h4>Genau an der Linie zeigt die Ampel <b>70 (günstig)</b>. Darunter zählt, wie selten der Kurs früher so tief lag: so tief wie meistens = <b>sehr günstig</b>, so tief wie nie = <b>100</b>.</div>
       <div class="schritt"><h4><span class="nr">3</span>Darüber: je weiter, desto teurer</h4>Wie weit darüber normal ist, zeigt die eigene Geschichte des Werts: so weit wie meistens = <b>teuer</b>, weiter als fast immer = <b>sehr teuer</b>.</div>
-    </div>
+    </div></details>
     <div class="wetter">${wetter}</div>
     ${erfolgsbilanzHtml()}
-    <h2 class="abschnitt-titel"><span data-e="heatmap">Heatmap nach Ampel</span><span class="klein">ETFs, Krypto, Rohstoffe · antippen für Details</span></h2>
+    <h2 class="abschnitt-titel"><span data-e="heatmap">Heatmap nach Ampel</span><span class="klein">ETFs nach Gruppe, Krypto, Rohstoffe · antippen für Details</span></h2>
     <div class="skala-legende">${[[4,"ab 80 sehr günstig"],[3,"60 bis 80 günstig"],[2,"40 bis 60 neutral"],[1,"15 bis 40 teuer"],[0,"bis 15 sehr teuer"]].map(([i,t]) => `<span><i style="background:${AF()[i]};color:${AF()[i]}"></i>${t}</span>`).join("")}</div>
-    ${gruppe("Index-ETFs", "ETF")}${gruppe("Krypto", "Krypto")}${gruppe("Rohstoffe", "Rohstoffe")}
+    <div class="heat-gruppe" id="u-etf"></div>${gruppe("Krypto", "Krypto")}${gruppe("Rohstoffe", "Rohstoffe")}
     <h2 class="abschnitt-titel"><span data-e="karte">Heatmap: Kursveränderung</span><span class="klein">Nasdaq-100, Index-ETFs, Krypto, Rohstoffe · <button class="linkknopf" id="zu-karte">groß öffnen</button></span></h2>
     <div id="uebersicht-heatmap"></div>
     <h2 class="abschnitt-titel"><span data-e="auffaellig">Heute auffällig</span><span class="klein">auffällig heißt nicht kaufenswert</span></h2>
@@ -3833,6 +3894,13 @@ function zeigeUebersicht(){
     <div class="fussnote">Historische Statistik, keine Anlageberatung. Vergangene Kurse garantieren nichts. Daten: Yahoo Finance, FRED, Cboe, Robert J. Shiller (CAPE); ${STAND_TEXT}</div>`;
   $("#kern-uebersicht").innerHTML = $("#lesehilfe-kern").innerHTML + ` <button class="linkknopf" id="kern-mehr">Mehr in „So liest du das Tool“</button>`;
   $("#kern-mehr").onclick = () => leseOeffnen(true);
+  const uEtf = () => { const el = $("#u-etf"); if (!el) return;   // ETF-Kacheln einer Gruppe; Vorgabe „Breite Märkte“ = die bisherigen Index-ETFs
+    if (!etfOhneHebel().some(w => etfGruppe(w) === U_ETF_GRUPPE)) U_ETF_GRUPPE = "Index";
+    const k = etfOhneHebel().filter(w => etfGruppe(w) === U_ETF_GRUPPE).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+    el.innerHTML = `<h3>ETFs</h3><div class="etf-wahl" role="group" aria-label="ETF-Gruppe">${etfKnoepfe(U_ETF_GRUPPE, false)}</div><div class="heat">${k.map(kachel).join("")}</div>`;
+    el.querySelectorAll(".etf-wahl button").forEach(b => b.onclick = () => { U_ETF_GRUPPE = b.dataset.g; sichere("u_etf_gruppe", U_ETF_GRUPPE); uEtf(); });
+    el.querySelectorAll("[data-id]").forEach(e => { e.onclick = () => zeige(e.dataset.id); e.onkeydown = ev => { if (ev.key === "Enter") zeige(e.dataset.id); }; }); };
+  uEtf();
   if ($("#zu-karte")) $("#zu-karte").onclick = () => zeigeKarte();
   if ($("#uebersicht-heatmap")) zeigeKarte({ziel: $("#uebersicht-heatmap")});
   $$("#haupt [data-id]").forEach(e => { e.onclick = () => zeige(e.dataset.id); e.onkeydown = ev => { if (ev.key === "Enter") zeige(e.dataset.id); }; });
@@ -4335,7 +4403,7 @@ function instrumentKarte(w, id){   // oberste Karte des Terminals: Name, Kürzel
       ${istHebel(w) ? `<div class="ot-hebel" role="note" data-e="hebel_warn" tabindex="0"><b>⚠ Hebel-Produkt (2-fach, täglich):</b> bewegt sich an jedem Tag doppelt so stark wie sein Basiswert${w.hebel?.basis ? " (" + esc(w.hebel.basis) + ")" : ""} – nach oben und nach unten. Auf Dauer ist das nicht das Doppelte; es kann auch verlieren, wenn der Basiswert am Ende wieder gleich steht.${w.hebel?.einzel ? " <b>Hebel auf eine einzelne Aktie:</b> Dazu kommt das Risiko einer einzelnen Firma – eine schlechte Nachricht trifft doppelt, und keine andere Firma gleicht das aus." : ""}${w.hebel && w.hebel.eu === false ? " US-Produkt: in der EU für Privatanleger meist nicht kaufbar." : ""}</div>` : ""}
       <div class="ot-gauge" data-e="gauge" tabindex="0">${halbkreis(w)}</div>
       <div class="ot-unter">${w.score == null ? (w.jung ? "Für eine Ampel braucht es mehr Kursgeschichte." : "Für diesen Wert gibt es noch keine Ampel.")
-        : `<span>Gemessen an der eigenen Geschichte${w.ampel_seit ? ` seit ${w.ampel_seit}` : ""} – nicht an anderen Werten.</span>${w.score_vor4w != null ? `<span class="ot-vor4" data-e="w4" tabindex="0">Vor 4 Wochen stand die Ampel bei <b>${fmt(w.score_vor4w,0)}</b>${de == null || Math.round(de) === 0 ? "" : de > 0 ? " – seither günstiger geworden" : " – seither teurer geworden"}.</span>` : ""}${w.ampel_art === "anker200s" ? `<span class="ot-anker-satz" data-e="l_200w" tabindex="0">70er Ankerlinie: Bei Ampel 70 steht der Kurs genau auf seinem Durchschnitt der letzten 200 Wochen.</span>` : ""}`}${kjSatz(w)}</div>
+        : `<span>Gemessen an der eigenen Geschichte${w.ampel_seit ? ` seit ${w.ampel_seit}` : ""} – nicht an anderen Werten.</span><details class="ot-unter-mehr"><summary>mehr zur Ampel</summary><div>${kjSatz(w)}${w.score_vor4w != null ? `<span class="ot-vor4" data-e="w4" tabindex="0">Vor 4 Wochen stand die Ampel bei <b>${fmt(w.score_vor4w,0)}</b>${de == null || Math.round(de) === 0 ? "" : de > 0 ? " – seither günstiger geworden" : " – seither teurer geworden"}.</span>` : ""}${w.ampel_art === "anker200s" ? `<span class="ot-anker-satz" data-e="l_200w" tabindex="0">70er Ankerlinie: Bei Ampel 70 steht der Kurs genau auf seinem Durchschnitt der letzten 200 Wochen.</span>` : ""}</div></details>`}${w.score == null ? kjSatz(w) : ""}</div>
     </section>`;
 }
 // ------------------------------------------------------------ Rechte Spalte des Terminals (24.11.2026): vier kompakte Karten – nur Werte, die das Tool ohnehin rechnet
@@ -4351,6 +4419,7 @@ function fallenKarte(w){
   const stand = f?.stand ? `Zahlen der US-Börsenaufsicht SEC bis ${datumDe(f.stand)}` : "";
   const zahlen = f ? [f.d_gewinn != null ? `Gewinn ${vz(f.d_gewinn,0," %")}` : f.verlust ? "macht Verlust" : "", f.d_umsatz != null ? `Umsatz ${vz(f.d_umsatz,0," %")}` : ""].filter(Boolean).join(" · ") : "";
   let z, farbe, titel, kurz, text, fuss = stand;
+  if (!f && art) return "";   // 18.12.2026: ETF, Krypto, Rohstoff haben keine Geschäftszahlen – die Karte sagte nur „entfällt“
   if (!f) { z = "aus"; farbe = "var(--neutral)"; titel = "ENTFÄLLT";
     kurz = art ? `${esc(kurzname(w))} ist ${art}` : "keine SEC-Zahlen";
     text = art ? `Die Fallen-Warnung prüft Geschäftszahlen einzelner Firmen. ${art.charAt(0).toUpperCase() + art.slice(1)} hat keine – hier gibt es deshalb weder Warnung noch Entwarnung.`
@@ -6809,6 +6878,7 @@ function nachkaufZelle(w, p){   // Depot-Spalte „Wann nachkaufen?“ aus dem F
     return `<span title="Für einen Beleg ist die Kursgeschichte noch zu kurz. Bis dahin gilt als Richtwert der Kurs, bei dem die Ampel „historisch sehr günstig“ (80) zeigt.">${punkt(nk.jetzt ? "var(--guenstig)" : "var(--muted)")}<b>Richtwert: unter ${k(nk.preis)}</b></span><div class="klein">noch zu kurz an der Börse für einen Beleg${nk.jetzt ? ` · <span class="pos">✓ heute darunter</span>` : drueber ? " · " + drueber : ""}</div>${fuer}`;
   return `<span class="klein">–</span>`;
 }
+let DP_FEIN = false;   // Abschnitt „Feinheiten“ im Depot: bleibt offen, wenn er einmal geöffnet wurde (die Seite baut sich nach jeder Eingabe neu)
 function zeigeDepot(){
   if (!DEPOT) depotLaden();
   isinListeLaden();   // einmalig; ordnet danach offene Positionen neu zu
@@ -6833,6 +6903,7 @@ function zeigeDepot(){
         <button class="knopf leise" id="d-vergessen">Depot vergessen</button>
       </div>
     </div>
+    <h2 class="dp-schritt"><span class="nr">1</span>Depot eintragen<small>Von Hand oder aus einer Datei deiner Bank</small></h2>
     <section class="karte seite-karte">
       <div class="reiter" role="tablist" id="d-import-reiter">
         <button data-imp="manuell" class="an">Von Hand eintragen</button><button data-imp="csv">CSV-Datei</button><button data-imp="pdf">PDF-Datei</button><button data-imp="text">CSV-Text einfügen</button>
@@ -6885,18 +6956,8 @@ function zeigeDepot(){
     <div class="abstand"></div>
     <section class="karte seite-karte" id="d-risiko" hidden></section>
     <div class="abstand"></div>
-    <section class="karte seite-karte" id="d-alarm" style="padding:12px 14px">
-      <h2 style="margin:0;font-size:16px">${ek("d_alarm", "Alarme aufs Handy")}</h2>
-      <p class="text" style="margin:6px 0">Du bekommst eine Push-Nachricht (App „ntfy“), wenn ein Wert <b>historisch sehr günstig</b> (Ampel ab 80) oder <b>historisch sehr teuer</b> (bis 15) wird. Das läuft im Online-Lauf auf GitHub, nicht auf deinem PC. Standard: <b>alle Werte</b> – ETFs, Krypto und Rohstoffe melden sich einzeln, Aktien gesammelt einmal am Tag. Wer nur bestimmte Werte beobachten will, kopiert hier die Liste (★ Merkliste und Depot) in die geheime Einstellung ALARM_WERTE:</p>
-      <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
-        <textarea id="d-alarm-liste" class="feld" readonly rows="2" style="flex:1;min-width:220px;height:auto;padding:8px 10px;font-family:inherit" aria-label="Alarm-Liste">${esc(alarmListe())}</textarea>
-        <button class="knopf leise" id="d-alarm-kopieren" ${alarmListe() ? "" : "disabled"}>Alarm-Liste kopieren</button>
-      </div>
-      <p class="klein" id="d-alarm-status" style="margin:6px 0 0">${alarmListe() ? `${alarmListe().split(", ").length} Werte. Nur nötig, wenn du statt aller Werte nur diese beobachten willst; nach Änderungen neu kopieren und ALARM_WERTE ersetzen.` : "Noch keine Werte: Sterne in der Liste setzen oder Positionen eintragen."}</p>
-    </section>
-    <div class="abstand"></div>
+    <h2 class="dp-schritt"><span class="nr">2</span>Sparplan einstellen<small>Wie viel du monatlich anlegst und wie lange</small></h2>
     <section class="karte seite-karte">
-      <h2 style="margin:0;font-size:16px;padding:12px 14px 0">Sparplan und Annahmen</h2>
       <div class="eingabe dp-eingabe">
         ${feld("sparrate","Sparrate je Monat €","d_sparrate",'min="0" step="25"')}
         <label>${ek("d_verteilung","Verteilung")}<select data-e2="verteilung"><option value="depot" ${e.verteilung === "depot" ? "selected" : ""}>wie das Depot</option><option value="gleich" ${e.verteilung === "gleich" ? "selected" : ""}>gleichmäßig</option><option value="eigen" ${e.verteilung === "eigen" ? "selected" : ""}>eigene Beträge (Tabelle oben)</option></select></label>
@@ -6905,6 +6966,7 @@ function zeigeDepot(){
         ${feld("ziel","Ziel € (heutige Kaufkraft)","d_ziel",'min="0" step="1000"')}
         ${depotNamen().length > 1 ? `<label>${ek("d_nurdepot","Prognose für")}<select data-e2="nurDepot"><option value="">alle Depots zusammen</option>${depotNamen().map(n => `<option value="${esc(n)}" ${e.nurDepot === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : ""}
       </div>
+      <details class="mehr dp-zu dp-fein" id="d-fein" ${DP_FEIN || e.einmal.length || (e.phasen || []).length ? "open" : ""}><summary><span class="dp-zu-t">Feinheiten: Kosten, Inflation, Steuern, Einmalbeträge, spätere Sparrate</span></summary>
       <div class="eingabe dp-eingabe" style="padding-top:0">
         ${feld("kfix","Kosten je Kauf €","d_kosten",'min="0" step="0.5"')}
         ${feld("kproz","Kosten je Kauf %","d_kosten",'min="0" max="5" step="0.05"')}
@@ -6929,14 +6991,28 @@ function zeigeDepot(){
         <div id="d-phasen">${phasenText(e)}</div>
         <div class="eingabe" style="padding:0"><label>ab Jahr<input id="d-pj" type="number" min="2" max="40" value="${Math.min(40, Math.max(2, Math.round((e.jahre || 20) / 2) + 1))}" style="width:80px"></label><label>neue Sparrate € je Monat<input id="d-pr" type="number" min="0" step="25" value="0"></label><button class="knopf leise" id="d-pplus">hinzufügen</button></div>
       </div>
+      </details>
       <div style="padding:0 14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <button class="knopf" id="d-rechnen" ${P.some(p => p.id) ? "" : "disabled"}>Prognose berechnen</button>
         <span class="klein" id="d-status">${P.some(p => p.id) ? "Rechnet im Browser, dauert wenige Sekunden." : "Erst Positionen eintragen und zuordnen."}</span>
       </div>
     </section>
     <div class="abstand"></div>
-    <div id="d-ergebnis"></div>
+    <h2 class="dp-schritt"><span class="nr">3</span>Ergebnis ansehen<small>Wie sich das Depot entwickeln könnte</small></h2>
+    <div id="d-ergebnis"><p class="klein dp-leer">Hier erscheint die Prognose, sobald du oben auf „Prognose berechnen“ tippst.</p></div>
+    <div class="abstand"></div>
+    <section class="karte seite-karte" id="d-alarm" style="padding:12px 14px">
+      <details class="mehr dp-zu" id="d-alarm-zu"><summary><span class="dp-zu-t">Extra: ${ek("d_alarm", "Alarme aufs Handy")}</span></summary>
+      <p class="text" style="margin:6px 0">Du bekommst eine Push-Nachricht (App „ntfy“), wenn ein Wert <b>historisch sehr günstig</b> (Ampel ab 80) oder <b>historisch sehr teuer</b> (bis 15) wird. Das läuft im Online-Lauf auf GitHub, nicht auf deinem PC. Standard: <b>alle Werte</b> – ETFs, Krypto und Rohstoffe melden sich einzeln, Aktien gesammelt einmal am Tag. Wer nur bestimmte Werte beobachten will, kopiert hier die Liste (★ Merkliste und Depot) in die geheime Einstellung ALARM_WERTE:</p>
+      <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+        <textarea id="d-alarm-liste" class="feld" readonly rows="2" style="flex:1;min-width:220px;height:auto;padding:8px 10px;font-family:inherit" aria-label="Alarm-Liste">${esc(alarmListe())}</textarea>
+        <button class="knopf leise" id="d-alarm-kopieren" ${alarmListe() ? "" : "disabled"}>Alarm-Liste kopieren</button>
+      </div>
+      <p class="klein" id="d-alarm-status" style="margin:6px 0 0">${alarmListe() ? `${alarmListe().split(", ").length} Werte. Nur nötig, wenn du statt aller Werte nur diese beobachten willst; nach Änderungen neu kopieren und ALARM_WERTE ersetzen.` : "Noch keine Werte: Sterne in der Liste setzen oder Positionen eintragen."}</p>
+      </details>
+    </section>
     <div class="fussnote">Simulation aus vergangenen Wochenrenditen, keine Vorhersage und keine Anlageberatung. Renditen in der Währung der Werte (meist US-Dollar), Wechselkurse sind nicht berücksichtigt. Kurze Historien (z. B. junge Kryptowährungen) und das „Überleben“ heutiger Aktien (Pleitefirmen fehlen) lassen die Vergangenheit zu gut aussehen.</div>`;
+  { const df = $("#d-fein"); if (df) df.ontoggle = () => { DP_FEIN = df.open; }; }
   depotImport("manuell");
   $$("#d-import-reiter button").forEach(b => b.onclick = () => { $$("#d-import-reiter button").forEach(x => x.classList.toggle("an", x === b)); depotImport(b.dataset.imp); });
   $("#d-merken").onchange = ev => { DEPOT.merken = ev.target.checked; if (DEPOT.merken) depotSichern(); else { try { localStorage.removeItem(DEPOT_SCHLUESSEL); } catch(x) {} } };
@@ -8596,7 +8672,7 @@ function botFuellen(){
         <p>Ein Test mit gedachtem Geld. Drei feste Regeln kaufen und verkaufen selbstständig – nur auf dem Papier, jede mit ${BL.startgeld() != null ? botGeld(BL.startgeld()) : "eigenem"} Modellgeld und echten Kursen. So zeigt sich mit der Zeit, ob eine Regel etwas taugt.</p>
         <p class="bot-intro-marken"><span>kein echtes Geld</span><span>keine Empfehlung</span>${start ? `<span>läuft seit ${botTag(start)}</span>` : ""}${probe}</p>
         <p class="klein">Oben wählst du eine der drei Regeln. Alles darunter zeigt dann nur diese Regel.</p>
-        <p class="klein bot-woerter"><b>Papier-Depot</b> heißt das Test-Depot mit gedachtem Geld. <b>Rückrechnung</b> heißt: So wäre die Regel ${BL.rueck(BOT.regel)?.jahre || "früher"} gelaufen – nachgerechnet, nicht echt erlebt.</p></section>
+        <p class="klein bot-woerter"><b>Papier-Depot</b> heißt das Test-Depot mit gedachtem Geld. <b>Rückrechnung</b> heißt: So wäre die Regel ${BL.rueck(BOT.regel)?.jahre || "früher"} gelaufen – nachgerechnet, nicht echt erlebt. <b>Der Punkt oben am Reiter „Bot“</b> zeigt den Schalter der zwei Schalter-Regeln: grün = an (investiert), rot = aus (Cash).</p></section>
       <section class="karte"><h2>Gewählte Regel: ${esc(regelName)}</h2>${botZeilen(BOT_REGEL_TEXT[BOT.regel] || [])}</section>`;
   $("#bot-fuss").innerHTML = `${BL.pflicht() ? esc(BL.pflicht()) + " " : "Der Bot ist ein Rechen-Modell mit gedachtem Geld. Er handelt nicht und rät zu nichts. "}Modellgeld in US-Dollar, ohne Wechselkurs. Keine Anlageberatung.`;
   if (!da) {
