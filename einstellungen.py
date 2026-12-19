@@ -98,6 +98,16 @@ NEUE_ETFS = [
     _N("VCSH", "Unternehmensanleihen USA, kurze Laufzeit", "Anleihen"), _N("FLOT", "Anleihen mit variablem Zins", "Anleihen"), _N("CWB", "Wandelanleihen USA", "Anleihen"),
     _N("PFF", "Vorzugsaktien USA", "Anleihen"), _N("IGOV", "Staatsanleihen Industrieländer ohne USA", "Anleihen"), _N("EMLC", "Schwellenländer-Anleihen in Landeswährung", "Anleihen"),
 ]
+# Faktor-ETFs auf den MSCI World (Wunsch Marc 19.12.2026: „msci world quality msci momentum“). Diese Indizes gibt es nicht als
+# US-Fonds (QUAL und MTUM oben sind MSCI USA), deshalb die in Europa zugelassenen iShares-Fonds. Geprüft am 19.12.2026:
+#   - ISIN und WKN: justETF (Fondsname, Index, thesaurierend, Auflage 03.10.2014); die Yahoo-Suche nach der ISIN nennt denselben Fonds
+#   - Kürzel: Dollar-Handel in London (IWQU.L, IWMO.L) – Kurse 06.10.2014 bis 17.12.2026, kein Tagessprung über 15 %.
+#     Xetra (IS3Q.DE, IS3R.DE) bleibt draußen: dort im Oktober bis Dezember 2014 neun bzw. elf Fehlkurse (einzelne Tage in
+#     Dollar statt Euro, Sprünge um 20 bis 30 %). Die Rendite in Euro rechnet rendite_euro.py (Handelswährung Dollar).
+NEUE_ETFS += [
+    {**_N("IWQU", "Qualität (MSCI World)", "Faktor"), "etf": "IWQU.L"},
+    {**_N("IWMO", "Momentum (MSCI World)", "Faktor"), "etf": "IWMO.L"},
+]
 ETFS = ETFS + THEMEN_ETFS + NEUE_ETFS
 
 # Hebel-Produkte mit TÄGLICHEM 2-fachem Hebel, ohne Knock-out (Wunsch Marc 24.11.2026: „2x … ohne Knockout, z. B. Amundi

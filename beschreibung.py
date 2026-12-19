@@ -38,6 +38,7 @@ BOERSE = {"Q82059": "Nasdaq", "Q13677": "NYSE"}
 FEST_ISIN = {
     "IWDA": ("IE00B4L5Y983", "A0RPWH"), "VWRL": ("IE00B3RBWM25", "A1JX52"),
     "EXS1": ("DE0005933931", None), "SX5E": ("DE0005933956", None),
+    "IWQU": ("IE00BP3QZ601", "A12ATE"), "IWMO": ("IE00BP3QZ825", "A12ATF"),   # geprüft 19.12.2026 (justETF, Yahoo-Suche nach der ISIN)
 }
 
 TEXTE = {
@@ -93,6 +94,8 @@ TEXTE = {
     "RSP": "ETF auf den S&P 500, aber alle 500 Unternehmen gleich gewichtet – große Konzerne zählen nicht mehr als kleine.",
     "MTUM": "ETF auf US-Aktien, die zuletzt besonders stark gestiegen sind (Momentum-Faktor, MSCI USA Momentum).",
     "QUAL": "ETF auf US-Unternehmen mit hoher Qualität: hohe Eigenkapitalrendite, stabile Gewinne, wenig Schulden.",
+    "IWQU": "iShares Edge MSCI World Quality Factor, ein in Europa zugelassener ETF auf Unternehmen aus 23 Industrieländern mit hoher Qualität: hohe Eigenkapitalrendite, stabile Gewinne, wenig Schulden. Thesaurierend, Kurs hier vom Dollar-Handel in London.",
+    "IWMO": "iShares Edge MSCI World Momentum Factor, ein in Europa zugelassener ETF auf Aktien aus 23 Industrieländern, die zuletzt besonders stark gestiegen sind (Momentum-Faktor). Thesaurierend, Kurs hier vom Dollar-Handel in London.",
     "USMV": "ETF auf US-Aktien mit möglichst geringer Schwankung (Minimum Volatility).",
     "IWD": "ETF auf günstig bewertete große US-Unternehmen (Value, Russell 1000 Value).",
     "IWF": "ETF auf wachstumsstarke große US-Unternehmen (Growth, Russell 1000 Growth).",

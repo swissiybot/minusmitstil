@@ -3255,7 +3255,7 @@ function listeMarkieren(){ FOKUS_I = GEFILTERT.findIndex(w => w.id === AKTIV); l
 // ------------------------------------------------------------ Suche (tippfehlertolerant)
 const norm = s => (s || "").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9&]+/g, " ").trim();
 const ALIAS = {"18MF":"amumbo msci usa leveraged gehebelt hebel", LVWC:"glomumbo msci world leveraged gehebelt hebel", LQQ:"nassdachse leveraged gehebelt hebel", SPY:"sp500 s&p500 s&p 500 standard poors us usa amerika", QQQ:"nasdaq100 ndx tech", ONEQ:"nasdaq composite", DIA:"dow jones djia", IWM:"russell 2000 small caps nebenwerte",
-  URTH:"msci world welt weltweit", IWDA:"msci world welt euro amsterdam ishares core", VWRL:"ftse all world vanguard welt", ACWI:"msci acwi welt all country", EEM:"schwellenlaender emerging markets em",
+  URTH:"msci world welt weltweit", IWDA:"msci world welt euro amsterdam ishares core", VWRL:"ftse all world vanguard welt", ACWI:"msci acwi welt all country", EEM:"schwellenlaender emerging markets em", IWQU:"msci world quality qualitaet welt faktor ishares edge", IWMO:"msci world momentum welt faktor ishares edge",
   EXS1:"dax deutschland germany", SX5E:"euro stoxx 50 eurostoxx europa", ISF:"ftse 100 england uk grossbritannien", EWJ:"japan nikkei", BTC:"btc bitcoin krypto crypto",
   "ETH-USD":"eth ethereum ether", "SOL-USD":"sol solana", "LINK-USD":"link chainlink", "XLM-USD":"xlm stellar lumens", GOLD:"gold xau", SILBER:"silber silver xag", PLATIN:"platin platinum",
   PALLADIUM:"palladium", KUPFER:"kupfer copper", WTI:"oel oil rohoel crude wti", BRENT:"oel oil rohoel brent", ERDGAS:"gas erdgas natural gas", WEIZEN:"weizen wheat", MAIS:"mais corn",
@@ -6397,6 +6397,7 @@ const ISIN_TABELLE = {
   IE00B53SZB19:["QQQ","iShares Nasdaq 100"], US46090E1038:["QQQ","Invesco QQQ Trust"], DE0005933931:["EXS1","iShares Core DAX"],
   DE0005933956:["SX5E","iShares Core EURO STOXX 50"], IE00B0M63177:["EEM","iShares MSCI Emerging Markets"], DE000A0S9GB0:["GOLD","Xetra-Gold"],
   IE000BI8OT95:["IWDA","Amundi Core MSCI World"], IE00BFY0GT14:["IWDA","SPDR MSCI World"], IE00BFZXGZ54:["QQQ","Invesco EQQQ Nasdaq-100 (thes.)"], IE0032077012:["QQQ","Invesco EQQQ Nasdaq-100 (aussch.)"],
+  IE00BP3QZ601:["IWQU","iShares Edge MSCI World Quality Factor"], IE00BP3QZ825:["IWMO","iShares Edge MSCI World Momentum Factor"],
 };
 // Breite Indizes am Fondsnamen erkennen (wenn die ISIN unbekannt ist). Reihenfolge zählt: Spezielles vor Allgemeinem.
 // Varianten wie Small Cap, Equal Weight, ex …, Hebel/Short werden bewusst NICHT zugeordnet.
@@ -6427,7 +6428,7 @@ const THEMEN_NAMEN = [
   [/water|wasser/i, "PHO"], [/infrastru/i, "IGF"], [/real\s*estate|reit|immobilien|property/i, "VNQ"],
   [/information\s*tech|technology|technologie/i, "XLK"], [/financ|finanz/i, "XLF"], [/\bbank/i, "KBE"], [/energy|energie|oil\s*&?\s*gas/i, "XLE"],
   [/industrial|industrie/i, "XLI"], [/consumer\s*staples|basiskonsum/i, "XLP"], [/consumer\s*discr|zyklisch/i, "XLY"], [/utilit|versorger/i, "XLU"], [/materials|grundstoff/i, "XLB"],
-  [/equal\s*weight|gleichgewicht/i, "RSP"], [/momentum/i, "MTUM"], [/quality|qualität/i, "QUAL"], [/min(imum)?\s*vol/i, "USMV"],
+  [/equal\s*weight|gleichgewicht/i, "RSP"], [/world.*momentum|momentum.*world/i, "IWMO"], [/world.*(quality|qualität)|(quality|qualität).*world/i, "IWQU"], [/momentum/i, "MTUM"], [/quality|qualität/i, "QUAL"], [/min(imum)?\s*vol/i, "USMV"],
   [/value/i, "IWD"], [/growth/i, "IWF"], [/dividend\s*(growth|aristocrat)|dividendenwachstum/i, "VIG"], [/dividend|dividende/i, "VYM"],
   [/world\s*small|global\s*small|small\s*cap.*(world|global)|ex[\s-]*us(a)?\s*small/i, "VSS"], [/small\s*cap|russell\s*2000/i, "IWM"], [/mid\s*cap|s&p\s*400/i, "IJH"],
   [/eafe|world\s*ex[\s-]*us|developed\s*ex[\s-]*us/i, "EFA"], [/europe|europa|stoxx\s*600/i, "VGK"],
