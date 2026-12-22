@@ -117,7 +117,7 @@ NEUE_ETFS += [
     {**_N("IFSW", "Mehrere Faktoren (Industrieländer)", "Faktor"), "etf": "IFSW.L"},
     _N("ACWV", "Geringe Schwankung (MSCI ACWI)", "Faktor"), _N("EFAV", "Geringe Schwankung ohne USA", "Faktor"), _N("EEMV", "Geringe Schwankung Schwellenländer", "Faktor"),
     _N("EFV", "Value ohne USA (MSCI EAFE)", "Faktor"), _N("EFG", "Wachstum ohne USA (MSCI EAFE)", "Faktor"), _N("IQLT", "Qualität ohne USA (MSCI)", "Faktor"),
-    _N("IMTM", "Momentum ohne USA (MSCI)", "Faktor"),
+    {**_N("IMTM", "Momentum ohne USA (MSCI)", "Faktor"), "ab": "2015-02-13"},   # davor (11./12.02.2015) zwei Fehlkurse bei Yahoo: -20 % und zurück
     _N("GOVT", "US-Staatsanleihen, alle Laufzeiten", "Anleihen"), _N("IEI", "US-Staatsanleihen 3-7 Jahre", "Anleihen"), _N("TLH", "US-Staatsanleihen 10-20 Jahre", "Anleihen"),
     _N("EDV", "US-Staatsanleihen, sehr lange Laufzeit", "Anleihen"), _N("ISHG", "Staatsanleihen ohne USA 1-3 Jahre", "Anleihen"),
     _N("VTIP", "Inflationsgeschützte US-Anleihen, kurz", "Anleihen"),

@@ -28,6 +28,7 @@ import re
 import sys
 import time
 import collections
+import concurrent.futures as cf
 import pandas as pd
 import requests
 
@@ -271,6 +272,13 @@ LAND = {"Vereinigte Staaten": "den USA", "Vereinigtes Königreich": "Großbritan
         "Schweiz": "der Schweiz", "Volksrepublik China": "China", "Republik China": "Taiwan", "Türkei": "der Türkei"}
 LAND_KURZ = {"Vereinigte Staaten": "USA", "Volksrepublik China": "China", "Republik China": "Taiwan"}
 
+# „mit Sitz …“: Orte, die nicht einfach mit „in“ stehen
+ORT = {"USA": "in den USA", "Niederlande": "in den Niederlanden", "Schweiz": "in der Schweiz", "Türkei": "in der Türkei", "Vereinigtes Königreich": "in Großbritannien",
+       "Vereinigte Arabische Emirate": "in den Vereinigten Arabischen Emiraten", "Philippinen": "auf den Philippinen", "Kaimaninseln": "auf den Kaimaninseln",
+       "Bermuda": "auf Bermuda", "Jersey": "auf Jersey", "Guernsey": "auf Guernsey", "Britische Jungferninseln": "auf den Britischen Jungferninseln",
+       "Zypern": "auf Zypern", "Bahamas": "auf den Bahamas", "Marshall Islands": "auf den Marshallinseln", "Isle Of Man": "auf der Isle of Man",
+       "Canada (Federal Level)": "in Kanada", "United States": "in den USA", "Cambodia": "in Kambodscha", "Jordan": "in Jordanien"}
+
 
 def hebel_text(e: dict) -> str:
     """Kurzbeschreibung eines Hebel-Produkts aus der geprüften Liste (einstellungen.HEBEL_ETFS) – keine Empfehlung."""
@@ -303,15 +311,27 @@ def wkn_aus(isin: str | None) -> str | None:
     return isin[5:11] if isin and isin.startswith("DE") and len(isin) == 12 else None
 
 
+LUECKEN = []   # Wikidata-Abfragen, die auch nach Wiederholung unvollständig blieben: Dann bleiben die bisherigen Texte stehen
+
+
+def sparql_us(q: str) -> list[dict]:
+    """US-Abfragen in Teilen nach dem Anfangsbuchstaben des Kürzels: Als EINE Abfrage kommt die Antwort seit Dezember 2026 abgeschnitten an."""
+    assert "pq:P249 ?ticker ." in q
+    teile = ["AB", "CD", "EFG", "HIJK", "LMN", "OPQR", "ST", "U-Z0-9"]
+    with cf.ThreadPoolExecutor(2) as ex:
+        return [b for d in ex.map(lambda x: sparql(q.replace("pq:P249 ?ticker .", f'pq:P249 ?ticker . FILTER(REGEX(?ticker, "^[{x}]", "i"))')), teile) for b in d]
+
+
 def sparql(q: str) -> list[dict]:
-    for versuch in range(3):
+    for versuch in range(4):
         try:
-            r = requests.get(WIKIDATA, params={"query": q}, headers=KOPF, timeout=180)
+            r = requests.get(WIKIDATA, params={"query": q}, headers=KOPF, timeout=90)
             r.raise_for_status()
             return [{k: v["value"] for k, v in b.items()} for b in r.json()["results"]["bindings"]]
         except Exception as ex:
             print(f"Wikidata-Abfrage fehlgeschlagen ({ex.__class__.__name__}), Versuch {versuch + 1}", file=sys.stderr)
             time.sleep(10)
+    LUECKEN.append(q[:60])
     return []
 
 
@@ -474,7 +494,7 @@ def main():
     # je Kürzel alle Wikidata-Einträge getrennt sammeln (ein Kürzel kann früher einer anderen Firma gehört haben)
     items = collections.defaultdict(dict)
     neu_e = lambda: {"isin": set(), "beschr": None, "land": None, "wp": None, "label": None}
-    for b in sparql('''SELECT ?ticker ?item ?isin ?beschr ?landLabel ?wp ?itemLabel WHERE {
+    for b in sparql_us('''SELECT ?ticker ?item ?isin ?beschr ?landLabel ?wp ?itemLabel WHERE {
         VALUES ?boerse { wd:Q82059 wd:Q13677 } ?item p:P414 ?st . ?st ps:P414 ?boerse ; pq:P249 ?ticker .
         FILTER NOT EXISTS { ?st pq:P582 ?ende } OPTIONAL { ?item wdt:P946 ?isin }
         OPTIONAL { ?item schema:description ?beschr FILTER(LANG(?beschr) = "de") } OPTIONAL { ?item wdt:P17 ?land }
@@ -484,12 +504,12 @@ def main():
         if b.get("isin"): e["isin"].add(b["isin"])
         e["beschr"] = e["beschr"] or b.get("beschr"); e["land"] = e["land"] or b.get("landLabel"); e["wp"] = e["wp"] or b.get("wp")
         e["label"] = e["label"] or b.get("itemLabel")
-    for b in sparql('''SELECT ?ticker ?item (GROUP_CONCAT(DISTINCT ?bl; separator="|") AS ?branchen) WHERE {
+    for b in sparql_us('''SELECT ?ticker ?item (GROUP_CONCAT(DISTINCT ?bl; separator="|") AS ?branchen) WHERE {
         VALUES ?boerse { wd:Q82059 wd:Q13677 } ?item p:P414 ?st . ?st ps:P414 ?boerse ; pq:P249 ?ticker .
         FILTER NOT EXISTS { ?st pq:P582 ?ende } ?item wdt:P452 ?br . ?br rdfs:label ?bl FILTER(LANG(?bl) = "de") } GROUP BY ?ticker ?item'''):
         items[b["ticker"].upper()].setdefault(b["item"], neu_e())["branchen_wd"] = [x for x in (b.get("branchen") or "").split("|") if x]
     # ohne deutsche Kurzbeschreibung: Branche (P452), Land, Gründungsjahr aus Wikidata für einen Ersatzsatz
-    for b in sparql('''SELECT ?ticker ?item (GROUP_CONCAT(DISTINCT ?bl; separator="|") AS ?branchen) (SAMPLE(?ll) AS ?land) (MIN(YEAR(?gr)) AS ?jahr) WHERE {
+    for b in sparql_us('''SELECT ?ticker ?item (GROUP_CONCAT(DISTINCT ?bl; separator="|") AS ?branchen) (SAMPLE(?ll) AS ?land) (MIN(YEAR(?gr)) AS ?jahr) WHERE {
         VALUES ?boerse { wd:Q82059 wd:Q13677 } ?item p:P414 ?st . ?st ps:P414 ?boerse ; pq:P249 ?ticker .
         FILTER NOT EXISTS { ?st pq:P582 ?ende } FILTER NOT EXISTS { ?item schema:description ?d FILTER(LANG(?d) = "de") }
         OPTIONAL { ?item wdt:P452 ?br . ?br rdfs:label ?bl FILTER(LANG(?bl) = "de") }
@@ -585,8 +605,11 @@ def main():
         if k_:
             e["text"], e["text_quelle"] = k_
         elif OHNE_TEXT in (e["text"] or "") and (e["branche"] or e["sitz"]):   # neuer Wert ohne Satz: was amtlich bekannt ist
-            e["text"] = ("Firma" + (f" mit Sitz in {ORT.get(e['sitz'], e['sitz'])}" if e["sitz"] else "") + (f", Branche: {e['branche']}" if e["branche"] else "")
+            e["text"] = ("Firma" + (f" mit Sitz {ORT.get(e['sitz'], 'in ' + e['sitz'])}" if e["sitz"] else "") + (f", Branche: {e['branche']}" if e["branche"] else "")
                          + ". " + e["text"].split(". ")[0] + ".")
+        a_ = alt.get(wid) if LUECKEN and not e["text_url"] else None   # Wikidata unvollständig: den bisherigen Satz nicht verlieren
+        if a_ and a_.get("text_quelle") and (a_.get("text_url") or not k_) and (not a_.get("isin") or not e["isin"] or a_["isin"] == e["isin"]):
+            e["text"], e["text_quelle"], e["text_url"] = a_["text"], a_["text_quelle"], a_.get("text_url")
         if wid in TEXTE:
             e["text"], e["text_quelle"], e["text_url"] = TEXTE[wid], None, None
         elif g == "Krypto" and krypto_rang.get(wid) and not k_:   # Top-200-Liste (24.11.2026): kein eigener Text – nur, was die Liste sicher sagt
@@ -597,7 +620,7 @@ def main():
         if any(e.values()):
             out[wid] = e
     ZIEL.write_text(json.dumps({**out, "_version": VERSION}, ensure_ascii=False, separators=(",", ":")))
-    offen_datei.write_text(str(wp_offen))
+    offen_datei.write_text(str(wp_offen + len(LUECKEN)))   # Lücken: beim nächsten Lauf erneut versuchen
     n_t = sum(1 for e in out.values() if e["text"] and "noch nicht vor" not in e["text"])
     print(f"KI-Kurzfassungen: {sum(1 for e in out.values() if e['text_quelle'] in KURZ_QUELLE.values())} von {len(kt)} verwendet")
     print(f"Wikidata-Treffer verworfen, weil der Name nicht passt: {len(verworfen)} (z. B. {'; '.join(verworfen[:5])})")

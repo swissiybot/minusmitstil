@@ -1774,6 +1774,7 @@ textarea.feld{background:var(--glas-leicht);color:var(--text)}
 .ot-steck .beschreibung{margin:0 0 4px;font-size:14px;max-width:920px}
 .ot-steck .wk-kpis{margin-top:12px}
 .ot-art{font-size:12px;color:var(--muted);white-space:nowrap}
+.ot-was{position:relative;z-index:2;margin:8px 0 2px;max-width:820px;font-size:13.5px;line-height:1.5;color:var(--text2)}.ot-was .klein{font-size:11px;color:var(--muted)}.ot-was a{color:inherit}   /* Was ist das? – direkt unter dem Namen (Wunsch Marc 22.12.2026) */
 .chart-quelle{padding:3px 10px 0;font-size:10.5px;color:var(--muted);text-align:right}.chart-quelle a{color:inherit;text-decoration:underline dotted}
 .listen-hinweis{flex-shrink:0;padding:7px 12px;font-size:11.5px;line-height:1.45;color:var(--text);background:color-mix(in srgb,var(--gelb) 9%,transparent);border-top:1px solid color-mix(in srgb,var(--gelb) 30%,transparent);border-bottom:1px solid color-mix(in srgb,var(--gelb) 30%,transparent)}
 .listen-hinweis[hidden]{display:none}
@@ -3257,6 +3258,11 @@ function listeMarkieren(){ FOKUS_I = GEFILTERT.findIndex(w => w.id === AKTIV); l
 const norm = s => (s || "").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9&]+/g, " ").trim();
 const ALIAS = {"18MF":"amumbo msci usa leveraged gehebelt hebel", LVWC:"glomumbo msci world leveraged gehebelt hebel", LQQ:"nassdachse leveraged gehebelt hebel", SPY:"sp500 s&p500 s&p 500 standard poors us usa amerika", QQQ:"nasdaq100 ndx tech", ONEQ:"nasdaq composite", DIA:"dow jones djia", IWM:"russell 2000 small caps nebenwerte",
   URTH:"msci world welt weltweit", IWDA:"msci world welt euro amsterdam ishares core", VWRL:"ftse all world vanguard welt", ACWI:"msci acwi welt all country", EEM:"schwellenlaender emerging markets em", IWQU:"msci world quality qualitaet welt faktor ishares edge", IWMO:"msci world momentum welt faktor ishares edge",
+  IWVL:"msci world value welt faktor ishares edge substanz", MVOL:"msci world minimum volatility low vol welt faktor ishares edge", IWSZ:"msci world mid cap equal weight welt size faktor", IFSW:"multifaktor multifactor welt faktor stoxx",
+  ACWV:"minimum volatility acwi low vol", EFAV:"minimum volatility eafe low vol", EEMV:"minimum volatility emerging markets low vol", IQLT:"quality eafe", IMTM:"momentum eafe",
+  GOVT:"treasury treasuries staatsanleihen usa", IEI:"treasury treasuries staatsanleihen usa", TLH:"treasury treasuries staatsanleihen usa", EDV:"treasury treasuries strips nullkupon staatsanleihen usa", ISHG:"staatsanleihen international", VTIP:"tips inflation inflationsschutz",
+  DXY:"dxy dollarindex dollar index us dollar usd", EURUSD:"eur usd eurusd euro dollar wechselkurs", USDEUR:"us dollar usd eur wechselkurs devisen", CHFEUR:"schweizer franken chf wechselkurs devisen", GBPEUR:"pfund sterling gbp wechselkurs devisen",
+  JPYEUR:"yen jpy wechselkurs devisen", CNYEUR:"yuan renminbi cny wechselkurs devisen", AUDEUR:"aud wechselkurs devisen", CADEUR:"cad wechselkurs devisen", SEKEUR:"sek krone wechselkurs devisen", NOKEUR:"nok krone wechselkurs devisen",
   EXS1:"dax deutschland germany", SX5E:"euro stoxx 50 eurostoxx europa", ISF:"ftse 100 england uk grossbritannien", EWJ:"japan nikkei", BTC:"btc bitcoin krypto crypto",
   "ETH-USD":"eth ethereum ether", "SOL-USD":"sol solana", "LINK-USD":"link chainlink", "XLM-USD":"xlm stellar lumens", GOLD:"gold xau", SILBER:"silber silver xag", PLATIN:"platin platinum",
   PALLADIUM:"palladium", KUPFER:"kupfer copper", WTI:"oel oil rohoel crude wti", BRENT:"oel oil rohoel brent", ERDGAS:"gas erdgas natural gas", WEIZEN:"weizen wheat", MAIS:"mais corn",
@@ -4402,6 +4408,7 @@ function instrumentKarte(w, id){   // oberste Karte des Terminals: Name, Kürzel
       <div class="wk-titel"><h1>${esc(kurzname(w))}</h1><span class="ot-sym" title="Kürzel">${esc(w.symbol)}</span><span class="ot-art">${istHebel(w) ? hebelArt(w) : w.gruppe === "ETF" ? "ETF (Fonds)" : w.gruppe === "Krypto" ? "Kryptowährung" : w.gruppe === "Rohstoffe" ? "Rohstoff" : w.gruppe === "Währungen" ? "Währung" : "Aktie"}</span>
         <button class="stern" id="stern" aria-pressed="${FAV.has(id)}" data-e="favorit"><span aria-hidden="true">★</span> ${FAV.has(id) ? "Gemerkt" : "Merken"}</button><span id="bot-pille-platz">${botPille(id)}</span>
         <div class="segment modus-wahl" id="modus-wahl" role="group" aria-label="Ansicht" data-e="modus"><button data-m="einfach" aria-pressed="${MODUS === "einfach"}">Einfach</button><button data-m="profi" aria-pressed="${MODUS === "profi"}">Profi</button></div></div>
+      ${w.beschreibung ? `<p class="ot-was" data-e="beschreibung" tabindex="0">${esc(w.beschreibung)}${w.beschreibung_quelle ? ` <span class="klein">Quelle: ${/^https:\/\//.test(w.beschreibung_url || "") ? `<a href="${esc(w.beschreibung_url)}" target="_blank" rel="noopener">${esc(w.beschreibung_quelle)}</a>` : esc(w.beschreibung_quelle)}</span>` : ""}</p>` : ""}
       ${istHebel(w) ? `<div class="ot-hebel" role="note" data-e="hebel_warn" tabindex="0"><b>⚠ Hebel-Produkt (2-fach, täglich):</b> bewegt sich an jedem Tag doppelt so stark wie sein Basiswert${w.hebel?.basis ? " (" + esc(w.hebel.basis) + ")" : ""} – nach oben und nach unten. Auf Dauer ist das nicht das Doppelte; es kann auch verlieren, wenn der Basiswert am Ende wieder gleich steht.${w.hebel?.einzel ? " <b>Hebel auf eine einzelne Aktie:</b> Dazu kommt das Risiko einer einzelnen Firma – eine schlechte Nachricht trifft doppelt, und keine andere Firma gleicht das aus." : ""}${w.hebel && w.hebel.eu === false ? " US-Produkt: in der EU für Privatanleger meist nicht kaufbar." : ""}</div>` : ""}
       <div class="ot-gauge" data-e="gauge" tabindex="0">${halbkreis(w)}</div>
       <div class="ot-unter">${w.score == null ? (w.jung ? "Für eine Ampel braucht es mehr Kursgeschichte." : "Für diesen Wert gibt es noch keine Ampel.")
@@ -4907,7 +4914,7 @@ function renditePanel(w, c){   // Ø Jahresrendite direkt neben der Ampel (Wunsc
   const j = w.cagr_jahre, aus = j ? 10000 * Math.pow(1 + w.cagr20 / 100, j) : null, glatt = x => x >= 20000 ? Math.round(x / 1000) * 1000 : Math.round(x / 100) * 100;
   return `<div class="wk-rendite" id="wk-rendite"><header class="ot-k-kopf"><span class="ot-k-titel" role="heading" aria-level="3" data-e="cagr20" tabindex="0">Ø Jahresrendite</span><span class="kk-rechts">über ${fmt(j,0)} Jahre</span></header>
     <div class="gross-zahl ${klasse(w.cagr20)}">${fmt(w.cagr20,1," %")}</div>
-    <div class="klein">${w.cagr20_div ? "mit Dividenden" : "ohne Dividenden"}, vor Steuern und Kosten</div>
+    <div class="klein">${w.cagr20_div ? "mit Dividenden" : w.gruppe === "Währungen" ? "ohne Zinsen" : "ohne Dividenden"}, vor Steuern und Kosten</div>
     ${verlaufKurve(w, c)}
     ${aus ? `<div class="wk-aus" data-e="cagr_aus" tabindex="0">Aus 10.000 wurden so in ${fmt(j,0)} Jahren rund <b>${geld(glatt(aus))}</b>.</div>` : ""}
     <div id="rendite-euro"></div>
@@ -5425,7 +5432,6 @@ async function zeige(id, opt={}){
         + teil("s-steck", "Steckbrief", "Was ist das für ein Wert? Die wichtigsten Zahlen auf einen Blick", [`<section class="karte breit-voll ot-steck" id="wert-mehr">
             <header class="kk"><h3 class="kk-titel">Das ist ${esc(kurzname(w))}</h3></header>
             ${steckbrief(w)}
-            ${w.beschreibung ? `<p class="beschreibung" data-e="beschreibung">${esc(w.beschreibung)}${w.beschreibung_quelle ? ` <span class="klein">Quelle: ${/^https:\/\//.test(w.beschreibung_url || "") ? `<a href="${esc(w.beschreibung_url)}" target="_blank" rel="noopener">${esc(w.beschreibung_quelle)}</a>` : esc(w.beschreibung_quelle)}</span>` : ""}</p>` : ""}
             ${kpiLeiste(w, c)}</section>`])
         + teil("s-inhalt", "Inhalt", "Was steckt drin, was kostet es, was wird ausgeschüttet?", [etfKarte(w), dividendenKarte(w)])
         + teil("s-preis", "Preis", "Ist es gerade günstig oder teuer?", [
@@ -6399,6 +6405,7 @@ const ISIN_TABELLE = {
   IE00B53SZB19:["QQQ","iShares Nasdaq 100"], US46090E1038:["QQQ","Invesco QQQ Trust"], DE0005933931:["EXS1","iShares Core DAX"],
   DE0005933956:["SX5E","iShares Core EURO STOXX 50"], IE00B0M63177:["EEM","iShares MSCI Emerging Markets"], DE000A0S9GB0:["GOLD","Xetra-Gold"],
   IE000BI8OT95:["IWDA","Amundi Core MSCI World"], IE00BFY0GT14:["IWDA","SPDR MSCI World"], IE00BFZXGZ54:["QQQ","Invesco EQQQ Nasdaq-100 (thes.)"], IE0032077012:["QQQ","Invesco EQQQ Nasdaq-100 (aussch.)"],
+  IE00BP3QZB59:["IWVL","iShares Edge MSCI World Value Factor"], IE00B8FHGS14:["MVOL","iShares Edge MSCI World Minimum Volatility"], IE00BP3QZD73:["IWSZ","iShares MSCI World Mid-Cap Equal Weight"], IE00BZ0PKT83:["IFSW","iShares STOXX World Equity Multifactor"],
   IE00BP3QZ601:["IWQU","iShares Edge MSCI World Quality Factor"], IE00BP3QZ825:["IWMO","iShares Edge MSCI World Momentum Factor"],
 };
 // Breite Indizes am Fondsnamen erkennen (wenn die ISIN unbekannt ist). Reihenfolge zählt: Spezielles vor Allgemeinem.
@@ -6430,6 +6437,7 @@ const THEMEN_NAMEN = [
   [/water|wasser/i, "PHO"], [/infrastru/i, "IGF"], [/real\s*estate|reit|immobilien|property/i, "VNQ"],
   [/information\s*tech|technology|technologie/i, "XLK"], [/financ|finanz/i, "XLF"], [/\bbank/i, "KBE"], [/energy|energie|oil\s*&?\s*gas/i, "XLE"],
   [/industrial|industrie/i, "XLI"], [/consumer\s*staples|basiskonsum/i, "XLP"], [/consumer\s*discr|zyklisch/i, "XLY"], [/utilit|versorger/i, "XLU"], [/materials|grundstoff/i, "XLB"],
+  [/world.*mid.?cap/i, "IWSZ"], [/world.*multi.?factor/i, "IFSW"], [/world.*min(imum)?\s*vol/i, "MVOL"], [/world.*value|value.*world/i, "IWVL"],
   [/equal\s*weight|gleichgewicht/i, "RSP"], [/world.*momentum|momentum.*world/i, "IWMO"], [/world.*(quality|qualität)|(quality|qualität).*world/i, "IWQU"], [/momentum/i, "MTUM"], [/quality|qualität/i, "QUAL"], [/min(imum)?\s*vol/i, "USMV"],
   [/value/i, "IWD"], [/growth/i, "IWF"], [/dividend\s*(growth|aristocrat)|dividendenwachstum/i, "VIG"], [/dividend|dividende/i, "VYM"],
   [/world\s*small|global\s*small|small\s*cap.*(world|global)|ex[\s-]*us(a)?\s*small/i, "VSS"], [/small\s*cap|russell\s*2000/i, "IWM"], [/mid\s*cap|s&p\s*400/i, "IJH"],
