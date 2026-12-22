@@ -114,7 +114,7 @@ def bauen() -> dict:
     uni = pd.read_csv(E.DATEN / "universum.csv")
     sym_zu_id = {}
     for s, i, g in zip(uni["symbol"].astype(str).str.upper(), uni["id"].astype(str), uni["gruppe"].astype(str)):
-        if "." in s or "=" in s or g in ("Krypto", "Rohstoffe", "Welt"):
+        if "." in s or "=" in s or g in ("Krypto", "Rohstoffe", "Welt", "Währungen"):
             continue
         sym_zu_id[s] = i
         if "-" in s:   # Gattungen: Tool „BRK-B“, SEC „BRK.B“ oder „BRKB“
@@ -149,7 +149,7 @@ def bauen() -> dict:
             lade_lokal = None
         # Kürzel -> Kennung, ohne Rohstoffe/Krypto (z. B. Kürzel GOLD = Aktie GOLD_NYSE, nicht der Rohstoff Gold)
         sym_id = {s: i for s, i, g in zip(uni["symbol"].astype(str), uni["id"].astype(str), uni["gruppe"].astype(str))
-                  if g not in ("Krypto", "Rohstoffe")}
+                  if g not in ("Krypto", "Rohstoffe", "Währungen")}
         def jahre(sym):
             if lade_lokal is None:
                 return 0

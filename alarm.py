@@ -142,6 +142,7 @@ def main(argv):
     alle_modus = not liste or liste.lower() == "alle"
     server = os.environ.get("NTFY_SERVER", "https://ntfy.sh").strip()
     rl = json.loads((E.WEB_DATEN / "rangliste.json").read_text())
+    rl["werte"] = [w for w in rl["werte"] if w.get("gruppe") != E.WAEHRUNG_GRUPPE]   # Währungen: keine Meldungen aufs Handy
     werte = {w["id"]: w for w in rl["werte"]}
     unbekannt = []
     if alle_modus:

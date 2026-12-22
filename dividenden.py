@@ -41,7 +41,7 @@ _CACHE: dict | None = None
 # ----------------------------------------------------------------- Laden
 def symbole() -> list[str]:
     uni = pd.read_csv(E.DATEN / "universum.csv")
-    uni = uni[~uni["gruppe"].isin(["Krypto", "Rohstoffe"])]
+    uni = uni[~uni["gruppe"].isin(["Krypto", "Rohstoffe", E.WAEHRUNG_GRUPPE])]
     return [s for s in dict.fromkeys(uni["symbol"]) if not str(s).startswith("^")]
 
 

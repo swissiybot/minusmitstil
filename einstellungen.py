@@ -108,6 +108,20 @@ NEUE_ETFS += [
     {**_N("IWQU", "Qualität (MSCI World)", "Faktor"), "etf": "IWQU.L"},
     {**_N("IWMO", "Momentum (MSCI World)", "Faktor"), "etf": "IWMO.L"},
 ]
+# Ausbau am 22.12.2026 (Wunsch Marc: Faktoren weltweit, Staatsanleihen, kurze inflationsgeschützte Anleihen), geprüft wie oben gegen
+# Yahoo (Name, Kurse bis heute, Tagessprünge, Lücken); ISIN/WKN der vier europäischen Fonds bei justETF.
+NEUE_ETFS += [
+    {**_N("IWVL", "Value (MSCI World)", "Faktor"), "etf": "IWVL.L"},
+    {**_N("MVOL", "Geringe Schwankung (MSCI World)", "Faktor"), "etf": "MVOL.L"},
+    {**_N("IWSZ", "Mittelgroße Firmen (MSCI World)", "Faktor"), "etf": "IWSZ.L"},
+    {**_N("IFSW", "Mehrere Faktoren (Industrieländer)", "Faktor"), "etf": "IFSW.L"},
+    _N("ACWV", "Geringe Schwankung (MSCI ACWI)", "Faktor"), _N("EFAV", "Geringe Schwankung ohne USA", "Faktor"), _N("EEMV", "Geringe Schwankung Schwellenländer", "Faktor"),
+    _N("EFV", "Value ohne USA (MSCI EAFE)", "Faktor"), _N("EFG", "Wachstum ohne USA (MSCI EAFE)", "Faktor"), _N("IQLT", "Qualität ohne USA (MSCI)", "Faktor"),
+    _N("IMTM", "Momentum ohne USA (MSCI)", "Faktor"),
+    _N("GOVT", "US-Staatsanleihen, alle Laufzeiten", "Anleihen"), _N("IEI", "US-Staatsanleihen 3-7 Jahre", "Anleihen"), _N("TLH", "US-Staatsanleihen 10-20 Jahre", "Anleihen"),
+    _N("EDV", "US-Staatsanleihen, sehr lange Laufzeit", "Anleihen"), _N("ISHG", "Staatsanleihen ohne USA 1-3 Jahre", "Anleihen"),
+    _N("VTIP", "Inflationsgeschützte US-Anleihen, kurz", "Anleihen"),
+]
 ETFS = ETFS + THEMEN_ETFS + NEUE_ETFS
 
 # Hebel-Produkte mit TÄGLICHEM 2-fachem Hebel, ohne Knock-out (Wunsch Marc 24.11.2026: „2x … ohne Knockout, z. B. Amundi
@@ -357,6 +371,27 @@ def _krypto_liste() -> list[dict]:
 
 KRYPTO = _krypto_liste()
 BITCOIN = KRYPTO[0]
+
+# Währungen (Wunsch Marc 22.12.2026: „us dollar schweizer franken euro ja dxy ja und die wichtigsten währungen“). Kurse: devisen.py
+# (EZB-Referenzkurse seit 1999; Dollar-Index von Yahoo). „ezb“ = Währungskürzel in der EZB-Tabelle, „menge“ = so viele Einheiten werden
+# gepreist (100 Yen), „je_euro“ = Preis eines Euro in dieser Währung. „symbol“ mit Schrägstrich ist KEIN Yahoo-Kürzel (kein Abruf dort).
+# Auswahl: die nach Handelsvolumen größten Währungen ohne den Hongkong-Dollar (fest an den US-Dollar gebunden), dazu die Norwegische Krone.
+# Die Gruppe nimmt an Bot, Vorhersage, Studien, Prüfstatistiken und Handy-Alarmen NICHT teil: Diese Rechnungen sind mit Aktien, ETFs,
+# Rohstoffen und Krypto geprüft; Währungen haben keinen langfristigen Aufwärtstrend und würden die Ergebnisse der anderen verändern.
+WAEHRUNG_GRUPPE = "Währungen"
+WAEHRUNGEN = [
+    {"id": "DXY", "name": "Dollar-Index (DXY)", "symbol": "DX-Y.NYB"},
+    {"id": "EURUSD", "name": "Euro (in US-Dollar)", "symbol": "EUR/USD", "ezb": "USD", "je_euro": True},
+    {"id": "USDEUR", "name": "US-Dollar (in Euro)", "symbol": "USD/EUR", "ezb": "USD"},
+    {"id": "CHFEUR", "name": "Schweizer Franken (in Euro)", "symbol": "CHF/EUR", "ezb": "CHF"},
+    {"id": "GBPEUR", "name": "Britisches Pfund (in Euro)", "symbol": "GBP/EUR", "ezb": "GBP"},
+    {"id": "JPYEUR", "name": "Japanischer Yen (100 Yen in Euro)", "symbol": "JPY/EUR", "ezb": "JPY", "menge": 100},
+    {"id": "CNYEUR", "name": "Chinesischer Yuan (in Euro)", "symbol": "CNY/EUR", "ezb": "CNY"},
+    {"id": "AUDEUR", "name": "Australischer Dollar (in Euro)", "symbol": "AUD/EUR", "ezb": "AUD"},
+    {"id": "CADEUR", "name": "Kanadischer Dollar (in Euro)", "symbol": "CAD/EUR", "ezb": "CAD"},
+    {"id": "SEKEUR", "name": "Schwedische Krone (100 Kronen in Euro)", "symbol": "SEK/EUR", "ezb": "SEK", "menge": 100},
+    {"id": "NOKEUR", "name": "Norwegische Krone (100 Kronen in Euro)", "symbol": "NOK/EUR", "ezb": "NOK", "menge": 100},
+]
 
 # Rohstoffe: Endlos-Futures von Yahoo (Spruenge beim Kontraktwechsel, keine Anlegerrendite) und ein breiter Korb-ETF.
 # Daten bei Yahoo meist ab 2000 (Platin 1997, Palladium 1998, Brent 2007, DBC 2006).

@@ -168,6 +168,8 @@ def etfs_und_bitcoin() -> pd.DataFrame:
     for r in E.ROHSTOFFE:
         zeilen.append({"id": r["id"], "symbol": r["symbol"], "name": r["name"], "gruppe": "Rohstoffe", "land": "",
                        "branche": "Future" if r["art"] == "rohstoff" else "Rohstoff-ETC" if r["art"] == "etc" else "Rohstoff-ETF"})
+    for w in E.WAEHRUNGEN:
+        zeilen.append({"id": w["id"], "symbol": w["symbol"], "name": w["name"], "gruppe": E.WAEHRUNG_GRUPPE, "land": "", "branche": "Index" if not w.get("ezb") else "Wechselkurs"})
     return pd.DataFrame(zeilen)
 
 

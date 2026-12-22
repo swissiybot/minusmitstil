@@ -188,7 +188,7 @@ def migrieren():
 # ----------------------------------------------------------------- Download
 def alle_symbole() -> list[str]:
     uni = pd.read_csv(E.DATEN / "universum.csv")
-    s = list(uni["symbol"])
+    s = [x for x in uni["symbol"] if "/" not in str(x)]   # „USD/EUR“ …: Währungen aus devisen.py (EZB), kein Yahoo-Kürzel
     for e in E.ETFS:  # Index-Vorlaeufe
         s += [x for x in (e.get("index"), e.get("index_tr"), e.get("vorlauf_etf")) if x]
     s += ["^VIX"]  # fuer Stufe 2 (Marktumfeld)

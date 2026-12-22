@@ -73,22 +73,43 @@ BEVORZUGT = {"CN": ["HK", "CN"], "KY": ["HK", "CN", "TW"], "BM": ["HK", "GB"], "
              "LU": ["NL", "FR", "DE", "BE"], "AN": ["NL"], "PA": ["GB"]}
 
 
+# Der Abruf läuft in Teilen nach dem Anfangsbuchstaben der ISIN. Als EINE Abfrage bricht Wikidata sie seit Dezember 2026 oft nach der
+# Zeitgrenze mitten in einer Zeile ab und meldet trotzdem „200 OK“: Am 21.12.2026 wurde so eine gekürzte Liste übernommen, 526
+# Auslandswerte verschwanden aus dem Tool. Deshalb zählt ein Teil nur mit vollständiger letzter Zeile, und das Ganze nur ab MIN_ISIN.
+TEILE = ["A-B", "C", "D-E", "F", "G-I", "J", "K-L", "M-R", "S-Z"]
+MIN_ISIN = 2100         # am 22.12.2026 waren es 2.531 verschiedene Kennnummern
+
+
+def _teil(buchstaben: str) -> pd.DataFrame:
+    frage = (ABFRAGE % MIN_LINKS_ROH).replace('FILTER(!STRSTARTS(?isin, "US"))', 'FILTER(!STRSTARTS(?isin, "US")) FILTER(REGEX(?isin, "^[%s]"))' % buchstaben)
+    for versuch in range(4):
+        try:
+            r = requests.get("https://query.wikidata.org/sparql", params={"query": frage}, headers=UA, timeout=90)
+            r.raise_for_status()
+            if not r.text.endswith("\n"):
+                raise ValueError("Antwort abgeschnitten")
+            return pd.read_csv(io.StringIO(r.text), dtype=str)
+        except Exception as ex:
+            grund = f"{ex.__class__.__name__}: {str(ex)[:80]}"
+            time.sleep(8 * (versuch + 1))
+    raise ValueError(f"Teil {buchstaben} nicht vollständig ({grund})")
+
+
 def laden() -> bool:
     ORDNER.mkdir(parents=True, exist_ok=True)
     if ROH.exists() and (time.time() - ROH.stat().st_mtime) < 6.5 * 86400:
-        try:   # eine frische Datei aus der Zeit vor dem 24.11.2026 enthaelt nur Firmen ab MIN_LINKS -> trotzdem neu laden
-            if pd.to_numeric(pd.read_csv(ROH, usecols=["links"])["links"], errors="coerce").min() < MIN_LINKS:
+        try:   # frisch und vollständig? Eine gekürzte Datei (siehe oben) wird sofort ersetzt
+            alt = pd.read_csv(ROH, dtype=str)
+            if pd.to_numeric(alt["links"], errors="coerce").min() < MIN_LINKS and alt["isin"].nunique() >= MIN_ISIN:
                 return False
         except Exception:
             pass
     try:
-        r = requests.get("https://query.wikidata.org/sparql", params={"query": ABFRAGE % MIN_LINKS_ROH}, headers=UA, timeout=180)
-        r.raise_for_status()
-        d = pd.read_csv(io.StringIO(r.text), dtype=str)
-        if len(d) < 500:
-            raise ValueError(f"nur {len(d)} Zeilen")
+        d = pd.concat([_teil(b) for b in TEILE], ignore_index=True)
+        if d["isin"].nunique() < MIN_ISIN:
+            raise ValueError(f"nur {d['isin'].nunique()} Kennnummern")
     except Exception as ex:
-        print(f"Wikidata nicht erreichbar ({ex.__class__.__name__}: {ex}) – nutze vorhandene Datei." if ROH.exists() else f"Wikidata nicht erreichbar ({ex}).")
+        print(f"Wikidata nicht vollständig erreichbar ({ex.__class__.__name__}: {ex})" + (" – nutze vorhandene Datei." if ROH.exists() else "."))
         return False
     d.to_csv(ROH, index=False)
     return True

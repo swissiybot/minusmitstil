@@ -13,6 +13,11 @@ Quellen:
     deshalb mit Quelle und Link: text_quelle, text_url); ohne Artikel die Kurzbeschreibung aus Wikidata wie bisher.
   - Branche: für US-gelistete Firmen der SEC-Branchencode (fundamente.stammdaten, deutsch über sic_branchen.py),
     sonst die Branche aus Wikidata (P452, deutsche Bezeichnung). Sitzland: Geschäftsadresse laut SEC, sonst Wikidata (P17).
+  - Werte ohne Wikipedia-Artikel (Wunsch Marc 22.12.2026: „eine beschreibung zu allem kurz“): listen/kurztexte.json – EIN eigener
+    deutscher Satz je Wert, am 22.12.2026 mit einem lokalen Sprachmodell (qwen3.8:27b) aus der englischen Firmenbeschreibung bei Yahoo
+    Finance bzw. der Münzbeschreibung bei CoinGecko zusammengefasst (keine Übernahme des Originaltexts), in der Seite als
+    „KI-Kurzfassung“ gekennzeichnet. Er gilt nur, solange der Name des Werts noch zum damaligen passt (Kürzel werden neu vergeben).
+    Neue Werte ohne Satz (Börsengänge) bekommen einen Satz aus amtlicher Branche und Sitz.
   - WKN: nur, wenn sie sich sicher ableiten lässt (deutsche ISIN: DE000 + WKN + Prüfziffer) oder fest bekannt ist.
     Für US-Aktien gibt es keine freie WKN-Quelle – dann bleibt sie leer (nicht raten).
 Speicher: daten/beschreibung.json (höchstens einmal pro Woche neu, sonst bleibt die letzte Datei).
@@ -29,7 +34,7 @@ import requests
 import einstellungen as E
 
 ZIEL = E.DATEN / "beschreibung.json"
-VERSION = 7   # bei neuen Feldern oder geänderten Kennungen erhöhen: dann wird sofort neu gebaut, nicht erst nach 7 Tagen (4: Krypto Top 200, 5: Hebel 2x, 6: Hebel 2x auf 62 Produkte, 7: Hebel-Texte mit Nachbau-Hinweis)
+VERSION = 8   # bei neuen Feldern oder geänderten Kennungen erhöhen: dann wird sofort neu gebaut, nicht erst nach 7 Tagen (4: Krypto Top 200, 5: Hebel 2x, 6: Hebel 2x auf 62 Produkte, 7: Hebel-Texte mit Nachbau-Hinweis, 8: listen/kurztexte.json, neue ETFs, Währungen)
 WIKIDATA = "https://query.wikidata.org/sparql"
 KOPF = {"User-Agent": "minusmitstil-kaufplan/1.0 (Lernprojekt, GitHub swissiybot/minusmitstil)", "Accept": "application/sparql-results+json"}
 BOERSE = {"Q82059": "Nasdaq", "Q13677": "NYSE"}
@@ -38,6 +43,7 @@ BOERSE = {"Q82059": "Nasdaq", "Q13677": "NYSE"}
 FEST_ISIN = {
     "IWDA": ("IE00B4L5Y983", "A0RPWH"), "VWRL": ("IE00B3RBWM25", "A1JX52"),
     "EXS1": ("DE0005933931", None), "SX5E": ("DE0005933956", None),
+    "IWVL": ("IE00BP3QZB59", "A12ATG"), "MVOL": ("IE00B8FHGS14", "A1J781"), "IWSZ": ("IE00BP3QZD73", "A12ATH"), "IFSW": ("IE00BZ0PKT83", "A14YPA"),   # geprüft 22.12.2026 (justETF)
     "IWQU": ("IE00BP3QZ601", "A12ATE"), "IWMO": ("IE00BP3QZ825", "A12ATF"),   # geprüft 19.12.2026 (justETF, Yahoo-Suche nach der ISIN)
 }
 
@@ -176,6 +182,36 @@ TEXTE = {
     "CWB": "ETF auf US-Wandelanleihen: Anleihen, die in Aktien des Unternehmens getauscht werden können – eine Mischung aus Anleihe und Aktie.",
     "PFF": "ETF auf US-Vorzugsaktien: feste Ausschüttung wie bei einer Anleihe, vor allem von Banken und Versicherern. Zinsabhängig.",
     "IGOV": "ETF auf Staatsanleihen von Industrieländern außerhalb der USA, in deren eigener Währung (Japan, Europa).",
+    # Faktoren weltweit, Staatsanleihen, Inflationsschutz (22.12.2026)
+    "IWVL": "iShares Edge MSCI World Value Factor, ein in Europa zugelassener ETF auf Unternehmen aus 23 Industrieländern, die gemessen an Gewinn und Buchwert niedrig bewertet sind (Value). Thesaurierend, Kurs hier vom Dollar-Handel in London.",
+    "MVOL": "iShares Edge MSCI World Minimum Volatility, ein in Europa zugelassener ETF auf Unternehmen aus 23 Industrieländern, so gemischt, dass der Kurs möglichst wenig schwankt. Thesaurierend, Kurs hier vom Dollar-Handel in London.",
+    "IWSZ": "iShares MSCI World Mid-Cap Equal Weight, ein in Europa zugelassener ETF auf mittelgroße Unternehmen aus 23 Industrieländern, alle etwa gleich stark gewichtet. Thesaurierend, Kurs hier vom Dollar-Handel in London.",
+    "IFSW": "iShares STOXX World Equity Multifactor, ein in Europa zugelassener ETF auf Unternehmen aus Industrieländern, die nach mehreren Merkmalen (Faktoren) zugleich ausgewählt werden. Thesaurierend, Kurs hier vom Dollar-Handel in London.",
+    "ACWV": "ETF auf Unternehmen aus Industrie- und Schwellenländern, so gemischt, dass der Kurs möglichst wenig schwankt (MSCI ACWI Minimum Volatility).",
+    "EFAV": "ETF auf Unternehmen der Industrieländer ohne USA und Kanada, so gemischt, dass der Kurs möglichst wenig schwankt.",
+    "EEMV": "ETF auf Unternehmen aus Schwellenländern, so gemischt, dass der Kurs möglichst wenig schwankt.",
+    "EFV": "ETF auf niedrig bewertete Unternehmen (Value) der Industrieländer ohne USA und Kanada, viel Banken und Industrie.",
+    "EFG": "ETF auf wachstumsstarke Unternehmen der Industrieländer ohne USA und Kanada.",
+    "IQLT": "ETF auf Unternehmen der Industrieländer ohne USA mit hoher Qualität: hohe Eigenkapitalrendite, stabile Gewinne, wenig Schulden.",
+    "IMTM": "ETF auf Aktien der Industrieländer ohne USA, die zuletzt besonders stark gestiegen sind (Momentum-Faktor).",
+    "GOVT": "ETF auf US-Staatsanleihen mit Laufzeiten von 1 bis 30 Jahren – der gesamte Markt in einem Fonds.",
+    "IEI": "ETF auf US-Staatsanleihen mit 3 bis 7 Jahren Restlaufzeit. Schwankt weniger als lang laufende Anleihen.",
+    "TLH": "ETF auf US-Staatsanleihen mit 10 bis 20 Jahren Restlaufzeit. Reagiert stark auf Zinsänderungen.",
+    "EDV": "ETF auf US-Staatsanleihen mit 20 bis 30 Jahren Laufzeit, von denen nur die Rückzahlung am Ende gekauft wird (ohne laufende Zinsen). Schwankt so stark wie Aktien.",
+    "ISHG": "ETF auf Staatsanleihen von Industrieländern außerhalb der USA mit 1 bis 3 Jahren Restlaufzeit, in deren eigener Währung.",
+    "VTIP": "ETF auf inflationsgeschützte US-Staatsanleihen (TIPS) mit weniger als 5 Jahren Restlaufzeit. Der Wert wird an die Inflation angepasst, der Kurs schwankt wenig.",
+    # Währungen (devisen.py): was ist es, wer nutzt sie, worin wird der Preis gemessen
+    "DXY": "Der Dollar-Index misst, wie stark der US-Dollar gegen sechs andere Währungen ist: Euro (mehr als die Hälfte), Yen, Pfund, Kanadischer Dollar, Schwedische Krone und Franken. Steigt er, wird der Dollar stärker.",
+    "EURUSD": "So viele US-Dollar kostet ein Euro. Steigt die Zahl, wird der Euro stärker und Reisen oder Einkäufe in Dollar werden billiger.",
+    "USDEUR": "So viele Euro kostet ein US-Dollar, die wichtigste Währung der Welt. Steigt die Zahl, sind US-Aktien und Rohstoffe in Euro gerechnet mehr wert.",
+    "CHFEUR": "So viele Euro kostet ein Schweizer Franken. Der Franken gilt als sicherer Hafen: In Krisen steigt er oft.",
+    "GBPEUR": "So viele Euro kostet ein Britisches Pfund, die Währung Großbritanniens.",
+    "JPYEUR": "So viele Euro kosten 100 Japanische Yen. In Krisen war der Yen oft gefragt, wegen niedriger Zinsen wird er auch gern geliehen.",
+    "CNYEUR": "So viele Euro kostet ein Chinesischer Yuan (Renminbi). Der Kurs ist nicht ganz frei: Chinas Zentralbank lenkt ihn.",
+    "AUDEUR": "So viele Euro kostet ein Australischer Dollar. Er hängt stark an Rohstoffpreisen und am Handel mit China.",
+    "CADEUR": "So viele Euro kostet ein Kanadischer Dollar. Er hängt auch am Ölpreis, weil Kanada viel Öl verkauft.",
+    "SEKEUR": "So viele Euro kosten 100 Schwedische Kronen. Schweden ist in der EU, hat den Euro aber nicht eingeführt.",
+    "NOKEUR": "So viele Euro kosten 100 Norwegische Kronen. Die Krone hängt am Öl- und Gaspreis, weil Norwegen viel davon verkauft.",
     "EMLC": "ETF auf Staatsanleihen von Schwellenländern in deren eigener Währung (nicht in Dollar).",
     "IJH": "ETF auf den S&P 400, mittelgroße US-Unternehmen (Mid Caps).",
     "VSS": "ETF auf kleinere Unternehmen weltweit ohne die USA (Small Caps aus Industrie- und Schwellenländern).",
@@ -277,6 +313,28 @@ def sparql(q: str) -> list[dict]:
             print(f"Wikidata-Abfrage fehlgeschlagen ({ex.__class__.__name__}), Versuch {versuch + 1}", file=sys.stderr)
             time.sleep(10)
     return []
+
+
+OHNE_TEXT = "Eine Kurzbeschreibung liegt für diesen Wert noch nicht vor."
+KURZTEXTE = E.BASIS / "listen" / "kurztexte.json"   # {"w": {id: [Satz, Name in der Liste, "y" (Yahoo) | "c" (CoinGecko)]}}
+KURZ_QUELLE = {"y": "KI-Kurzfassung der Firmenbeschreibung bei Yahoo Finance", "c": "KI-Kurzfassung der Beschreibung bei CoinGecko"}
+
+
+def kurztexte() -> dict:
+    try:
+        return json.loads(KURZTEXTE.read_text())["w"]
+    except Exception as ex:
+        print(f"Kurztexte nicht lesbar: {ex.__class__.__name__}: {ex}", file=sys.stderr)
+        return {}
+
+
+def kurztext_fuer(kt: dict, wid: str, name: str) -> tuple[str, str] | None:
+    """(Satz, Quelle) – nur, wenn unter der Kennung noch dieselbe Firma steht (erstes Wort des Namens gleich)."""
+    e = kt.get(wid)
+    if not e:
+        return None
+    erstes = lambda n: (re.findall(r"[a-z0-9äöüß]+", str(n).lower()) or [""])[0]
+    return (e[0], KURZ_QUELLE[e[2]]) if erstes(e[1]) == erstes(name) else None
 
 
 ALLGEMEIN = {"inc", "corp", "corporation", "ltd", "limited", "company", "co", "holdings", "holding", "group", "plc", "the",
@@ -484,6 +542,7 @@ def main():
         sec = {}
     wp_url = lambda titel_: "https://de.wikipedia.org/wiki/" + requests.utils.quote(titel_.replace(" ", "_"))
     krypto_rang = {k["id"]: k for k in E.KRYPTO if k.get("rang")}
+    kt = kurztexte()
     out = {}
     for z in uni.to_dict("records"):
         wid, sym, g = z["id"], z["symbol"], z["gruppe"]
@@ -504,7 +563,7 @@ def main():
                 e["isin"] = next((x for x in kand if x.startswith("CA" if kanada else "US")), kand[0])
             boerse = "Nasdaq" if g == "Nasdaq" else "New Yorker Börse (NYSE)"
             e["text"] = satz(wd["beschr"] if wd else None, wd["land"] if wd else None,
-                             (wd.get("ersatz") if wd else None) or f"Aktie, gehandelt an der {boerse}{(', Branche ' + z['branche']) if z.get('branche') else ''}. Eine Kurzbeschreibung liegt für diesen Wert noch nicht vor.")
+                             (wd.get("ersatz") if wd else None) or f"Aktie, gehandelt an der {boerse}. {OHNE_TEXT}")
             if wd and wd.get("beschr"):
                 e["text_quelle"] = "Wikidata"
             if wd and wp.get(wd.get("wp")):
@@ -515,16 +574,22 @@ def main():
         elif g == "Welt":
             e["isin"] = welt_isin.get(sym) or None; e["geprueft"] = bool(e["isin"])
             b = welt.get(e["isin"] or "", {})
-            e["text"] = satz(b.get("beschr"), b.get("landLabel"), "Aktie an ihrer Heimatbörse außerhalb der USA. Eine Kurzbeschreibung liegt für diesen Wert noch nicht vor.")
+            e["text"] = satz(b.get("beschr"), b.get("landLabel"), f"Aktie an ihrer Heimatbörse außerhalb der USA. {OHNE_TEXT}")
             if b.get("beschr"):
                 e["text_quelle"] = "Wikidata"
             if wp.get(b.get("wp")):
                 e["text"], e["text_quelle"], e["text_url"] = wp[b["wp"]], "Wikipedia (CC BY-SA 4.0)", wp_url(b["wp"])
             e["branche"] = ([x for x in (b.get("branchen") or "").split("|") if x] or [None])[0]
             e["sitz"] = LAND_KURZ.get(b.get("landLabel"), b.get("landLabel"))
+        k_ = None if e["text_url"] else kurztext_fuer(kt, wid, z["name"])   # der Wikipedia-Satz geht vor
+        if k_:
+            e["text"], e["text_quelle"] = k_
+        elif OHNE_TEXT in (e["text"] or "") and (e["branche"] or e["sitz"]):   # neuer Wert ohne Satz: was amtlich bekannt ist
+            e["text"] = ("Firma" + (f" mit Sitz in {ORT.get(e['sitz'], e['sitz'])}" if e["sitz"] else "") + (f", Branche: {e['branche']}" if e["branche"] else "")
+                         + ". " + e["text"].split(". ")[0] + ".")
         if wid in TEXTE:
             e["text"], e["text_quelle"], e["text_url"] = TEXTE[wid], None, None
-        elif g == "Krypto" and krypto_rang.get(wid):   # Top-200-Liste (24.11.2026): kein eigener Text – nur, was die Liste sicher sagt
+        elif g == "Krypto" and krypto_rang.get(wid) and not k_:   # Top-200-Liste (24.11.2026): kein eigener Text – nur, was die Liste sicher sagt
             k = krypto_rang[wid]
             e["text"] = (f"Kryptowert, am {'.'.join(reversed(k['stand'].split('-')))} auf Rang {k['rang']} nach Marktwert "
                          "(Rangliste: CoinGecko). Eine Kurzbeschreibung liegt für diesen Wert noch nicht vor.")
@@ -534,6 +599,7 @@ def main():
     ZIEL.write_text(json.dumps({**out, "_version": VERSION}, ensure_ascii=False, separators=(",", ":")))
     offen_datei.write_text(str(wp_offen))
     n_t = sum(1 for e in out.values() if e["text"] and "noch nicht vor" not in e["text"])
+    print(f"KI-Kurzfassungen: {sum(1 for e in out.values() if e['text_quelle'] in KURZ_QUELLE.values())} von {len(kt)} verwendet")
     print(f"Wikidata-Treffer verworfen, weil der Name nicht passt: {len(verworfen)} (z. B. {'; '.join(verworfen[:5])})")
     print(f"Wikipedia-Satz: {sum(1 for e in out.values() if e.get('text_url'))}, Branche: {sum(1 for e in out.values() if e.get('branche'))}, "
           f"Sitz: {sum(1 for e in out.values() if e.get('sitz'))}")

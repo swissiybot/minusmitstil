@@ -42,6 +42,8 @@ JAHR = 31557600   # Sekunden, wie in der Seite
 
 def seite_kennt(w: dict) -> bool:
     """True, wenn die Seite den Wert schon selbst umrechnet (waehrungVon liefert USD oder EUR)."""
+    if w.get("gruppe") == E.WAEHRUNG_GRUPPE:
+        return True   # Währungen: Preis in Euro steht schon da; „Euro in Dollar“ und der Dollar-Index lassen sich nicht sinnvoll umrechnen
     s = str(w.get("symbol") or w["id"])
     if EUR_BOERSEN.search(s):
         return True

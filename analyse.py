@@ -44,6 +44,8 @@ QUELLEN_TEXT = {
     "etc": ("ETC (Wertpapier auf Rohstoff-Futures, Rollkosten enthalten)", False),
     "aktie": ("Aktie", True),
     "krypto": ("Krypto", False),
+    "devise": ("Wechselkurs (Referenzkurs der EZB, ein Kurs je Tag, ohne Zinsen)", False),
+    "devisenindex": ("Dollar-Index (Yahoo, ohne Zinsen)", False),
     "krypto_cm": ("Coin Metrics Community-Daten (nur Tagespreis, keine Kerzen)", False),
     "krypto_bs": ("Bitstamp (Börse, Tageskerzen)", False),
     "rohstoff": ("Endlos-Future (Spruenge beim Kontraktwechsel, ohne Rollkosten)", False),
@@ -591,7 +593,7 @@ def ampel_bausteine(zeile: dict, w: pd.DataFrame, c: np.ndarray, roh_alle: dict,
                 roh["mvrv"] = d["mvrv"].resample("W-FRI").last().reindex(w.index, method="ffill").values.astype(float)
         except Exception:
             pass
-    art = "krypto" if krypto else "index" if zeile["gruppe"] in ("ETF", "Rohstoffe") else "aktien"
+    art = "krypto" if krypto else "index" if zeile["gruppe"] in ("ETF", "Rohstoffe", E.WAEHRUNG_GRUPPE) else "aktien"
     return art, {k: roh[k] for k in AMPEL_BAUSTEINE[art] if k in roh}
 
 
@@ -844,7 +846,7 @@ def tagebuch(zeilen):
         | ({"falle": z["f"]["falle"]} if z.get("f") else {})
         | {f"p{h}": (z["p"].get(h) or {}).get("quote") if z.get("p") else None for h in ("1", "3", "5")}
         for z in zeilen
-        if (z["gruppe"] in ("ETF", "Krypto", "Rohstoffe") or (z["score"] is not None and (z["score"] >= 80 or z["score"] <= 15)))
+        if z["gruppe"] != E.WAEHRUNG_GRUPPE and (z["gruppe"] in ("ETF", "Krypto", "Rohstoffe") or (z["score"] is not None and (z["score"] >= 80 or z["score"] <= 15)))
         and not (z["gruppe"] == "Krypto" and z["score"] is None and z["id"] not in E.KRYPTO_KERN_IDS)   # Top-200-Münzen ohne Ampel: nichts festzuhalten
     ]
     datei.write_text(json.dumps({"erstellt": dt.datetime.now().isoformat(timespec="seconds"), "ampel": "anker200s", "signale": eintraege}, ensure_ascii=False, indent=0))
@@ -916,6 +918,10 @@ def werte_eines(z: dict):
     """Ampel, Kennzahlen und Chartdaten fuer einen Eintrag aus universum.csv (oder None)."""
     if z["gruppe"] == "ETF":
         tag, seg = verketten(_etfs()[z["id"]])
+    elif z["gruppe"] == E.WAEHRUNG_GRUPPE:
+        import devisen
+        tag = devisen.reihe(z["id"])
+        seg = [(tag.index[0], "devisenindex" if "/" not in z["symbol"] else "devise", z["symbol"])] if tag is not None and not tag.empty else []
     else:
         tag = lade_lokal(z["symbol"])
         art = {"Krypto": "krypto", "Rohstoffe": _rohstoff_art().get(z["id"], "rohstoff")}.get(z["gruppe"], "aktie")
@@ -968,7 +974,7 @@ def zusatzdaten(z: dict, zeile: dict) -> dict:
             out["rang"], out["rang_stand"] = k["rang"], k["stand"]
         if z["id"] in E.KRYPTO_KERN_IDS:
             out["kern"] = True
-    if z["gruppe"] not in ("Krypto", "Rohstoffe"):
+    if z["gruppe"] not in ("Krypto", "Rohstoffe", E.WAEHRUNG_GRUPPE):
         try:
             import dividenden
             d = dividenden.fuer_wert(z["symbol"], zeile.get("kurs"), zeile.get("datum"))
@@ -1125,6 +1131,8 @@ class Stufe2:
 
     def add(self, z: dict, zeile: dict, roh: dict):
         import strategie
+        if z["gruppe"] == E.WAEHRUNG_GRUPPE:
+            return   # Währungen: eigene Anlageart ohne langfristigen Aufwärtstrend, nicht in den Prüfstatistiken der anderen Gruppen
         if z.get("branche") == E.HEBEL_BRANCHE:
             return   # Hebel-Produkte bleiben aus der Prüfung „ETFs / Indizes“ und den Sparplan-Tabellen heraus (anderes Verhalten als ungehebelte ETFs)
         if z["gruppe"] == "Krypto" and z["id"] not in E.KRYPTO_KERN_IDS:
@@ -1214,7 +1222,7 @@ def main(argv):
                 jz = jung_zeile(z, lade_lokal(z["symbol"]))
                 if jz:
                     jung.append(jz)
-            if erg is None and z["gruppe"] not in ("ETF", "Krypto", "Rohstoffe"):
+            if erg is None and z["gruppe"] not in ("ETF", "Krypto", "Rohstoffe", E.WAEHRUNG_GRUPPE):
                 jz = jung_zeile(z, lade_lokal(z["symbol"]))
                 if jz:
                     jung.append(jz)

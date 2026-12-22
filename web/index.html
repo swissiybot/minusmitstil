@@ -2946,7 +2946,7 @@ const ERKLAERUNG_NEU = {
   kq: {titel:"Kaufqualität (Rückblick, unteres Band)", text:"Das schmale Band ganz unten im Kurs-Chart zeigt für jede vergangene Woche, wie gut ein Kauf genau dann war – gemessen an der Rendite der folgenden 3 Jahre und verglichen mit allen Wochen dieses Titels. Dunkelgrün: einer der besten 20 % Kaufzeitpunkte. Hellgrün: besser als 60 %. Hellrot: schlechter als 60 %. Rot: einer der schlechtesten 20 %. Ohne Farbe: Durchschnitt. Das weiß man immer erst hinterher; die letzten 3 Jahre haben noch keine Farbe, weil ihr Ergebnis offen ist. Im Fadenkreuz steht für jede Woche „Kauf hier: besser als X % der Kaufwochen“."},
   vq: {titel:"Verkaufsqualität (Rückblick, oberes Band)", text:"Das schmale Band ganz oben im Kurs-Chart zeigt, wann ein Verkauf im Rückblick gut war: Orange heißt, der Kurs stand ein Jahr später deutlich tiefer – kräftig orange gehört zu den besten 20 % Verkaufszeitpunkten dieses Titels, hell orange zu den besten 40 %. Ohne Farbe: Verkaufen war dort nicht besonders gut, meist stieg der Kurs weiter. Das letzte Jahr hat noch keine Farbe."},
   kennung: {titel:"ISIN und WKN", text:"Die ISIN ist die internationale Wertpapierkennnummer (12 Zeichen) – damit findest du den Wert bei jeder Bank und jedem Broker. Sie stammt aus Wikidata oder wird aus der amtlichen US-Kennnummer (CUSIP) berechnet; „berechnet“ heißt, sie konnte nicht mit einer zweiten Quelle abgeglichen werden – bitte vor dem Kauf bei der Bank prüfen. Die WKN (6 Zeichen, nur in Deutschland üblich) steht nur da, wo sie sicher bekannt ist: bei deutschen Wertpapieren steckt sie in der ISIN, für US-Aktien gibt es keine freie Quelle. Rohstoff-Futures und Kryptowährungen haben keine ISIN; dort steht das Kürzel. Das Börsenkürzel siehst du beim Darüberfahren."},
-  beschreibung: {titel:"Kurzbeschreibung", text:"Worum es sich handelt, in 1–2 Sätzen. Bei ETFs, Rohstoffen und Kryptowährungen selbst geschrieben, bei Aktien aus Wikidata (frei nutzbar): die deutsche Kurzbeschreibung oder – wenn es keine gibt – Branche, Land und Gründungsjahr. Für viele kleine Firmen gibt es noch keine Beschreibung."},
+  beschreibung: {titel:"Kurzbeschreibung", text:"Worum es sich handelt, in 1–2 Sätzen. Bei ETFs, Rohstoffen und Währungen selbst geschrieben. Bei Aktien der erste Satz aus der deutschen Wikipedia oder die Kurzbeschreibung aus Wikidata. Gibt es beides nicht, hat eine KI den Satz aus der englischen Firmenbeschreibung bei Yahoo Finance zusammengefasst, bei Kryptowerten aus der Beschreibung bei CoinGecko – dann steht „KI-Kurzfassung“ dabei. Solche Sätze können Fehler enthalten."},
   l_fib: {titel:"Fibonacci-Zonen", text:"Linien bei 23,6 / 38,2 / 50 / 61,8 / 78,6 % zwischen dem höchsten und dem tiefsten Kurs des gerade sichtbaren Ausschnitts. Die Richtung ergibt sich daraus, was im Ausschnitt zuerst kam: erst Tief, dann Hoch (Aufwärtsbewegung) → 0 % am Hoch, die Linien zeigen mögliche Rücksetzer nach unten. Erst Hoch, dann Tief (Abwärtsbewegung) → 0 % am Tief, die Linien zeigen mögliche Erholungen nach oben. Das ist keine Aussage, ob gerade Bullen- oder Bärenmarkt ist – es misst nur die größte Bewegung im Bild. Verschieben oder zoomen rechnet sie neu. Viele Händler achten auf diese Marken, deshalb reagieren Kurse dort manchmal – eine belegte Vorhersagekraft haben sie nicht."},
   intervall: {titel:"Zeitebene", text:"Wie viel Zeit eine Kerze umfasst: Monat, Woche oder Tag im eigenen Chart (mit 200-Wochen-Linie, Günstig-/Teuer-Phasen, Prognose-Kegel und bei Bitcoin Pi Cycle; Tag: letzte 15 Jahre). 1 Stunde, 30 und 15 Minuten zeigt das TradingView-Widget – eigene Intraday-Kurse hat das Tool nicht. Die Ampel selbst wird immer aus Wochenkursen berechnet."},
   zeitraum: {titel:"Zeitraum", text:"Wie viele Jahre der Chart zeigt. Der Prognose-Kegel (12 Monate) wird immer mit angezeigt. Mit dem Mausrad oder zwei Fingern lässt sich frei zoomen, Ziehen verschiebt."},
@@ -3072,14 +3072,15 @@ function favUmschalten(id){
 }
 
 // ------------------------------------------------------------ Liste links (virtuell: flüssig auch bei 3.000 Zeilen)
-const LISTEN_REITER = [["uebersicht","Übersicht"],["etf","ETFs"],["krypto","Krypto"],["rohstoffe","Rohstoffe"],["hebel","Hebel 2x"],["aktien","Aktien"],["meine","★ Meine"]];
+const LISTEN_REITER = [["uebersicht","Übersicht"],["etf","ETFs"],["krypto","Krypto"],["rohstoffe","Rohstoffe"],["waehrungen","Währungen"],["hebel","Hebel 2x"],["aktien","Aktien"],["meine","★ Meine"]];
 let LISTE_REITER = lade("liste_reiter", "uebersicht"), GEFILTERT = [], ZEILE_H = 54, FOKUS_I = -1;
-const SONDERGRUPPE = w => ["ETF","Krypto","Rohstoffe"].includes(w.gruppe);
+const SONDERGRUPPE = w => ["ETF","Krypto","Rohstoffe","Währungen"].includes(w.gruppe);
 // Mehr Titel (24.11.2026): Hebel-Produkte (täglich 2-fach, Gruppe ETF mit Art „Hebel 2x“) haben einen eigenen Reiter und einen Warnhinweis;
 // die Übersicht zeigt wie bisher ETFs, Rohstoffe und die fünf Krypto-Kernwerte (alte Daten ohne Rang: alle Kryptowerte sind Kernwerte).
 const istHebel = w => w.gruppe === "ETF" && w.branche === "Hebel 2x";
 // Kurzer Hinweis über der Liste (Nachprüfung 24.11.2026): In diesen beiden Reitern liest ein Laie „sehr günstig“ sonst leicht als Kaufsignal.
 const LISTEN_HINWEIS = {
+  waehrungen: "„Günstig“ heißt hier: Der Kurs liegt nahe oder unter seinem Durchschnitt der letzten vier Jahre. Währungen steigen nicht von allein wie Aktien – Zinsen sind im Kurs nicht enthalten.",
   krypto: "„Sehr günstig“ heißt hier nur: weit unter dem eigenen Durchschnitt. Bei kleinen Münzen ist das oft ein Zeichen von Schwäche – kein Kaufsignal.",
   hebel: "Hebel-Produkte: täglich 2-fach, ohne Knock-out. Auf Dauer ist das nicht das Doppelte – sie können auch verlieren, wenn der Markt am Ende gleich steht.",
 };
@@ -3096,7 +3097,7 @@ const EMA_BAND = [[20,"#43a047"],[25,"#7cb342"],[30,"#c0ca33"],[35,"#fdd835"],[4
 const istIndexEtf = w => w.gruppe === "ETF" && (!w.branche || w.branche === "Index");   // breite Index-ETFs (ohne Themen-/Branchen-ETFs)
 function imReiter(w, r){
   return r === "uebersicht" ? UEBERSICHT_WERT(w) : r === "etf" ? w.gruppe === "ETF" && !istHebel(w) : r === "krypto" ? w.gruppe === "Krypto"
-    : r === "rohstoffe" ? w.gruppe === "Rohstoffe" : r === "hebel" ? istHebel(w) && (!hebelEuFilter() || w.hebel?.eu === true) : r === "aktien" ? !SONDERGRUPPE(w) : FAV.has(w.id);
+    : r === "rohstoffe" ? w.gruppe === "Rohstoffe" : r === "waehrungen" ? w.gruppe === "Währungen" : r === "hebel" ? istHebel(w) && (!hebelEuFilter() || w.hebel?.eu === true) : r === "aktien" ? !SONDERGRUPPE(w) : FAV.has(w.id);
 }
 // ETF-Gruppen (18.12.2026): Knöpfe über der ETF-Liste und über den ETF-Kacheln der Übersicht. Die Gruppe ist das Feld „branche“ der ETFs
 // (einstellungen.py: Index, Region, Land, Branche, Thema, Faktor, Anleihen, Rohstoff). Nur Anzeige – an Ampel und Rechnung ändert das nichts.
@@ -3697,7 +3698,7 @@ function zeigeKarte(opt = {}){
   if (!ziel) { seiteAnfang("karte"); hashSetzen("seite=karte"); }
   const wurzel = ziel || $("#haupt");
   if (!["t","w","m","j","ampel","mp"].includes(KARTE.farbe)) KARTE.farbe = "t";
-  if (!["n100","ETF","Krypto","Rohstoffe","Hebel","alle"].includes(KARTE.titel)) KARTE.titel = "alle";
+  if (!["n100","ETF","Krypto","Rohstoffe","Währungen","Hebel","alle"].includes(KARTE.titel)) KARTE.titel = "alle";
   if (!["branche","zone","keine"].includes(KARTE.gruppe)) KARTE.gruppe = "branche";
   const PI = {t:0, w:1, m:2, j:3}, GRENZE = {t:3, w:6, m:10, j:30}, ZEIT = {t:"Tag", w:"Woche", m:"Monat", j:"Jahr"};
   const perfModus = KARTE.farbe in PI;
@@ -3732,7 +3733,7 @@ function zeigeKarte(opt = {}){
     <p class="seiten-unter"><span data-e="karte" tabindex="0">${werte.length.toLocaleString("de-DE")} Titel</span>${perfModus ? ` · Kursveränderung ${ZEIT[KARTE.farbe] === "Tag" ? "am letzten Handelstag" : "über 1 " + ZEIT[KARTE.farbe]}` : ""} · Stand ${datumDe(stand)}${aktien.length ? ` · Aktien-Kacheln nach ${nachMw ? "Börsenwert" : "Handelsumsatz"}` : ""}. Antippen öffnet den Titel.</p>
     <div class="chart-leiste hm-leiste" style="margin-bottom:8px">
       <div class="segment" role="group" aria-label="Zeitraum">${knopf("farbe","t","Tag")}${knopf("farbe","w","Woche")}${knopf("farbe","m","Monat")}${knopf("farbe","j","Jahr")}${knopf("farbe","ampel","Ampel")}${knopf("farbe","mp","Trend")}</div>
-      <div class="segment" role="group" aria-label="Titel">${knopf("titel","n100","Nasdaq-100")}${knopf("titel","ETF","Index-ETFs")}${knopf("titel","Krypto","Krypto")}${knopf("titel","Rohstoffe","Rohstoffe")}${knopf("titel","Hebel","Hebel 2x")}${knopf("titel","alle","Alle")}</div>
+      <div class="segment" role="group" aria-label="Titel">${knopf("titel","n100","Nasdaq-100")}${knopf("titel","ETF","Index-ETFs")}${knopf("titel","Krypto","Krypto")}${knopf("titel","Rohstoffe","Rohstoffe")}${knopf("titel","Währungen","Währungen")}${knopf("titel","Hebel","Hebel 2x")}${knopf("titel","alle","Alle")}</div>
       ${KARTE.titel === "n100" || KARTE.titel === "alle" ? `<div class="segment" role="group" aria-label="Gruppen">${knopf("gruppe","branche","nach Branche")}${knopf("gruppe","zone","nach Ampel")}${knopf("gruppe","keine","ohne Gruppen")}</div>` : ""}
     </div>
     <div id="karte-legende" class="skala-legende">${legende}</div>
@@ -3746,13 +3747,13 @@ function zeigeKarte(opt = {}){
   const groesse = w => istAktie(w) ? Math.max(nachMw && w.f?.mw > 0 ? w.f.mw * 1e6 : (w.umsatz_usd || 0) * 250, 1) : 1;
   // Gruppen: Aktien nach Branche / Ampel-Zone, die anderen nach ihrer Gruppe; bei „Alle“ feste Flächenanteile
   const ZONEN_N = ["historisch sehr teuer","teuer","neutral","günstig","historisch sehr günstig"];
-  const gruppenName = w => !istAktie(w) ? (istHebel(w) ? "Hebel 2x" : ({ETF:"Index-ETFs", Krypto:"Krypto", Rohstoffe:"Rohstoffe"})[w.gruppe])
+  const gruppenName = w => !istAktie(w) ? (istHebel(w) ? "Hebel 2x" : ({ETF:"Index-ETFs", Krypto:"Krypto", Rohstoffe:"Rohstoffe", "Währungen":"Währungen"})[w.gruppe])
     : KARTE.gruppe === "branche" ? (w.branche || "Nasdaq-100") : KARTE.gruppe === "zone" ? (w.score == null ? "keine Ampel" : ZONEN_N[stufe(w.score)]) : "Nasdaq-100";
   const karteGruppen = () => {
     const m = new Map(); werte.forEach(w => { const n = gruppenName(w); if (!m.has(n)) m.set(n, []); m.get(n).push(w); });
     let gr = [...m].map(([titel, liste]) => ({titel, liste, aktie:istAktie(liste[0]), summe:liste.reduce((a, w) => a + groesse(w), 0)}));
-    if (KARTE.titel === "alle") {   // Anteile: Nasdaq-100 60 %, Index-ETFs 14 %, Rohstoffe 14 %, Krypto 12 %
-      const anteil = {"Index-ETFs":.14, "Rohstoffe":.14, "Krypto":.12}, akt = gr.filter(g => g.aktie), sAkt = akt.reduce((a, g) => a + g.summe, 0) || 1;
+    if (KARTE.titel === "alle") {   // Anteile: Nasdaq-100 60 %, Index-ETFs 14 %, Rohstoffe 12 %, Krypto 10 %, Währungen 4 %
+      const anteil = ALLE.some(w => w.gruppe === "Währungen") ? {"Index-ETFs":.14, "Rohstoffe":.12, "Krypto":.10, "Währungen":.04} : {"Index-ETFs":.14, "Rohstoffe":.14, "Krypto":.12}, akt = gr.filter(g => g.aktie), sAkt = akt.reduce((a, g) => a + g.summe, 0) || 1;
       gr.forEach(g => g.gewicht = g.aktie ? .60 * g.summe / sAkt : (anteil[g.titel] || .05));
     } else gr.forEach(g => g.gewicht = g.summe);
     return gr.sort((a, b) => b.gewicht - a.gewicht);
@@ -3879,9 +3880,9 @@ function zeigeUebersicht(){
     </div></details>
     <div class="wetter">${wetter}</div>
     ${erfolgsbilanzHtml()}
-    <h2 class="abschnitt-titel"><span data-e="heatmap">Heatmap nach Ampel</span><span class="klein">ETFs nach Gruppe, Krypto, Rohstoffe · antippen für Details</span></h2>
+    <h2 class="abschnitt-titel"><span data-e="heatmap">Heatmap nach Ampel</span><span class="klein">ETFs nach Gruppe, Krypto, Rohstoffe, Währungen · antippen für Details</span></h2>
     <div class="skala-legende">${[[4,"ab 80 sehr günstig"],[3,"60 bis 80 günstig"],[2,"40 bis 60 neutral"],[1,"15 bis 40 teuer"],[0,"bis 15 sehr teuer"]].map(([i,t]) => `<span><i style="background:${AF()[i]};color:${AF()[i]}"></i>${t}</span>`).join("")}</div>
-    <div class="heat-gruppe" id="u-etf"></div>${gruppe("Krypto", "Krypto")}${gruppe("Rohstoffe", "Rohstoffe")}
+    <div class="heat-gruppe" id="u-etf"></div>${gruppe("Krypto", "Krypto")}${gruppe("Rohstoffe", "Rohstoffe")}${gruppe("Währungen", "Währungen")}
     <h2 class="abschnitt-titel"><span data-e="karte">Heatmap: Kursveränderung</span><span class="klein">Nasdaq-100, Index-ETFs, Krypto, Rohstoffe · <button class="linkknopf" id="zu-karte">groß öffnen</button></span></h2>
     <div id="uebersicht-heatmap"></div>
     <h2 class="abschnitt-titel"><span data-e="auffaellig">Heute auffällig</span><span class="klein">auffällig heißt nicht kaufenswert</span></h2>
@@ -4398,7 +4399,7 @@ function bogenKlein(s, name){
 function instrumentKarte(w, id){   // oberste Karte des Terminals: Name, Kürzel, Merken, Einfach/Profi – und der Ampel-Halbkreis
   const de = (w.score != null && w.score_vor4w != null) ? w.score - w.score_vor4w : null;
   return `<section class="karte ot-instr" id="ot-instr"${w.score != null ? ` style="--zf:${AF()[stufe(w.score)]}"` : ""}>
-      <div class="wk-titel"><h1>${esc(kurzname(w))}</h1><span class="ot-sym" title="Kürzel">${esc(w.symbol)}</span><span class="ot-art">${istHebel(w) ? hebelArt(w) : w.gruppe === "ETF" ? "ETF (Fonds)" : w.gruppe === "Krypto" ? "Kryptowährung" : w.gruppe === "Rohstoffe" ? "Rohstoff" : "Aktie"}</span>
+      <div class="wk-titel"><h1>${esc(kurzname(w))}</h1><span class="ot-sym" title="Kürzel">${esc(w.symbol)}</span><span class="ot-art">${istHebel(w) ? hebelArt(w) : w.gruppe === "ETF" ? "ETF (Fonds)" : w.gruppe === "Krypto" ? "Kryptowährung" : w.gruppe === "Rohstoffe" ? "Rohstoff" : w.gruppe === "Währungen" ? "Währung" : "Aktie"}</span>
         <button class="stern" id="stern" aria-pressed="${FAV.has(id)}" data-e="favorit"><span aria-hidden="true">★</span> ${FAV.has(id) ? "Gemerkt" : "Merken"}</button><span id="bot-pille-platz">${botPille(id)}</span>
         <div class="segment modus-wahl" id="modus-wahl" role="group" aria-label="Ansicht" data-e="modus"><button data-m="einfach" aria-pressed="${MODUS === "einfach"}">Einfach</button><button data-m="profi" aria-pressed="${MODUS === "profi"}">Profi</button></div></div>
       ${istHebel(w) ? `<div class="ot-hebel" role="note" data-e="hebel_warn" tabindex="0"><b>⚠ Hebel-Produkt (2-fach, täglich):</b> bewegt sich an jedem Tag doppelt so stark wie sein Basiswert${w.hebel?.basis ? " (" + esc(w.hebel.basis) + ")" : ""} – nach oben und nach unten. Auf Dauer ist das nicht das Doppelte; es kann auch verlieren, wenn der Basiswert am Ende wieder gleich steht.${w.hebel?.einzel ? " <b>Hebel auf eine einzelne Aktie:</b> Dazu kommt das Risiko einer einzelnen Firma – eine schlechte Nachricht trifft doppelt, und keine andere Firma gleicht das aus." : ""}${w.hebel && w.hebel.eu === false ? " US-Produkt: in der EU für Privatanleger meist nicht kaufbar." : ""}</div>` : ""}
@@ -4416,7 +4417,7 @@ const SCHILD = {   // Schild-Zeichen der Fallen-Karte
   aus: `<path d="M24 4 41 10v13c0 10.5-7.2 18.3-17 21C14.2 41.3 7 33.5 7 23V10z" stroke-dasharray="3.5 3.5"/><path d="M17 24h14"/>`,
 };
 function fallenKarte(w){
-  const f = w.f, sc = w.score, art = istHebel(w) && w.hebel?.art === "ETC" ? "ein ETC" : {ETF:"ein ETF", Krypto:"eine Kryptowährung", Rohstoffe:"ein Rohstoff"}[w.gruppe];
+  const f = w.f, sc = w.score, art = istHebel(w) && w.hebel?.art === "ETC" ? "ein ETC" : {ETF:"ein ETF", Krypto:"eine Kryptowährung", Rohstoffe:"ein Rohstoff", "Währungen":"eine Währung"}[w.gruppe];
   const stand = f?.stand ? `Zahlen der US-Börsenaufsicht SEC bis ${datumDe(f.stand)}` : "";
   const zahlen = f ? [f.d_gewinn != null ? `Gewinn ${vz(f.d_gewinn,0," %")}` : f.verlust ? "macht Verlust" : "", f.d_umsatz != null ? `Umsatz ${vz(f.d_umsatz,0," %")}` : ""].filter(Boolean).join(" · ") : "";
   let z, farbe, titel, kurz, text, fuss = stand;
@@ -5078,7 +5079,7 @@ const ART_ZEICHEN = {
   rohstoff:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg>`,
   krypto:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 7.5h3.8a2.2 2.2 0 0 1 0 4.5H9.5zM9.5 12h4.4a2.2 2.2 0 0 1 0 4.5H9.5zM11.5 6v1.5M11.5 16.5V18"/></svg>`};
 function steckbrief(w){   // Was ist das? Art mit Zeichen, Branche, Land, Kürzel, ISIN, WKN – nur was in den Daten steht (nichts geraten); Antippen kopiert
-  const art = istHebel(w) ? ["etf", hebelArt(w)] : w.gruppe === "ETF" ? ["etf", "ETF (Fonds)"] : w.gruppe === "Krypto" ? ["krypto", "Kryptowährung"] : w.gruppe === "Rohstoffe" ? ["rohstoff", "Rohstoff"] : ["aktie", "Aktie" + (["Nasdaq","NYSE"].includes(w.gruppe) ? " · " + w.gruppe : "")];
+  const art = istHebel(w) ? ["etf", hebelArt(w)] : w.gruppe === "ETF" ? ["etf", "ETF (Fonds)"] : w.gruppe === "Krypto" ? ["krypto", "Kryptowährung"] : w.gruppe === "Rohstoffe" ? ["rohstoff", "Rohstoff"] : w.gruppe === "Währungen" ? ["krypto", "Währung"] : ["aktie", "Aktie" + (["Nasdaq","NYSE"].includes(w.gruppe) ? " · " + w.gruppe : "")];
   const kopie = (l, v, zusatz) => `<button class="st-chip" data-kopie="${esc(v)}" title="Antippen kopiert ${l}">${l} <b>${esc(v)}</b>${zusatz || ""}</button>`;
   const C = [`<span class="st-chip art">${ART_ZEICHEN[art[0]]}${esc(art[1])}</span>`];
   const br = w.branche_kurz || w.branche;   // branche_kurz = Branche der Firma (amtliche Einstufung); branche gruppiert sonst nur die Heatmap
@@ -5517,6 +5518,7 @@ function waehrungVon(w){   // nur wo sicher: US-Börsen und US-ETFs, Krypto in D
   if (!w) return null; const s = String(w.symbol || w.id || "");
   if (EUR_BOERSEN.test(s)) return "EUR";
   if (w.gruppe === "Krypto") return /-USD$/.test(s) ? "USD" : null;
+  if (w.gruppe === "Währungen") return /\/EUR$/.test(s) ? "EUR" : null;   // „Euro in US-Dollar“ und Dollar-Index: kein Umschalter
   if (/\./.test(s)) return null;   // andere Auslandsbörsen (London, Tokio, Hongkong …): Heimatwährung, kein Umschalter
   return ["Nasdaq", "NYSE", "ETF", "Rohstoffe"].includes(w.gruppe) ? "USD" : null;
 }
@@ -5783,7 +5785,7 @@ function kaufPhasen(c){   // Wochen mit Ampel ≥ 60 zu Phasen (Lücken bis 4 Wo
 const MP_FARBE = {2:"var(--cyan)", 1:"var(--neutral)", 0:"var(--teuer)"};
 const MP_PFEIL = {2:"↗", 1:"↔", 0:"↘"};
 const MP_KURZ = {2:"aufwärts", 1:"gemischt", 0:"abwärts"};
-const mpGruppe = w => w.gruppe === "ETF" ? "etf" : w.gruppe === "Krypto" ? "krypto" : w.gruppe === "Rohstoffe" ? "rohstoffe" : "aktien";
+const mpGruppe = w => w.gruppe === "Währungen" ? "waehrungen" : w.gruppe === "ETF" ? "etf" : w.gruppe === "Krypto" ? "krypto" : w.gruppe === "Rohstoffe" ? "rohstoffe" : "aktien";
 function mpStreifen(verlauf, t){   // Phasen der letzten 10 Jahre als leuchtende Röhre: je Phase ein Stück, Jahreszahlen darunter, Punkt = heute
   const n = Math.min(520, verlauf.length), ab = verlauf.length - n, stuecke = [];
   for (let i = 0; i < n; i++) { const ch = verlauf[ab + i], l = stuecke[stuecke.length - 1]; if (l && l.ch === ch) l.n++; else stuecke.push({ch, n:1}); }
@@ -6697,7 +6699,7 @@ function trBestand(csv){
   return {positionen:[...P.values()].filter(q => q.anzahl > 1e-7).map(q => ({...q, anzahl:Math.round(q.anzahl * 1e6) / 1e6, einstand:Math.round(q.einstand * 100) / 100})), von, bis, zeilen:csv.daten.length, sonst:[...sonst].map(([a, n]) => `${n}× ${a}`)};
 }
 async function tagReihe(id){   // Tageskurse (ETFs, Krypto, Rohstoffe) als {t, c}; sonst null
-  const w = wertVon(id); if (!w || !["ETF", "Krypto", "Rohstoffe"].includes(w.gruppe)) return null;
+  const w = wertVon(id); if (!w || !["ETF", "Krypto", "Rohstoffe", "Währungen"].includes(w.gruppe)) return null;
   const d = await (STATISCH ? holeJson("daten/tage/" + encodeURIComponent(dateiId(id)) + ".json") : holeJson("api/tag?id=" + encodeURIComponent(id)));
   return d && !d.fehler && d.t?.length && d.c?.length === d.t.length ? {t:d.t, c:d.c} : null;
 }
@@ -7634,7 +7636,7 @@ function klumpen(G, summe){   // durchgerechnete Anteile einzelner Firmen: direk
   const firma = (key, name) => { if (!firmen.has(key)) firmen.set(key, {key, name, teile:[], mitglied:[]}); return firmen.get(key); };
   for (const x of G) {   // Einzelaktien direkt
     const w = wertVon(x.id);
-    if (!w || x.ersatz || ["ETF", "Krypto", "Rohstoffe"].includes(w.gruppe)) continue;
+    if (!w || x.ersatz || ["ETF", "Krypto", "Rohstoffe", "Währungen"].includes(w.gruppe)) continue;
     firma(firmaVon(x.id), kurzname(w)).teile.push({quelle:"direkt", euro:x.wert});
   }
   for (const [k, I] of Object.entries(ind)) {
@@ -7659,7 +7661,7 @@ function kursAm(r, t){   // letzter Wochenkurs bis t (null, wenn die Reihe erst 
 }
 function stressErsatz(x){   // Wert ohne Kurse in der Krise: grober Ersatz (Aktien/Fonds: Markt des Landes bzw. S&P 500); Krypto und Rohstoffe ohne Ersatz
   const w = wertVon(x.id);
-  if (!w || ["Krypto", "Rohstoffe"].includes(w.gruppe)) return null;
+  if (!w || ["Krypto", "Rohstoffe", "Währungen"].includes(w.gruppe)) return null;
   const isin = String(x.isin || "").toUpperCase();
   if (isin && !/^(IE|LU)/.test(isin)) for (const [re, id, t] of LAND_ERSATZ) if (re.test(isin) && id !== x.id) return {id, name:t};
   return x.id === "SPY" ? null : {id:"SPY", name:"S&P 500"};
@@ -7961,6 +7963,9 @@ function tabKennzahlen(w){
       + (w.hebel?.art === "ETC" ? " Rechtlich ein ETC: eine besicherte Schuldverschreibung, kein Fonds." : "")
       + (w.hebel && w.hebel.eu === false ? " <b>US-Produkt:</b> für Privatanleger in der EU meist nicht kaufbar (es fehlt das vorgeschriebene Basisinformationsblatt)." : "")
       + (w.hebel?.xetra ? ` In Deutschland auf Xetra unter dem Kürzel ${esc(w.hebel.xetra)}.` : "")); }
+  if (w.gruppe === "Währungen") hinweise.push(w.symbol.includes("/")
+    ? "<b>Währung:</b> Gezeigt wird der Referenzkurs der Europäischen Zentralbank, ein Kurs je Bankarbeitstag seit 1999. Zinsen auf Guthaben sind nicht enthalten, Umtauschkosten auch nicht. Währungen haben keinen eingebauten Aufwärtstrend wie Aktien: Sie schwanken gegeneinander. „Günstig“ heißt nur, dass der Kurs nahe oder unter seinem Durchschnitt der letzten vier Jahre liegt – die Währung kann trotzdem weiter fallen."
+    : "<b>Dollar-Index (DXY):</b> misst den US-Dollar gegen sechs Währungen, am stärksten gegen den Euro (rund 58 %), dazu Yen, Pfund, Kanadischer Dollar, Schwedische Krone und Franken. Steigt der Index, wird der Dollar stärker. Zinsen sind nicht enthalten.");
   if (w.gruppe === "Rohstoffe") hinweise.push(w.branche === "Future"
     ? "<b>Rohstoff (Endlos-Future):</b> Der Kurs ist der jeweils vorderste Terminkontrakt. Beim Wechsel auf den nächsten Kontrakt springt die Reihe, und wer einen Rohstoff über Futures oder ETCs hält, zahlt Rollkosten (z. B. hat der Öl-ETF USO deutlich schlechter abgeschnitten als der Ölpreis). Die Ø Rendite hier ist also die Preisentwicklung, nicht die Rendite eines Anlegers. Außer Gold haben Rohstoffe langfristig kaum einen echten Aufwärtstrend; Trendkanal, Ø Rendite und „Kurs höher“-Quoten sind deshalb weniger aussagekräftig als bei Aktienindizes."
     : w.branche === "Rohstoff-ETC" ? "<b>Rohstoff-ETC:</b> ein Wertpapier, das Rohstoff-Futures nachbildet (hier Nickel, Börse London, in US-Dollar). Es enthält Rollkosten und Gebühren und liegt damit näher an der Anlegerrendite als ein reiner Future-Kurs. Rohstoffe haben langfristig kaum einen echten Aufwärtstrend; Trendkanal und Ø Rendite sind weniger aussagekräftig."

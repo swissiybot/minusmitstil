@@ -52,7 +52,7 @@ def auswahl_heute(w: dict) -> bool:
     """AUSWAHL fuer den feinen Tagesverlauf – nur hier aendern. Marcs gemerkte Werte kennt der Server nicht (sie liegen
     nur in seinem Browser); darum die Werte der Uebersicht: alle ETFs samt Hebel-Produkten, Rohstoffe, die fuenf Krypto-Kernwerte."""
     import einstellungen as E
-    return w.get("gruppe") in ("ETF", "Rohstoffe") or w.get("id") in E.KRYPTO_KERN_IDS or bool(w.get("hebel"))
+    return w.get("gruppe") in ("ETF", "Rohstoffe") or w.get("id") == "DXY" or w.get("id") in E.KRYPTO_KERN_IDS or bool(w.get("hebel"))
 
 
 def dateiname(wid: str) -> str:
@@ -208,7 +208,7 @@ def main(argv=None) -> int:
         pass
     alt_w = alt.get("w", {}) if alt.get("felder") == FELDER else {}
 
-    symbole = list(dict.fromkeys(w["symbol"] for w in rl))
+    symbole = list(dict.fromkeys(w["symbol"] for w in rl if "/" not in w["symbol"]))   # „USD/EUR“ …: EZB-Kurse, kein Yahoo-Kürzel
     roh, gesperrt = hole_kurse(symbole)
     t_abruf = time.time() - t0
     jetzt = time.time()

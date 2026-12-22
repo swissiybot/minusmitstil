@@ -221,8 +221,8 @@ def main():
             pruef(0 <= w["score"] <= 100, f"Rangliste {w['id']}: Ampel {w['score']} außerhalb 0–100")
             pruef(stufe_passt(w.get("zone"), w["score"]), f"Rangliste {w['id']}: Stufe {w.get('zone')} passt nicht zur Ampel {w['score']}")
     uni = A.universum()
-    sonder = uni[uni["gruppe"].isin(["ETF", "Krypto", "Rohstoffe"])]
-    aktien = uni[~uni["gruppe"].isin(["ETF", "Krypto", "Rohstoffe"])].iloc[::25]
+    sonder = uni[uni["gruppe"].isin(["ETF", "Krypto", "Rohstoffe", E.WAEHRUNG_GRUPPE])]
+    aktien = uni[~uni["gruppe"].isin(["ETF", "Krypto", "Rohstoffe", E.WAEHRUNG_GRUPPE])].iloc[::25]
     A.alle_laden()
     geprueft = 0
     for z in list(sonder.to_dict("records")) + list(aktien.to_dict("records")):
