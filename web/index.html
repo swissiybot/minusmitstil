@@ -4291,7 +4291,9 @@ async function vorhersageInit(id, w, c){
   let e = V.werte?.[id]; if (!e || e.a1 == null) e = eigeneHaeufigkeit(c);
   if (!e) return;
   const g = e.g, G = VH_GRUPPE[g] || [g, g, g], name = esc(kurzname(w)), gh = V.gruppen_heute?.[g] || {}, Z = k => V.ziele?.[k]?.[g];
-  { const x = V.ziele?.a3?.[g] && V.ziele?.a1?.[g] ? e.a3 : e.ea3; if (x != null) klappFazit("s-zeit", `Kurs in 3 Jahren höher: in <b>${x} von 100</b> Fällen – aus der Vergangenheit geschätzt, keine Zusage`); }
+  { const ok = V.ziele?.a3?.[g] && V.ziele?.a1?.[g], x = ok ? e.a3 : e.ea3, sp = ok && Array.isArray(e.s3) && e.s3.every(Number.isFinite) ? e.s3.map(v => Math.min(100, Math.max(0, Math.round(v)))) : null, j = Math.floor(e.j || 0);
+    if (x != null) klappFazit("s-zeit", ok ? `Chance, dass der Kurs in 3 Jahren höher steht: rund <b>${x} %</b>${sp ? ` (grob zwischen ${sp[0]} und ${sp[1]} %)` : ""} – geschätzt, keine Zusage`
+      : `Bisher stand der Kurs 3 Jahre später in <b>${x} von 100</b> Fällen höher${j && j < 25 ? ` – nur ${j} Jahre Geschichte, zu kurz für eine sichere Aussage` : " – Rückblick, keine Vorhersage"}`); }
   const gepr = !!(Z("a1") && Z("a3")), z1 = Z("a1"), z3 = Z("a3"), zr = Z("r1"), ZF = V.zufall?.[g];
   const probe = (k, wert) => { const z = Z(k); if (!z?.kal?.length) return ""; const b = z.kal.reduce((p, q) => Math.abs(q[0] - wert) < Math.abs(p[0] - wert) ? q : p); return Math.abs(b[0] - wert) > 8 ? "" : `Hat es früher gestimmt? Sagte die Rechnung „${b[0]} von 100“, kam es in ${b[1]} von 100 Fällen so`; };
   // Spannen (25.11.2026, Wunsch Marc: „85 von 100, sicher ist nur 70 bis 95“): vorhersage.json trägt je Wert s1, s3, sr = [unten, oben] passend zu a1, a3, r1.
