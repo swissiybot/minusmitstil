@@ -336,8 +336,9 @@ def sparql(q: str) -> list[dict]:
 
 
 OHNE_TEXT = "Eine Kurzbeschreibung liegt für diesen Wert noch nicht vor."
-KURZTEXTE = E.BASIS / "listen" / "kurztexte.json"   # {"w": {id: [Satz, Name in der Liste, "y" (Yahoo) | "c" (CoinGecko) | "b" (fester Satz zur Branche)]}}
+KURZTEXTE = E.BASIS / "listen" / "kurztexte.json"   # {"w": {id: [Satz, Name in der Liste, "y" (Yahoo) | "c" (CoinGecko) | "k" (ohne Quelltext) | "b" (fester Satz zur Branche)]}}
 KURZ_QUELLE = {"y": "KI-Kurzfassung der Firmenbeschreibung bei Yahoo Finance", "c": "KI-Kurzfassung der Beschreibung bei CoinGecko",
+               "k": "KI-Kurzbeschreibung aus allgemeinem Wissen, in den Datenquellen fehlt ein passender Text",
                "b": "Einordnung nach Branche und Land bei Yahoo Finance"}
 
 
