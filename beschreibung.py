@@ -336,8 +336,9 @@ def sparql(q: str) -> list[dict]:
 
 
 OHNE_TEXT = "Eine Kurzbeschreibung liegt für diesen Wert noch nicht vor."
-KURZTEXTE = E.BASIS / "listen" / "kurztexte.json"   # {"w": {id: [Satz, Name in der Liste, "y" (Yahoo) | "c" (CoinGecko)]}}
-KURZ_QUELLE = {"y": "KI-Kurzfassung der Firmenbeschreibung bei Yahoo Finance", "c": "KI-Kurzfassung der Beschreibung bei CoinGecko"}
+KURZTEXTE = E.BASIS / "listen" / "kurztexte.json"   # {"w": {id: [Satz, Name in der Liste, "y" (Yahoo) | "c" (CoinGecko) | "b" (fester Satz zur Branche)]}}
+KURZ_QUELLE = {"y": "KI-Kurzfassung der Firmenbeschreibung bei Yahoo Finance", "c": "KI-Kurzfassung der Beschreibung bei CoinGecko",
+               "b": "Einordnung nach Branche und Land bei Yahoo Finance"}
 
 
 def kurztexte() -> dict:
@@ -622,7 +623,7 @@ def main():
     ZIEL.write_text(json.dumps({**out, "_version": VERSION}, ensure_ascii=False, separators=(",", ":")))
     offen_datei.write_text(str(wp_offen + len(LUECKEN)))   # Lücken: beim nächsten Lauf erneut versuchen
     n_t = sum(1 for e in out.values() if e["text"] and "noch nicht vor" not in e["text"])
-    print(f"KI-Kurzfassungen: {sum(1 for e in out.values() if e['text_quelle'] in KURZ_QUELLE.values())} von {len(kt)} verwendet")
+    print(f"Kurztexte (KI oder fester Branchensatz): {sum(1 for e in out.values() if e['text_quelle'] in KURZ_QUELLE.values())} von {len(kt)} verwendet")
     print(f"Wikidata-Treffer verworfen, weil der Name nicht passt: {len(verworfen)} (z. B. {'; '.join(verworfen[:5])})")
     print(f"Wikipedia-Satz: {sum(1 for e in out.values() if e.get('text_url'))}, Branche: {sum(1 for e in out.values() if e.get('branche'))}, "
           f"Sitz: {sum(1 for e in out.values() if e.get('sitz'))}")
